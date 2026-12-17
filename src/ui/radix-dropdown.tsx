@@ -39,7 +39,6 @@ export function DropdownMenuItem({ className = '', ...props }: ComponentProps<ty
     );
 }
 
-/* Non-interactive header row — skipped by keyboard navigation. */
 export function DropdownMenuLabel({ 
     className = '', 
     ...props }: ComponentProps<typeof DropdownMenuPrimitive.Label>) {

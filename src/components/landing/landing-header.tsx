@@ -23,7 +23,6 @@ export const LandingHeader = () => {
 
   return (
     <>
-      {/* React 19 hoists this into <head>. */}
       <link rel='stylesheet' href={SERIF_FONT_URL} precedence='default' />
       {isMobile ? <LandingHeaderMobile {...headerProps} /> : <LandingHeaderDesktop {...headerProps} />}
     </>
