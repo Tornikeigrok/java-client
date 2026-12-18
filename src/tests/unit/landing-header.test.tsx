@@ -12,11 +12,11 @@ const renderHeader = () => {
     )
 }
 
-beforeEach(() => {
-    renderHeader();
-});
-
 describe('LandingHeader (desktop)', () => {
+    beforeEach(() => {
+        renderHeader();
+    });
+
     it('displays the brand name', () => {
         expect(screen.getByRole('link', { name: `${BRAND_NAME} home` } )).toBeInTheDocument();
     });
