@@ -1,4 +1,3 @@
-
 export const navLinks = [
   { label: 'Services', href: '#services', description: 'Cleaning, organizing, move-ins' },
   { label: 'How it works', href: '#how-it-works', description: 'Three steps to a calmer home' },
