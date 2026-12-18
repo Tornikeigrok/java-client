@@ -11,7 +11,7 @@ export const LandingHeaderDesktop = ({ scrolled }: LandingHeaderProps) => {
     <div className='sticky top-0 z-50'>
       <div className='px-4 pt-4'>
         <header
-          className={`mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 rounded-full border bg-[#FDFCFA]/90 pr-2 pl-6 backdrop-blur-xl transition-shadow duration-500 ${
+          className={`mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 rounded-full border bg-[#FDFCFA]/90 pr-2 pl-6 backdrop-blur-xs transition-shadow duration-500 ${
             scrolled
               ? 'border-[#E6E1D8] shadow-[0_12px_40px_-12px_rgba(28,26,23,0.18)]'
               : 'border-[#E6E1D8]/70 shadow-[0_4px_20px_-12px_rgba(28,26,23,0.12)]'
@@ -28,9 +28,6 @@ export const LandingHeaderDesktop = ({ scrolled }: LandingHeaderProps) => {
           <NavLinks className='flex items-center gap-8'/>
 
           <div className='flex items-center gap-1'>
-            <Link to='/login' className='inline-flex px-4 py-2.5 text-[14px] text-[#4A463F] transition-colors hover:text-[#1C1A17]'>
-              Log in
-            </Link>
             <Link
               to='/book'
               className='group inline-flex h-11 items-center gap-3 rounded-full bg-[#1C1A17] pr-1.5 pl-5 text-[14px] font-medium text-[#FBFAF7] transition-colors hover:bg-[#2E2B26]'

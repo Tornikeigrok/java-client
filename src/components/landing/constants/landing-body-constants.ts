@@ -175,3 +175,13 @@ export const PRICE_SWAP = {
 
 // One-time sweep of the before/after handle so visitors see it's draggable.
 export const BEFORE_AFTER_HINT = { keyframes: [BEFORE_AFTER_START, 32, 68, BEFORE_AFTER_START], duration: 1.8, delay: 0.3 };
+
+// ---- Window light ----
+// Sunlight falling through a 3x2 window onto the sage sections. Mullions match the sage background,
+// panes are warm light; the whole shape is skewed and blurred so it reads as light, not a drawing.
+const SAGE = '#DDE3D3';
+export const WINDOW_LIGHT_BACKGROUND = [
+  `repeating-linear-gradient(90deg, transparent 0 29%, ${SAGE} 29% 33.34%)`,
+  `linear-gradient(0deg, transparent 0 46%, ${SAGE} 46% 54%, transparent 54%)`,
+  'rgba(255, 249, 235, 0.75)',
+].join(', ');

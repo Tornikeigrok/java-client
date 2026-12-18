@@ -11,7 +11,7 @@ export function NavLinks({
     return (
         <nav aria-label='Main' className={className}>
             {navLinks.map((link) => (
-              <a key={link.href} href={link.href} onClick={onLinkClick} className={linkClassName}>
+              <a key={link.href} href={link.href} onClick={onLinkClick} className={`${linkClassName}`}>
                 {link.label}
                 <span className='absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-[#1C1A17] transition-transform duration-300 group-hover:scale-x-100' />
               </a>

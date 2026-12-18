@@ -14,4 +14,15 @@
   @keyframes item-in {
     from { opacity: 0; transform: translateY(6px); }
   }
+
+  /* Window light: slow drift + soft dimming, like sun moving and clouds passing. Transform/opacity only. */
+  --animate-window-drift: window-drift 22s ease-in-out infinite alternate;
+  @keyframes window-drift {
+    from { transform: translate3d(-3%, -2%, 0); opacity: 0.75; }
+    to { transform: translate3d(3%, 2%, 0); opacity: 1; }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }

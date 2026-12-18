@@ -37,6 +37,7 @@ import {
   SERVICES_HEADING,
   STEPS,
   STEPS_HEADING,
+  WINDOW_LIGHT_BACKGROUND,
   type Photo,
 } from './constants/landing-body-constants';
 import { HERO_NEXT_SLOT } from './constants/landing-hero-constants';
@@ -93,6 +94,18 @@ function PhotoImg({ photo, className }: { photo: Photo; className: string }) {
       style={{ objectPosition: photo.objectPosition }}
       className={`object-cover ${className}`}
     />
+  );
+}
+
+// Decorative sunlight through a window pane, drifting slowly. Parent section needs `relative isolate overflow-hidden`.
+function WindowLight({ className }: { className: string }) {
+  return (
+    <div aria-hidden='true' className={`pointer-events-none absolute -z-10 ${className}`}>
+      <div
+        className='size-full blur-[14px] will-change-transform motion-safe:animate-window-drift'
+        style={{ background: WINDOW_LIGHT_BACKGROUND }}
+      />
+    </div>
   );
 }
 
@@ -172,7 +185,8 @@ function BeforeAfter() {
   }, [inView, reduceMotion, position]);
 
   return (
-    <section className='bg-[#DDE3D3] py-24 lg:py-32'>
+    <section className='relative isolate overflow-hidden bg-[#DDE3D3] py-24 lg:py-32'>
+      <WindowLight className='top-[-25%] left-[-12%] h-[150%] w-[55%] [transform:skew(-22deg,8deg)]' />
       <div className={`${SECTION} grid items-center gap-12 lg:grid-cols-12`}>
         <div className='lg:col-span-4'>
           <SectionHeading eyebrow={BEFORE_AFTER.eyebrow} title={BEFORE_AFTER.title} accent={BEFORE_AFTER.accent} />
@@ -389,7 +403,8 @@ function Pricing() {
 
 function Reviews() {
   return (
-    <section id='reviews' className='scroll-mt-28 bg-[#DDE3D3] py-24 lg:py-32'>
+    <section id='reviews' className='relative isolate scroll-mt-28 overflow-hidden bg-[#DDE3D3] py-24 lg:py-32'>
+      <WindowLight className='top-[-30%] right-[-10%] h-[140%] w-[50%] [transform:skew(20deg,-6deg)]' />
       <div className={SECTION}>
         <SectionHeading {...REVIEWS_HEADING} />
 
