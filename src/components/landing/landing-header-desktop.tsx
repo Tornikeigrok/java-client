@@ -3,22 +3,18 @@ import {
   BRAND_NAME
 } from "./constants/landing-header-constants";
 import type { LandingHeaderProps } from "./landing-header";
-import { Announcement, NavLinks } from "./utils/landing-header-shared-components";
+import { NavLinks } from "./utils/landing-header-shared-components";
 
 
 export const LandingHeaderDesktop = ({ scrolled }: LandingHeaderProps) => {
   return (
     <div className='sticky top-0 z-50'>
-
-      {/* Announcement component */}
-      <Announcement className='overflow-hidden bg-[#1C1A17] text-[#EDE9E1] transition-all duration-500' scrolled={scrolled}/>
-
-      <div className={`px-4 transition-all duration-500 ${scrolled ? 'pt-3' : 'pt-5'}`}>
+      <div className='px-4 pt-4'>
         <header
-          className={`mx-auto flex max-w-7xl items-center justify-between gap-6 rounded-full border bg-[#FDFCFA]/90 pr-2 pl-6 backdrop-blur-xl transition-all duration-500 ${
+          className={`mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 rounded-full border bg-[#FDFCFA]/90 pr-2 pl-6 backdrop-blur-xl transition-shadow duration-500 ${
             scrolled
-              ? 'h-14 border-[#E6E1D8] shadow-[0_12px_40px_-12px_rgba(28,26,23,0.18)]'
-              : 'h-16 border-[#E6E1D8]/70 shadow-[0_4px_20px_-12px_rgba(28,26,23,0.12)]'
+              ? 'border-[#E6E1D8] shadow-[0_12px_40px_-12px_rgba(28,26,23,0.18)]'
+              : 'border-[#E6E1D8]/70 shadow-[0_4px_20px_-12px_rgba(28,26,23,0.12)]'
           }`}
         >
           <Link to='/' className='group flex items-baseline gap-1.5' aria-label={`${BRAND_NAME} home`}>

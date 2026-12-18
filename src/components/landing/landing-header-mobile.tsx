@@ -1,7 +1,6 @@
 import { Link } from "react-router";
 import { BRAND_NAME, MENU_ITEM_STAGGER_MS, navLinks } from "./constants/landing-header-constants";
 import type { LandingHeaderProps } from "./landing-header";
-import { Announcement } from "./utils/landing-header-shared-components";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,11 +15,9 @@ const stagger = (i: number) => ({ animationDelay: `${i * MENU_ITEM_STAGGER_MS}ms
 export const LandingHeaderMobile = ({ scrolled }: LandingHeaderProps) => {
   return (
     <div className='sticky top-0 z-50'>
-      <Announcement className='overflow-hidden bg-[#1C1A17] text-[#EDE9E1] transition-all duration-500 [&_p]:px-4 [&_p]:text-[11.5px]' scrolled={scrolled} />
-
-      <div className={`px-3 transition-all duration-500 ${scrolled ? 'pt-2' : 'pt-3'}`}>
+      <div className='px-3 pt-3'>
         <header
-          className={`flex h-14 items-center justify-between gap-3 rounded-full border bg-[#FDFCFA]/90 pr-1.5 pl-5 backdrop-blur-xl transition-all duration-500 ${
+          className={`flex h-14 items-center justify-between gap-3 rounded-full border bg-[#FDFCFA]/90 pr-1.5 pl-5 backdrop-blur-xl transition-shadow duration-500 ${
             scrolled
               ? 'border-[#E6E1D8] shadow-[0_12px_40px_-12px_rgba(28,26,23,0.18)]'
               : 'border-[#E6E1D8]/70 shadow-[0_4px_20px_-12px_rgba(28,26,23,0.12)]'

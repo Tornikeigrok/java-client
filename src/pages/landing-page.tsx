@@ -1,5 +1,6 @@
 import { LandingHeader } from '@/components/landing/landing-header';
 import { LandingHero } from '@/components/landing/landing-hero';
+import { LandingBody } from '@/components/landing/landing-body';
 
 export const LandingPage = () => {
   return (
@@ -7,6 +8,7 @@ export const LandingPage = () => {
         <LandingHeader />
         <main>
           <LandingHero />
+          <LandingBody />
         </main>
     </div>
   )

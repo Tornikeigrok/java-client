@@ -6,7 +6,6 @@ export const navLinks = [
 ];
 
 export const BRAND_NAME = 'Tidyhaus';
-export const ANNOUNCEMENT = 'Now booking crews in [YOUR CITY] — first visit includes a free walkthrough';
 export const SERIF_FONT_URL = 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap';
 export const SCROLL_THRESHOLD = 12;
 

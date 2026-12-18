@@ -1,19 +1,7 @@
-import { ANNOUNCEMENT, navLinks } from "../constants/landing-header-constants"
+import { navLinks } from "../constants/landing-header-constants"
 
 const DEFAULT_LINK_CLASS = 'group relative flex items-baseline gap-1.5 py-2 text-[14px] text-[#4A463F] transition-colors hover:text-[#1C1A17]';
 
-export function Announcement({ scrolled, className } : { scrolled: boolean, className: string }) {
-    return (
-        <div
-          className={`${className}
-             ${scrolled ? 'max-h-0 opacity-0' : 'max-h-20 opacity-100'}`}
-        >
-          <p className='mx-auto flex min-h-9 max-w-7xl items-center justify-center gap-2.5 px-6 py-2 text-center text-[12.5px] tracking-wide'>
-           {ANNOUNCEMENT}
-          </p>
-        </div>
-    )
-}
 
 export function NavLinks({ 
     className, 
