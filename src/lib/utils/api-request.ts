@@ -1,0 +1,39 @@
+type methodTypes = 'POST' | 'GET' | 'DELETE' | 'PATCH' | 'PUT';
+
+export type ApiError = Error & { status?: number, error?: string, code?: string };
+
+const baseUrl = 'http://localhost:5173';
+
+/**
+ * 
+ * @param path - The specific backend endpoint 
+ * @param method - API method
+ * @param body - optional, as some methods may not need to send body
+ */
+export async function apiRequest<T>(path: string, method: methodTypes, body?: unknown): Promise<T> {
+        if (path.includes("/")) {
+            // throw error
+        }
+
+        const res = await fetch(`${baseUrl}${path}`, {
+           method,
+           credentials: 'include',
+           headers: { "Content-Type": "application/json" },
+           body: body ? JSON.stringify(body) : null,
+        });
+
+        const status = res.status;
+        const data = await res.json().catch(() => {});
+
+        if (!res.ok) {
+            const err = new Error(
+                data?.message || data?.error || `Request failed with status ${status}`
+            ) as ApiError;
+            err.status = status;
+            err.error = data?.error;
+            err.code = data?.code;
+            throw err;
+        }
+
+    return data as T;
+}
