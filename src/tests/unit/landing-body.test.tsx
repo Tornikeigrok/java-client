@@ -1,0 +1,222 @@
+import { render, screen, within, fireEvent, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
+import { LandingBody } from '@/components/landing/landing-body';
+import {
+    BEFORE_AFTER,
+    BEFORE_AFTER_START,
+    FAQS,
+    FEATURED_REVIEW,
+    PRICING_PLANS,
+    PROOF_STATS,
+    RECURRING_DISCOUNT_LABEL,
+    REVIEWS,
+    ROOMS,
+    SERVICES,
+    STEPS,
+} from '@/components/landing/constants/landing-body-constants';
+import { navLinks } from '@/components/landing/constants/landing-header-constants';
+
+const renderBody = () => {
+    render(
+        <MemoryRouter>
+            <LandingBody />
+        </MemoryRouter>
+    );
+};
+
+// Search only inside one section, so repeated text elsewhere doesn't collide.
+const section = (id: string) => within(document.getElementById(id)!);
+
+beforeEach(() => {
+    renderBody();
+});
+
+describe('LandingBody: nav targets', () => {
+    it('has a section for every header nav link', () => {
+        for (const link of navLinks) {
+            expect(document.getElementById(link.href.slice(1))).toBeInTheDocument();
+        }
+    });
+});
+
+describe('LandingBody: proof strip', () => {
+    it('shows every stat with its label', () => {
+        const strip = within(screen.getByRole('region', { name: 'At a glance' }));
+        for (const stat of PROOF_STATS) {
+            expect(strip.getByText(stat.label)).toBeInTheDocument();
+            expect(strip.getByText(stat.value)).toBeInTheDocument();
+        }
+    });
+});
+
+describe('LandingBody: services', () => {
+    it('shows every service with its name, price and pitch', () => {
+        const services = section('services');
+        for (const service of SERVICES) {
+            expect(services.getByRole('heading', { name: service.name })).toBeInTheDocument();
+            expect(services.getByText(service.price)).toBeInTheDocument();
+            expect(services.getByText(service.pitch)).toBeInTheDocument();
+        }
+    });
+
+    it('gives every service photo alt text, including placeholders', () => {
+        // Real photos are <img>, missing ones are a placeholder with role="img". Both must be named.
+        const services = section('services');
+        for (const service of SERVICES) {
+            expect(services.getByRole('img', { name: service.photo.alt })).toBeInTheDocument();
+        }
+    });
+});
+
+describe('LandingBody: before / after slider', () => {
+    const slider = () => screen.getByRole('slider', { name: 'Compare before and after' });
+    // The "before" photo sits in a wrapper whose clip-path reveals it up to the slider position.
+    const beforeClip = () => screen.getByRole('img', { name: BEFORE_AFTER.before.alt }).parentElement!;
+
+    it('starts at the middle', () => {
+        expect(slider()).toHaveValue(String(BEFORE_AFTER_START));
+    });
+
+    it('reveals more or less of the "before" photo as the slider moves', async () => {
+        // Motion writes the style on its next animation frame, not instantly, so wait for it.
+        fireEvent.input(slider(), { target: { value: '30' } });
+        await waitFor(() => expect(beforeClip().style.clipPath).toBe('inset(0 70% 0 0)'));
+
+        fireEvent.input(slider(), { target: { value: '80' } });
+        await waitFor(() => expect(beforeClip().style.clipPath).toBe('inset(0 20% 0 0)'));
+    });
+});
+
+describe('LandingBody: how it works', () => {
+    it('shows the steps in order, numbered 01, 02, 03', () => {
+        const steps = section('how-it-works').getAllByRole('listitem');
+        expect(steps).toHaveLength(STEPS.length);
+        STEPS.forEach((step, i) => {
+            expect(steps[i]).toHaveTextContent(String(i + 1).padStart(2, '0'));
+            expect(within(steps[i]).getByRole('heading', { name: step.title })).toBeInTheDocument();
+        });
+    });
+});
+
+describe('LandingBody: room checklist', () => {
+    const tab = (name: string) => screen.getByRole('tab', { name });
+    const panel = () => screen.getByRole('tabpanel');
+
+    it('starts on the first room', () => {
+        expect(tab(ROOMS[0].name)).toHaveAttribute('aria-selected', 'true');
+        for (const item of ROOMS[0].items) {
+            expect(within(panel()).getByText(item)).toBeInTheDocument();
+        }
+    });
+
+    it('switches the checklist when another room is clicked', async () => {
+        const user = userEvent.setup();
+        const bathroom = ROOMS[1];
+
+        await user.click(tab(bathroom.name));
+
+        expect(tab(bathroom.name)).toHaveAttribute('aria-selected', 'true');
+        expect(tab(ROOMS[0].name)).toHaveAttribute('aria-selected', 'false');
+        expect(panel()).toHaveAccessibleName(bathroom.name);
+        for (const item of bathroom.items) {
+            expect(within(panel()).getByText(item)).toBeInTheDocument();
+        }
+    });
+
+    it('has exactly one selected tab at a time', async () => {
+        const user = userEvent.setup();
+        for (const room of ROOMS) {
+            await user.click(tab(room.name));
+            const selected = screen.getAllByRole('tab').filter((t) => t.getAttribute('aria-selected') === 'true');
+            expect(selected).toEqual([tab(room.name)]);
+        }
+    });
+});
+
+describe('LandingBody: pricing', () => {
+    const pricing = () => section('pricing');
+    const card = (name: string) => within(pricing().getByRole('heading', { name }).closest('li')!);
+
+    it('defaults to recurring billing with its discount badge', () => {
+        const recurring = pricing().getByRole('radio', { name: /^Recurring/ });
+        expect(recurring).toHaveAttribute('aria-checked', 'true');
+        expect(recurring).toHaveTextContent(RECURRING_DISCOUNT_LABEL);
+        expect(pricing().getByRole('radio', { name: 'One-time' })).toHaveAttribute('aria-checked', 'false');
+    });
+
+    it('shows recurring prices, falling back to one-time for plans without one', () => {
+        for (const plan of PRICING_PLANS) {
+            expect(card(plan.name).getByText(plan.recurring ?? plan.oneTime)).toBeInTheDocument();
+            expect(card(plan.name).getByText(plan.recurring ? '/ visit' : 'one visit')).toBeInTheDocument();
+        }
+    });
+
+    it('switches every plan to one-time prices', async () => {
+        const user = userEvent.setup();
+        await user.click(pricing().getByRole('radio', { name: 'One-time' }));
+
+        expect(pricing().getByRole('radio', { name: 'One-time' })).toHaveAttribute('aria-checked', 'true');
+        for (const plan of PRICING_PLANS) {
+            // Old price animates out first (AnimatePresence mode='wait'), so wait for the new one.
+            expect(await card(plan.name).findByText(plan.oneTime)).toBeInTheDocument();
+            expect(card(plan.name).getByText('one visit')).toBeInTheDocument();
+        }
+    });
+
+    it('lists every feature of every plan', () => {
+        for (const plan of PRICING_PLANS) {
+            for (const feature of plan.features) {
+                expect(card(plan.name).getByText(feature)).toBeInTheDocument();
+            }
+        }
+    });
+
+    it('marks only the featured plan as most booked', () => {
+        for (const plan of PRICING_PLANS) {
+            const badge = card(plan.name).queryByText('Most booked');
+            if (plan.featured) expect(badge).toBeInTheDocument();
+            else expect(badge).not.toBeInTheDocument();
+        }
+    });
+
+    it('gives every plan a booking link to /book', () => {
+        for (const plan of PRICING_PLANS) {
+            expect(card(plan.name).getByRole('link', { name: `Book ${plan.name}` })).toHaveAttribute('href', '/book');
+        }
+    });
+});
+
+describe('LandingBody: reviews', () => {
+    it('shows the featured review and every short review', () => {
+        const reviews = section('reviews');
+        expect(reviews.getByText(FEATURED_REVIEW.quote)).toBeInTheDocument();
+        for (const review of REVIEWS) {
+            expect(reviews.getByText(review.quote)).toBeInTheDocument();
+        }
+    });
+
+    it('labels each short review with a 5-star rating', () => {
+        expect(section('reviews').getAllByLabelText('5 out of 5 stars')).toHaveLength(REVIEWS.length);
+    });
+});
+
+describe('LandingBody: FAQ', () => {
+    const question = (q: string) => screen.getByText(q).closest('details')!;
+
+    it('shows every question, all collapsed', () => {
+        for (const faq of FAQS) {
+            expect(question(faq.q)).not.toHaveAttribute('open');
+        }
+    });
+
+    it('opens an answer when its question is clicked', async () => {
+        const user = userEvent.setup();
+        const faq = FAQS[0];
+
+        await user.click(screen.getByText(faq.q));
+
+        expect(question(faq.q)).toHaveAttribute('open');
+        expect(within(question(faq.q)).getByText(faq.a)).toBeInTheDocument();
+    });
+});

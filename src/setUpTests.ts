@@ -1,16 +1,9 @@
 import '@testing-library/jest-dom/vitest';   // adds toBeInTheDocument() etc.
+import { installMatchMedia, resetViewport } from './tests/utils/viewport';
 
-// jsdom has no matchMedia; useIsMobile needs it. Default: desktop.
-window.matchMedia = (query) => ({
-  matches: false,
-  media: query,
-  onchange: null,
-  addEventListener: () => {},
-  removeEventListener: () => {},
-  addListener: () => {},
-  removeListener: () => {},
-  dispatchEvent: () => false,
-});
+// jsdom has no matchMedia; useIsMobile needs it. Default: desktop. Tests flip it with setMobile().
+installMatchMedia();
+afterEach(() => resetViewport());
 
 // jsdom has no IntersectionObserver; motion's whileInView/useInView need it.
 class IntersectionObserverMock {
