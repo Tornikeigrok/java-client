@@ -442,7 +442,7 @@ function Reviews() {
 
 function Faq() {
   return (
-    <section className={`${SECTION} grid gap-12 py-28 lg:grid-cols-12 lg:py-36 lg:min-h-[700px] lg:max-h-[720px]`}>
+    <section className={`${SECTION} grid gap-12 py-28 lg:grid-cols-12 lg:py-36 lg:min-h-[700px] lg:max-h-[700px]`}>
       <div className='lg:col-span-4'>
         <SectionHeading {...FAQ_HEADING} />
       </div>
@@ -465,42 +465,6 @@ function Faq() {
   );
 }
 
-function ClosingCta() {
-  return (
-    <section className='px-4 pb-4 lg:px-6 lg:pb-6'>
-      <div className='relative mx-auto max-w-7xl overflow-hidden rounded-[32px] bg-[#1C1A17] px-6 py-24 text-center lg:py-32'>
-        {/* Soft sage arch glow */}
-        <div className='absolute -bottom-1/2 left-1/2 aspect-square w-[70%] -translate-x-1/2 rounded-t-full bg-[#3E4A34]/40 blur-3xl' aria-hidden='true' />
-
-        <m.div {...IN_VIEW} variants={STAGGER} className='relative'>
-          <m.h2 variants={FADE_UP} className={`${SERIF} text-[56px] leading-[0.95] tracking-[-0.02em] text-[#FBFAF7] sm:text-[80px] lg:text-[104px]`}>
-            {CLOSING_CTA.title}
-            <br />
-            <em className='text-[#C9D3BC]'>{CLOSING_CTA.accent}</em>.
-          </m.h2>
-          <m.p variants={FADE_UP} className='mx-auto mt-8 max-w-md text-[17px] leading-relaxed text-[#C9C3B8]'>{CLOSING_CTA.body}</m.p>
-
-          <m.div variants={FADE_UP} className='mt-10 flex flex-col items-center justify-center gap-5 sm:flex-row'>
-            <Link
-              to='/book'
-              className='group inline-flex h-14 items-center gap-3 rounded-full bg-[#FBFAF7] pr-2 pl-7 text-[16px] font-medium text-[#1C1A17] transition-colors hover:bg-[#EDE9E1]'
-            >
-              Book a visit
-              <span className='grid size-10 place-items-center rounded-full bg-[#1C1A17] text-[#FBFAF7]'>
-                <ArrowIcon />
-              </span>
-            </Link>
-            <span className='flex items-center gap-2 text-[14px] text-[#C9C3B8]'>
-              <span className='size-2 rounded-full bg-[#7C9466]' />
-              Next opening {HERO_NEXT_SLOT}
-            </span>
-          </m.div>
-        </m.div>
-      </div>
-    </section>
-  );
-}
-
 export const LandingBody = () => {
   return (
     // LazyMotion + m: animation features load in a separate chunk after first paint.
@@ -515,7 +479,6 @@ export const LandingBody = () => {
         <Pricing />
         <Reviews />
         <Faq />
-        <ClosingCta />
       </MotionConfig>
     </LazyMotion>
   );
