@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { AuthRightContent } from '@/components/auth/login/auth-right-content';
+import { AuthRightContent } from '@/components/auth/auth-right-content';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
-import { LOGIN_RIGHT, REGISTER_RIGHT } from '@/components/auth/login/constants/auth-constants';
+import { LOGIN_RIGHT, REGISTER_RIGHT } from '@/components/auth/constants/auth-constants';
 
 const renderPanel = () => {
     render(

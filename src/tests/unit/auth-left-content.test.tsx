@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { AuthLeftContent } from '@/components/auth/login/auth-left-content';
+import { AuthLeftContent } from '@/components/auth/auth-left-content';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
-import { AUTH_LEFT, AUTH_PHOTO } from '@/components/auth/login/constants/auth-constants';
+import { AUTH_LEFT, AUTH_PHOTO } from '@/components/auth/constants/auth-constants';
 
 describe('AuthLeftContent', () => {
     beforeEach(() => {

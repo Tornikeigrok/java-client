@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { Login } from '@/components/auth/login/login';
+import { Login } from '@/components/auth/login';
 import { SERIF_FONT_URL } from '@/components/landing/constants/landing-header-constants';
 
 describe('Login page', () => {
