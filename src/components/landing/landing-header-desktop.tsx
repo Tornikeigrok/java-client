@@ -29,7 +29,7 @@ export const LandingHeaderDesktop = ({ scrolled }: LandingHeaderProps) => {
 
           <div className='flex items-center gap-1'>
             <Link
-              to='/book'
+              to='/signin'
               className='group inline-flex h-11 items-center gap-3 rounded-full bg-[#1C1A17] pr-1.5 pl-5 text-[14px] font-medium text-[#FBFAF7] transition-colors hover:bg-[#2E2B26]'
             >
               Book a visit

@@ -71,7 +71,7 @@ export const LandingHeaderMobile = ({ scrolled }: LandingHeaderProps) => {
 
                 <div className='grid grid-cols-2 gap-2 p-1 motion-safe:animate-item-in' style={stagger(navLinks.length)}>
                   <DropdownMenuItem asChild className='justify-center border border-[#E6E1D8] py-3 data-highlighted:bg-[#F1EDE5]'>
-                    <Link to='/login'>Log in</Link>
+                    <Link to='/signin'>Log in</Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild className='justify-center bg-[#1C1A17] py-3 font-medium text-[#FBFAF7] data-highlighted:bg-[#2E2B26] data-highlighted:text-[#FBFAF7]'>
                     <Link to='/book'>Book a visit</Link>

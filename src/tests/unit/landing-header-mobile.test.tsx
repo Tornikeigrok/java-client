@@ -58,7 +58,7 @@ describe('LandingHeader (mobile)', () => {
     it('has Log in and Book a visit in the menu', async () => {
         const { menu } = await openMenu();
 
-        expect(menu.getByRole('menuitem', { name: 'Log in' })).toHaveAttribute('href', '/login');
+        expect(menu.getByRole('menuitem', { name: 'Log in' })).toHaveAttribute('href', '/signin');
         expect(menu.getByRole('menuitem', { name: 'Book a visit' })).toHaveAttribute('href', '/book');
     });
 
