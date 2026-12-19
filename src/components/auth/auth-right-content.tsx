@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
-import { LOGIN_RIGHT, AUTH_STAGGER_MS, REGISTER_RIGHT, type AuthMode } from './constants/auth-constants';
+import { LOGIN_RIGHT, AUTH_STAGGER_MS, REGISTER_RIGHT, AUTH_ERRORS, type AuthMode } from './constants/auth-constants';
 import { useLogin, useRegister } from './hooks/use-login';
+import type { ApiError } from '@/lib/utils/api-request';
 import { loginValidation, registerValidation } from '@/lib/utils/input-validation';
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { ZodType } from 'zod';
 import { useForm, type FieldValues, type UseFormRegisterReturn } from "react-hook-form";
 import { toast } from 'sonner';
+
 
 const SERIF = "font-['Instrument_Serif']";
 const INPUT =
@@ -52,6 +54,31 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   return <p id={id} role='alert' className='text-[13px] text-[#B4432F]'>{message}</p>;
 }
 
+// Turns a failed auth request into copy that never leaks raw server text.
+function authErrorMessage(error: ApiError, mode: AuthMode) {
+  if (error.status === undefined) return AUTH_ERRORS.network;
+  if (error.status === 429) return AUTH_ERRORS.tooManyAttempts;
+  if (mode === 'login' && (error.status === 400 || error.status === 401)) return AUTH_ERRORS.invalidCredentials;
+  if (mode === 'register' && error.status === 409) return AUTH_ERRORS.emailTaken;
+  return AUTH_ERRORS.generic;
+}
+
+function FormAlert({ error, mode }: { error: Error | null; mode: AuthMode }) {
+  if (!error) return null;
+  return (
+    <div
+      role='alert'
+      className='flex items-start gap-3 rounded-2xl border border-[#B4432F]/20 bg-[#B4432F]/[0.06] px-4 py-3.5 text-[14px] leading-snug text-[#8A3324] motion-safe:animate-item-in'
+    >
+      <svg viewBox='0 0 24 24' className='mt-px size-[18px] shrink-0 text-[#B4432F]' fill='none' stroke='currentColor' strokeWidth='1.8' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+        <circle cx='12' cy='12' r='9' />
+        <path d='M12 7.5v5M12 16.25v.01' />
+      </svg>
+      <p>{authErrorMessage(error as ApiError, mode)}</p>
+    </div>
+  );
+}
+
 function PasswordInput({ id, autoComplete, describedBy, error, ...field }:
     { id: string; autoComplete: string; describedBy?: string; error?: string } & UseFormRegisterReturn) {
   const errorId = `${id}-error`;
@@ -81,18 +108,27 @@ function PasswordInput({ id, autoComplete, describedBy, error, ...field }:
   );
 }
 
-function SubmitButton({ label, step }: { label: string; step: number }) {
+function SubmitButton({ label, pendingLabel, pending, step }:
+    { label: string; pendingLabel: string; pending: boolean; step: number }) {
   return (
     <button
       type='submit'
-      className='group mt-3 inline-flex h-14 w-full items-center justify-between rounded-full bg-[#1C1A17] pr-2 pl-7 text-[16px] font-medium text-[#FBFAF7] transition-colors hover:bg-[#2E2B26] focus-visible:ring-4 focus-visible:ring-[#5E6E4F]/30 focus-visible:outline-none motion-safe:animate-item-in'
+      disabled={pending}
+      aria-busy={pending}
+      className='group mt-3 inline-flex h-14 w-full items-center justify-between rounded-full bg-[#1C1A17] pr-2 pl-7 text-[16px] font-medium text-[#FBFAF7] transition-colors hover:bg-[#2E2B26] focus-visible:ring-4 focus-visible:ring-[#5E6E4F]/30 focus-visible:outline-none disabled:cursor-wait disabled:bg-[#2E2B26] motion-safe:animate-item-in'
       style={enter(step)}
     >
-      {label}
+      {pending ? pendingLabel : label}
       <span className='grid size-10 place-items-center rounded-full bg-[#FBFAF7] text-[#1C1A17]'>
-        <svg viewBox='0 0 24 24' className='size-4 transition-transform duration-300 group-hover:-rotate-45' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-          <path d='M5 12h14M13 6l6 6-6 6' />
-        </svg>
+        {pending ? (
+          <svg viewBox='0 0 24 24' className='size-4 motion-safe:animate-spin' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' aria-hidden='true'>
+            <path d='M21 12a9 9 0 1 1-9-9' />
+          </svg>
+        ) : (
+          <svg viewBox='0 0 24 24' className='size-4 transition-transform duration-300 group-hover:-rotate-45' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+            <path d='M5 12h14M13 6l6 6-6 6' />
+          </svg>
+        )}
       </span>
     </button>
   );
@@ -117,9 +153,8 @@ function useAuthForm<T extends FieldValues>(schema: ZodType<T, T>, submit: (data
 
 // ---- Forms ----
 function LoginForm({ onSwitch }: { onSwitch: () => void }) {
-  const { mutate, isPending, isSuccess, isError } = useLogin();
+  const { mutate, isPending, error } = useLogin();
   const { register, onSubmit, errors } = useAuthForm(loginValidation, mutate);
-  
 
   return (
     <>
@@ -150,7 +185,8 @@ function LoginForm({ onSwitch }: { onSwitch: () => void }) {
           <FieldError id='login-password-error' message={errors.password?.message} />
         </div>
 
-        <SubmitButton label={LOGIN_RIGHT.submit} step={5} />
+        <FormAlert error={error} mode='login' />
+        <SubmitButton label={LOGIN_RIGHT.submit} pendingLabel={LOGIN_RIGHT.submitting} pending={isPending} step={5} />
       </form>
 
       <SwitchPrompt text={LOGIN_RIGHT.newHere} action={LOGIN_RIGHT.newHereLink} onClick={onSwitch} step={6} />
@@ -159,7 +195,7 @@ function LoginForm({ onSwitch }: { onSwitch: () => void }) {
 }
 
 function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
-  const { mutate } = useRegister();
+  const { mutate, isPending, error } = useRegister();
   const { register, onSubmit, errors } = useAuthForm(registerValidation, mutate);
 
   return (
@@ -195,7 +231,8 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
           <FieldError id='register-password-error' message={errors.password?.message} />
         </div>
 
-        <SubmitButton label={REGISTER_RIGHT.submit} step={6} />
+        <FormAlert error={error} mode='register' />
+        <SubmitButton label={REGISTER_RIGHT.submit} pendingLabel={REGISTER_RIGHT.submitting} pending={isPending} step={6} />
 
         <p className='text-center text-[13px] leading-relaxed text-[#7A7368] motion-safe:animate-item-in' style={enter(7)}>
           By creating an account you agree to our{' '}

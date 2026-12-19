@@ -30,6 +30,6 @@ export interface RegisterBody {
 
 export function useRegister() {
     return useMutation({
-        mutationFn: (body: RegisterBody) => apiRequest<SignInResponse>(`api/auth/register`, 'POST', body)
+        mutationFn: (body: RegisterBody) => apiRequest<SignInResponse>(`/api/auth/register`, 'POST', body)
     });
 }

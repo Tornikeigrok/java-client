@@ -17,6 +17,7 @@ export const LOGIN_RIGHT = {
   accent: 'in',
   body: 'Manage your visits, reschedule in a tap, and message your crew.',
   submit: 'Sign in',
+  submitting: 'Signing in…',
   newHere: 'New to Tidyhaus?',
   newHereLink: 'Register to schedule a visit',
 };
@@ -27,12 +28,22 @@ export const REGISTER_RIGHT = {
   accent: 'account',
   body: 'Book visits, keep the same crew every time, and reschedule in a tap.',
   submit: 'Create account',
+  submitting: 'Creating account…',
   passwordHint: 'At least 8 characters.',
   haveAccount: 'Already have an account?',
   haveAccountLink: 'Sign in',
 };
 
 export type AuthMode = 'login' | 'register';
+
+// Server-side failures shown in the form's alert banner.
+export const AUTH_ERRORS = {
+  invalidCredentials: 'Incorrect email or password. Please try again.',
+  emailTaken: 'An account with this email already exists. Try signing in instead.',
+  tooManyAttempts: 'Too many attempts. Please wait a moment and try again.',
+  network: "We couldn't reach the server. Check your connection and try again.",
+  generic: 'Something went wrong on our end. Please try again.',
+};
 
 // Delay (ms) between each form element's entrance.
 export const AUTH_STAGGER_MS = 70;

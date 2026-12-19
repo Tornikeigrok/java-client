@@ -1,15 +1,11 @@
-import { render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { screen, within } from '@testing-library/react';
 import { Login } from '@/components/auth/login';
 import { SERIF_FONT_URL } from '@/components/landing/constants/landing-header-constants';
+import { renderWithProviders } from '../utils/render';
 
 describe('Login page', () => {
     beforeEach(() => {
-        render(
-            <MemoryRouter>
-                <Login />
-            </MemoryRouter>
-        );
+        renderWithProviders(<Login />);
     });
 
     it('renders the side panel and the form inside one main area', () => {
