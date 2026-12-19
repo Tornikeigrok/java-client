@@ -2,20 +2,29 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
 import { LOGIN_RIGHT, AUTH_STAGGER_MS, REGISTER_RIGHT, type AuthMode } from './constants/auth-constants';
-
+import { useLogin, useRegister } from './hooks/use-login';
+import { loginValidation, registerValidation } from '@/lib/utils/input-validation';
+import { zodResolver } from "@hookform/resolvers/zod";
+import type { ZodType } from 'zod';
+import { useForm, type FieldValues, type UseFormRegisterReturn } from "react-hook-form";
+import { toast } from 'sonner';
 
 const SERIF = "font-['Instrument_Serif']";
 const INPUT =
-  'h-13 w-full rounded-2xl border border-[#E6E1D8] bg-[#FDFCFA] px-4 text-[16px] text-[#1C1A17] placeholder:text-[#A39C90] outline-none transition-[border-color,box-shadow] duration-200 hover:border-[#1C1A17]/25 focus:border-[#5E6E4F] focus:ring-4 focus:ring-[#5E6E4F]/15';
+  'h-13 w-full rounded-2xl border border-[#E6E1D8] bg-[#FDFCFA] px-4 text-[16px] text-[#1C1A17] placeholder:text-[#A39C90] outline-none transition-[border-color,box-shadow] duration-200 hover:border-[#1C1A17]/25 focus:border-[#5E6E4F] focus:ring-4 focus:ring-[#5E6E4F]/15 aria-invalid:border-[#B4432F] aria-invalid:focus:border-[#B4432F] aria-invalid:focus:ring-[#B4432F]/15';
 const LABEL = 'text-[14px] font-medium text-[#1C1A17]';
 const FIELD = 'flex flex-col gap-2 motion-safe:animate-item-in';
 const SWITCH_LINK = 'font-medium text-[#1C1A17] underline decoration-[#1C1A17]/30 underline-offset-4 transition-colors hover:decoration-[#1C1A17]';
 
 const enter = (step: number) => ({ animationDelay: `${step * AUTH_STAGGER_MS}ms` });
 
+// Links an input to its error message for screen readers and the invalid style.
+const errorProps = (errorId: string, message?: string) => ({
+  'aria-invalid': !!message,
+  'aria-describedby': message ? errorId : undefined,
+});
 
-// ---- Shared pieces (used by both forms) ----
-// compact: smaller heading for the taller register form, so it fits the screen without scrolling.
+
 function FormHeading({ eyebrow, title, accent, body, compact = false }:
     { eyebrow: string; title: string; accent: string; body: string; compact?: boolean }) {
   return (
@@ -38,18 +47,24 @@ function FormHeading({ eyebrow, title, accent, body, compact = false }:
   );
 }
 
-function PasswordInput({ id, autoComplete, describedBy }: 
-    { id: string; autoComplete: string; describedBy?: string }) {
+function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) return null;
+  return <p id={id} role='alert' className='text-[13px] text-[#B4432F]'>{message}</p>;
+}
+
+function PasswordInput({ id, autoComplete, describedBy, error, ...field }:
+    { id: string; autoComplete: string; describedBy?: string; error?: string } & UseFormRegisterReturn) {
+  const errorId = `${id}-error`;
   return (
     <div className='relative'>
       <input
+        {...field}
         id={id}
-        name='password'
         type='password'
         autoComplete={autoComplete}
-        required
         placeholder='••••••••'
-        aria-describedby={describedBy}
+        aria-invalid={!!error}
+        aria-describedby={[describedBy, error && errorId].filter(Boolean).join(' ') || undefined}
         className={`${INPUT} pr-14`}
       />
       <button
@@ -95,23 +110,33 @@ function SwitchPrompt({ text, action, onClick, step }:
   );
 }
 
+function useAuthForm<T extends FieldValues>(schema: ZodType<T, T>, submit: (data: T) => void) {
+  const { register, handleSubmit, formState: { errors } } = useForm<T>({ resolver: zodResolver(schema) });
+  return { register, errors, onSubmit: handleSubmit(submit) };
+}
+
 // ---- Forms ----
 function LoginForm({ onSwitch }: { onSwitch: () => void }) {
+  const { mutate, isPending, isSuccess, isError } = useLogin();
+  const { register, onSubmit, errors } = useAuthForm(loginValidation, mutate);
+  
+
   return (
     <>
       <FormHeading {...LOGIN_RIGHT} />
 
-      <form className='mt-10 flex flex-col gap-5'>
-        
+      <form noValidate onSubmit={onSubmit} className='mt-10 flex flex-col gap-5'>
         <div className={FIELD} style={enter(3)}>
           <label htmlFor='login-email' className={LABEL}>Email</label>
-          <input 
-            id='login-email' 
-            name='email' 
-            type='email' 
-            autoComplete='email' 
-            required placeholder='you@example.com' 
+          <input
+            {...register('email')}
+            {...errorProps('login-email-error', errors.email?.message)}
+            id='login-email'
+            type='email'
+            autoComplete='email'
+            placeholder='you@example.com'
             className={INPUT} />
+          <FieldError id='login-email-error' message={errors.email?.message} />
         </div>
 
         <div className={FIELD} style={enter(4)}>
@@ -121,7 +146,8 @@ function LoginForm({ onSwitch }: { onSwitch: () => void }) {
               Forgot password?
             </Link>
           </div>
-          <PasswordInput id='login-password' autoComplete='current-password' />
+          <PasswordInput {...register('password')} error={errors.password?.message} id='login-password' autoComplete='current-password' />
+          <FieldError id='login-password-error' message={errors.password?.message} />
         </div>
 
         <SubmitButton label={LOGIN_RIGHT.submit} step={5} />
@@ -133,19 +159,30 @@ function LoginForm({ onSwitch }: { onSwitch: () => void }) {
 }
 
 function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
+  const { mutate } = useRegister();
+  const { register, onSubmit, errors } = useAuthForm(registerValidation, mutate);
+
   return (
     <>
       <FormHeading {...REGISTER_RIGHT} compact />
 
-      <form className='mt-7 flex flex-col gap-4'>
+      <form noValidate onSubmit={onSubmit} className='mt-7 flex flex-col gap-4'>
         <div className={FIELD} style={enter(3)}>
           <label htmlFor='register-name' className={LABEL}>Full name</label>
-          <input id='register-name' name='name' type='text' autoComplete='name' required placeholder='Jane Doe' className={INPUT} />
+          <input
+            {...register('fullName')}
+            {...errorProps('register-name-error', errors.fullName?.message)}
+            id='register-name' type='text' autoComplete='name' placeholder='Jane Doe' className={INPUT} />
+          <FieldError id='register-name-error' message={errors.fullName?.message} />
         </div>
 
         <div className={FIELD} style={enter(4)}>
           <label htmlFor='register-email' className={LABEL}>Email</label>
-          <input id='register-email' name='email' type='email' autoComplete='email' required placeholder='you@example.com' className={INPUT} />
+          <input
+            {...register('email')}
+            {...errorProps('register-email-error', errors.email?.message)}
+            id='register-email' type='email' autoComplete='email' placeholder='you@example.com' className={INPUT} />
+          <FieldError id='register-email-error' message={errors.email?.message} />
         </div>
 
         <div className={FIELD} style={enter(5)}>
@@ -154,7 +191,8 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
             <label htmlFor='register-password' className={LABEL}>Password</label>
             <span id='register-password-hint' className='text-[13px] text-[#7A7368]'>{REGISTER_RIGHT.passwordHint}</span>
           </div>
-          <PasswordInput id='register-password' autoComplete='new-password' describedBy='register-password-hint' />
+          <PasswordInput {...register('password')} error={errors.password?.message} id='register-password' autoComplete='new-password' describedBy='register-password-hint' />
+          <FieldError id='register-password-error' message={errors.password?.message} />
         </div>
 
         <SubmitButton label={REGISTER_RIGHT.submit} step={6} />
