@@ -8,7 +8,6 @@ import { loginValidation, registerValidation } from '@/lib/utils/input-validatio
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { ZodType } from 'zod';
 import { useForm, type FieldValues, type UseFormRegisterReturn } from "react-hook-form";
-import { toast } from 'sonner';
 
 
 const SERIF = "font-['Instrument_Serif']";
@@ -202,14 +201,24 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
     <>
       <FormHeading {...REGISTER_RIGHT} compact />
 
-      <form noValidate onSubmit={onSubmit} className='mt-7 flex flex-col gap-4'>
-        <div className={FIELD} style={enter(3)}>
-          <label htmlFor='register-name' className={LABEL}>Full name</label>
+      <form noValidate onSubmit={onSubmit} className='mt-5 flex flex-col gap-3'>
+        <div className='flex gap-2'>
+         <div className={FIELD} style={enter(3)}>
+           <label htmlFor='register-name' className={LABEL}>First name</label>
+           <input
+             {...register('firstName')}
+             {...errorProps('register-name-error', errors.firstName?.message)}
+             id='register-name' type='text' autoComplete='name' placeholder='Jane Doe' className={INPUT} />
+           <FieldError id='register-name-error' message={errors.firstName?.message} />
+         </div>
+         <div className={FIELD} style={enter(3)}>
+           <label htmlFor='register-name' className={LABEL}>Last name</label>
           <input
-            {...register('fullName')}
-            {...errorProps('register-name-error', errors.fullName?.message)}
-            id='register-name' type='text' autoComplete='name' placeholder='Jane Doe' className={INPUT} />
-          <FieldError id='register-name-error' message={errors.fullName?.message} />
+             {...register('lastName')}
+             {...errorProps('register-name-error', errors.lastName?.message)}
+             id='register-name' type='text' autoComplete='name' placeholder='Jane Doe' className={INPUT} />
+           <FieldError id='register-name-error' message={errors.lastName?.message} />
+         </div>
         </div>
 
         <div className={FIELD} style={enter(4)}>

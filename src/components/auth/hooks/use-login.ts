@@ -23,7 +23,8 @@ export function useLogin() {
 
 // Register
 export interface RegisterBody {
-    fullName: string;
+    firstName: string;
+    lastName: string,
     email: string;
     password: string
 }
