@@ -205,20 +205,20 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
       <form noValidate onSubmit={onSubmit} className='mt-5 flex flex-col gap-3'>
         <div className='flex gap-2'>
          <div className={FIELD} style={enter(3)}>
-           <label htmlFor='register-name' className={LABEL}>First name</label>
+           <label htmlFor='register-first-name' className={LABEL}>First name</label>
            <input
              {...register('firstName')}
-             {...errorProps('register-name-error', errors.firstName?.message)}
-             id='register-name' type='text' autoComplete='name' placeholder='Jane Doe' className={INPUT} />
-           <FieldError id='register-name-error' message={errors.firstName?.message} />
+             {...errorProps('register-first-name-error', errors.firstName?.message)}
+             id='register-first-name' type='text' autoComplete='given-name' placeholder='Jane' className={INPUT} />
+           <FieldError id='register-first-name-error' message={errors.firstName?.message} />
          </div>
          <div className={FIELD} style={enter(3)}>
-           <label htmlFor='register-name' className={LABEL}>Last name</label>
-          <input
+           <label htmlFor='register-last-name' className={LABEL}>Last name</label>
+           <input
              {...register('lastName')}
-             {...errorProps('register-name-error', errors.lastName?.message)}
-             id='register-name' type='text' autoComplete='name' placeholder='Jane Doe' className={INPUT} />
-           <FieldError id='register-name-error' message={errors.lastName?.message} />
+             {...errorProps('register-last-name-error', errors.lastName?.message)}
+             id='register-last-name' type='text' autoComplete='family-name' placeholder='Doe' className={INPUT} />
+           <FieldError id='register-last-name-error' message={errors.lastName?.message} />
          </div>
         </div>
 

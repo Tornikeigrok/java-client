@@ -11,8 +11,9 @@ export const loginValidation = z.object({
 export type LoginValidationSchema = z.infer<typeof loginValidation>
 
 export const registerValidation = z.object({
-    firstName: z.string().min(1, 'Please fill in your first name'),
-    lastName: z.string().min(1, 'Please fill in your last name'),
+    // Trimmed first, so whitespace alone doesn't pass as a name.
+    firstName: z.string().trim().min(1, 'Please fill in your first name'),
+    lastName: z.string().trim().min(1, 'Please fill in your last name'),
     email,
     password: z.string()
         .min(8, 'Your password must be at least 8 characters.')

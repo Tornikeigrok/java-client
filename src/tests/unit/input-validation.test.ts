@@ -34,27 +34,22 @@ describe('loginValidation', () => {
 });
 
 describe('registerValidation', () => {
-    const valid = { fullName: 'Jane Doe', email: 'jane@example.com', password: 'correct-horse' };
+    const valid = { firstName: 'Jane', lastName: 'Doe', email: 'jane@example.com', password: 'correct-horse' };
 
     it('accepts valid details', () => {
         expect(registerValidation.safeParse(valid).success).toBe(true);
     });
 
-    it('trims the full name before checking and returning it', () => {
-        const result = registerValidation.safeParse({ ...valid, fullName: '   Jane Doe  ' });
-        expect(result.data?.fullName).toBe('Jane Doe');
-
-        // Whitespace alone must not count toward the minimum.
-        expect(fieldErrors(registerValidation.safeParse({ ...valid, fullName: '  ab   ' }))).toEqual({
-            fullName: 'Your name must be at least 3 characters.',
-        });
+    it('trims both names before checking and returning them', () => {
+        const result = registerValidation.safeParse({ ...valid, firstName: '  Jane ', lastName: ' Doe  ' });
+        expect(result.data?.firstName).toBe('Jane');
+        expect(result.data?.lastName).toBe('Doe');
     });
 
-    it('enforces the full name length bounds', () => {
-        expect(registerValidation.safeParse({ ...valid, fullName: 'abc' }).success).toBe(true);
-        expect(registerValidation.safeParse({ ...valid, fullName: 'a'.repeat(30) }).success).toBe(true);
-        expect(fieldErrors(registerValidation.safeParse({ ...valid, fullName: 'a'.repeat(31) }))).toEqual({
-            fullName: 'Your name must be 30 characters or fewer.',
+    it('rejects empty or whitespace-only names', () => {
+        expect(fieldErrors(registerValidation.safeParse({ ...valid, firstName: '', lastName: '   ' }))).toEqual({
+            firstName: 'Please fill in your first name',
+            lastName: 'Please fill in your last name',
         });
     });
 

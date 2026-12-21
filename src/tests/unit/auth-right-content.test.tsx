@@ -67,7 +67,7 @@ describe('AuthRightContent: login (default)', () => {
     });
 
     it('does not show register-only fields', () => {
-        expect(screen.queryByLabelText('Full name')).not.toBeInTheDocument();
+        expect(screen.queryByLabelText('First name')).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: REGISTER_RIGHT.submit })).not.toBeInTheDocument();
     });
 
@@ -89,7 +89,8 @@ describe('AuthRightContent: register', () => {
     it('has name, email and password fields', async () => {
         await goToRegister();
 
-        expect(screen.getByLabelText('Full name')).toHaveAttribute('autocomplete', 'name');
+        expect(screen.getByLabelText('First name')).toHaveAttribute('autocomplete', 'given-name');
+        expect(screen.getByLabelText('Last name')).toHaveAttribute('autocomplete', 'family-name');
         expect(screen.getByLabelText('Email')).toHaveAttribute('type', 'email');
         expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password');
     });
@@ -127,6 +128,6 @@ describe('AuthRightContent: register', () => {
         await user.click(screen.getByRole('button', { name: REGISTER_RIGHT.haveAccountLink }));
 
         expect(screen.getByRole('heading', { level: 1, name: /^sign in\.?$/i })).toBeInTheDocument();
-        expect(screen.queryByLabelText('Full name')).not.toBeInTheDocument();
+        expect(screen.queryByLabelText('First name')).not.toBeInTheDocument();
     });
 });

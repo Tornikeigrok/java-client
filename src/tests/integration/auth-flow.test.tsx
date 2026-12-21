@@ -31,9 +31,10 @@ const signIn = async ({ email = 'jane@example.com', password = 'correct-horse' }
     return user;
 };
 
-const createAccount = async ({ fullName = 'Jane Doe', email = 'jane@example.com', password = 'correct-horse' } = {}) => {
+const createAccount = async ({ firstName = 'Jane', lastName = 'Doe', email = 'jane@example.com', password = 'correct-horse' } = {}) => {
     const user = await goToRegister();
-    if (fullName) await user.type(screen.getByLabelText('Full name'), fullName);
+    if (firstName) await user.type(screen.getByLabelText('First name'), firstName);
+    if (lastName) await user.type(screen.getByLabelText('Last name'), lastName);
     if (email) await user.type(screen.getByLabelText('Email'), email);
     if (password) await user.type(screen.getByLabelText('Password'), password);
     await user.click(screen.getByRole('button', { name: REGISTER_RIGHT.submit }));
@@ -166,9 +167,10 @@ describe('Auth flow: login server errors', () => {
 
 describe('Auth flow: register validation', () => {
     it('shows an error under each empty field and sends nothing', async () => {
-        await createAccount({ fullName: '', email: '', password: '' });
+        await createAccount({ firstName: '', lastName: '', email: '', password: '' });
 
-        expect(await screen.findByText('Your name must be at least 3 characters.')).toBeInTheDocument();
+        expect(await screen.findByText('Please fill in your first name')).toBeInTheDocument();
+        expect(screen.getByText('Please fill in your last name')).toBeInTheDocument();
         expect(screen.getByText('Please enter a valid email address.')).toBeInTheDocument();
         expect(screen.getByText('Your password must be at least 8 characters.')).toBeInTheDocument();
         expect(fetchMock).not.toHaveBeenCalled();
@@ -195,11 +197,11 @@ describe('Auth flow: register submit', () => {
     it('posts the trimmed details to the register endpoint', async () => {
         respond(201, { email: 'jane@example.com' });
 
-        await createAccount({ fullName: '  Jane Doe  ' });
+        await createAccount({ firstName: '  Jane ', lastName: ' Doe  ' });
 
         await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
         expect(fetchMock.mock.calls[0][0]).toMatch(/\/api\/auth\/register$/);
-        expect(sentBody()).toEqual({ fullName: 'Jane Doe', email: 'jane@example.com', password: 'correct-horse' });
+        expect(sentBody()).toEqual({ firstName: 'Jane', lastName: 'Doe', email: 'jane@example.com', password: 'correct-horse' });
     });
 
     it('disables the button and shows progress while the request runs', async () => {
