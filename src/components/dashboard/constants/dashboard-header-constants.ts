@@ -17,8 +17,6 @@ export const accountMenuLinks = dashboardNavLinks.filter((link) =>
 
 // Scrolled past this (px), the bar turns to frosted glass.
 export const HEADER_GLASS_AFTER = 8;
-// Scrolling down past this (px) slides the bar away; any scroll up brings it back.
-export const HEADER_HIDE_AFTER = 120;
 
 // Greeting by local hour: first entry whose `until` is above the current hour wins.
 export const GREETINGS = [

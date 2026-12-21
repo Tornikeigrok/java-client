@@ -29,29 +29,29 @@ describe('getGreeting', () => {
 
 describe('headerBarClass', () => {
     it('is clear at the top and frosted once scrolled', () => {
-        expect(classesOf(headerBarClass(false, false))).toContain('bg-transparent');
-        expect(classesOf(headerBarClass(false, false))).not.toContain('backdrop-blur-xl');
+        expect(classesOf(headerBarClass(false))).toContain('bg-transparent');
+        expect(classesOf(headerBarClass(false))).not.toContain('backdrop-blur-xl');
 
-        expect(classesOf(headerBarClass(true, false))).toContain('backdrop-blur-xl');
-        expect(classesOf(headerBarClass(true, false))).not.toContain('bg-transparent');
+        expect(classesOf(headerBarClass(true))).toContain('backdrop-blur-xl');
+        expect(classesOf(headerBarClass(true))).not.toContain('bg-transparent');
     });
 
-    it('slides out of view only when hidden', () => {
-        expect(classesOf(headerBarClass(true, true))).toContain('-translate-y-full');
-        expect(classesOf(headerBarClass(true, false))).toContain('translate-y-0');
-        expect(classesOf(headerBarClass(true, false))).not.toContain('-translate-y-full');
+    it('never slides out of view, scrolled or not', () => {
+        for (const scrolled of [false, true]) {
+            expect(classesOf(headerBarClass(scrolled)).some((c) => c.includes('translate-y'))).toBe(false);
+        }
     });
 
     it('always draws the hairline under the bar, scrolled or not', () => {
         for (const scrolled of [false, true]) {
-            const classes = classesOf(headerBarClass(scrolled, false));
+            const classes = classesOf(headerBarClass(scrolled));
             expect(classes).toContain('after:h-px');
             expect(classes.some((c) => c.startsWith('after:opacity-0'))).toBe(false);
         }
     });
 
     it('stays sticky above page content', () => {
-        expect(classesOf(headerBarClass(false, false))).toEqual(expect.arrayContaining(['sticky', 'top-0', 'z-50']));
+        expect(classesOf(headerBarClass(false))).toEqual(expect.arrayContaining(['sticky', 'top-0', 'z-50']));
     });
 });
 

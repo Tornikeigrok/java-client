@@ -239,14 +239,14 @@ describe('DashboardHeader: scrolling', () => {
         expect(header).not.toHaveClass('bg-transparent');
     });
 
-    it('slides away while scrolling down and comes back on scrolling up', () => {
+    it('stays pinned while scrolling down, far past the top', () => {
         renderHeader();
         const header = screen.getByRole('banner');
 
         scrollToY(600);
-        expect(header).toHaveClass('-translate-y-full');
+        scrollToY(2400);
 
-        scrollToY(560);
+        expect(header).toHaveClass('sticky', 'top-0');
         expect(header).not.toHaveClass('-translate-y-full');
     });
 });

@@ -23,12 +23,11 @@ export function getGreeting(hour = new Date().getHours()) {
   return GREETINGS.find((g) => hour < g.until)?.text ?? GREETINGS[0].text;
 }
 
-// Edge-to-edge bar: clear at the top, frosted glass once scrolled, slides away while scrolling down.
-export function headerBarClass(scrolled: boolean, hidden: boolean) {
-  return `sticky top-0 z-50 transition-[transform,background-color,backdrop-filter] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]
+// Edge-to-edge bar pinned to the top: clear at first, frosted glass once scrolled.
+export function headerBarClass(scrolled: boolean) {
+  return `sticky top-0 z-50 transition-[background-color,backdrop-filter] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]
     after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-linear-to-r after:from-transparent after:via-[#E6E1D8] after:to-transparent
-    ${scrolled ? 'bg-[#FBFAF7]/75 backdrop-blur-xl backdrop-saturate-150' : 'bg-transparent'}
-    ${hidden ? '-translate-y-full' : 'translate-y-0'}`;
+    ${scrolled ? 'bg-[#FBFAF7]/75 backdrop-blur-xl backdrop-saturate-150' : 'bg-transparent'}`;
 }
 
 export function BrandLogo({ className = 'text-[26px]' }: { className?: string }) {

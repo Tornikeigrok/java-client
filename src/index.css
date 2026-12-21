@@ -46,6 +46,16 @@
     from { opacity: 0; transform: translateY(12px); filter: blur(6px); }
   }
 
+  /* Settings hairlines: drawn in from their origin on load. Transform only. */
+  --animate-rule-x: rule-x 1200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-rule-y: rule-y 1200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  @keyframes rule-x {
+    from { transform: scaleX(0); }
+  }
+  @keyframes rule-y {
+    from { transform: scaleY(0); }
+  }
+
   /* Reviews: the active segment fills over the autoplay time (set inline); its animationend shows the next review. */
   --animate-progress: progress 7s linear forwards;
   @keyframes progress {
