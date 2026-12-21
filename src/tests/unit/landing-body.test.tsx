@@ -9,7 +9,6 @@ import {
     BEFORE_AFTER_VISIT,
     FAQS,
     PRICING_PLANS,
-    PROOF_STATS,
     RECURRING_DISCOUNT_LABEL,
     REVIEWS,
     REVIEW_AUTOPLAY_MS,
@@ -40,16 +39,6 @@ describe('LandingBody: nav targets', () => {
     it('has a section for every header nav link', () => {
         for (const link of navLinks) {
             expect(document.getElementById(link.href.slice(1))).toBeInTheDocument();
-        }
-    });
-});
-
-describe('LandingBody: proof strip', () => {
-    it('shows every stat with its label', () => {
-        const strip = within(screen.getByRole('region', { name: 'At a glance' }));
-        for (const stat of PROOF_STATS) {
-            expect(strip.getByText(stat.label)).toBeInTheDocument();
-            expect(strip.getByText(stat.value)).toBeInTheDocument();
         }
     });
 });

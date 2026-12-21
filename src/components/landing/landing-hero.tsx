@@ -34,8 +34,6 @@ function RowIcon() {
   );
 }
 
-// Label on the left, leader line running right to a dot at (x, y). Starts in the gutter left of the image.
-// Fades out while its floor is slid out, so the floor's hotspots (which sit on the same items) take over.
 function Callout({ label, x, y, active }: { label: string; x: number; y: number; active: boolean }) {
   return (
     <div
@@ -65,10 +63,6 @@ const STEP_MOTION =
   'motion-safe:transition-[translate] motion-safe:duration-[800ms] motion-safe:ease-[cubic-bezier(0.45,0,0.2,1)]';
 const stepVars = (layer: HouseLayerData) => ({ '--step-x': layer.step.x, '--step-y': layer.step.y }) as CSSProperties;
 
-// One floor (or the roof). The wrapper fills the stacked box so its translate % is relative to the whole house:
-// `transform` runs the load-in build-up, `translate` runs the hover step, so the two never fight.
-// Stacking is never changed: DOM order (floor-1 … roof) already puts each floor over the one below and under the one
-// above, both at rest and slid out, so there's no z-index flip to pop when a floor slides back.
 function HouseLayer({ layer, active }: { layer: HouseLayerData; active: boolean }) {
   const style = { ...stepVars(layer), '--floor-from': layer.from, animationDelay: `${layer.delay}ms` } as CSSProperties;
 
@@ -77,7 +71,6 @@ function HouseLayer({ layer, active }: { layer: HouseLayerData; active: boolean 
 
   return (
     <div
-      // will-change keeps each layer on its own GPU layer: the slide only moves pixels, nothing is repainted.
       className={`pointer-events-none absolute inset-0 will-change-[translate] motion-safe:animate-floor-in ${STEP_MOTION} ${
         active ? 'translate-x-(--step-x) translate-y-(--step-y)' : ''
       }`}

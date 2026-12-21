@@ -21,6 +21,7 @@ import {
   BEFORE_AFTER_VISIT,
   FAQS,
   FAQ_HEADING,
+  FAQ_PROMISES,
   FADE_IN,
   FADE_UP,
   IN_VIEW,
@@ -29,7 +30,6 @@ import {
   PRICING_HEADING,
   PRICING_NOTE,
   PRICING_PLANS,
-  PROOF_STATS,
   RECURRING_DISCOUNT_LABEL,
   REVIEWS,
   REVIEWS_HEADING,
@@ -69,17 +69,6 @@ function ArrowIcon() {
   );
 }
 
-function SectionHeading({ eyebrow, title, accent, light = false }: { eyebrow: string; title: string; accent: string; light?: boolean }) {
-  return (
-    <m.div {...IN_VIEW} variants={STAGGER}>
-      <m.p variants={FADE_UP} className={`text-[13px] font-semibold tracking-[0.18em] uppercase ${light ? 'text-[#C9D3BC]' : 'text-[#3E4A34]'}`}>{eyebrow}</m.p>
-      <m.h2 variants={FADE_UP} className={`${SERIF} mt-4 text-[44px] leading-[1] tracking-[-0.02em] sm:text-[56px] lg:text-[64px] ${light ? 'text-[#FBFAF7]' : 'text-[#1C1A17]'}`}>
-        {title} <em className={light ? 'text-[#C9D3BC]' : 'text-[#5E6E4F]'}>{accent}</em>
-      </m.h2>
-    </m.div>
-  );
-}
-
 // Renders the photo, or a labelled placeholder while src is null.
 function PhotoImg({ photo, className }: { photo: Photo; className: string }) {
   if (!photo.src) {
@@ -100,21 +89,6 @@ function PhotoImg({ photo, className }: { photo: Photo; className: string }) {
       style={{ objectPosition: photo.objectPosition }}
       className={`object-cover ${className}`}
     />
-  );
-}
-
-function ProofStrip() {
-  return (
-    <section aria-label='At a glance' className={`${SECTION} pb-24 lg:pb-32`}>
-      <m.dl {...IN_VIEW} variants={STAGGER} className='grid grid-cols-2 gap-y-10 border-y border-[#E6E1D8] py-10 lg:grid-cols-4 lg:divide-x lg:divide-[#E6E1D8]'>
-        {PROOF_STATS.map((stat) => (
-          <m.div key={stat.label} variants={FADE_UP} className='flex flex-col items-center gap-1 text-center'>
-            <dt className='order-2 text-[14px] text-[#7A7368]'>{stat.label}</dt>
-            <dd className={`${SERIF} order-1 text-[48px] leading-none text-[#1C1A17] lg:text-[56px]`}>{stat.value}</dd>
-          </m.div>
-        ))}
-      </m.dl>
-    </section>
   );
 }
 
@@ -156,7 +130,7 @@ function Services() {
   return (
     <section id='services' className={`${SECTION} pb-28 lg:pb-36`}>
       <m.div {...IN_VIEW} variants={STAGGER}>
-        <div className='flex flex-wrap items-start justify-between gap-6'>
+        <div className='flex flex-wrap mt-32 items-start justify-between gap-6'>
           <m.h2 variants={FADE_UP} className='text-[48px] leading-[0.95] font-medium tracking-[-0.045em] text-[#1C1A17] sm:text-[64px] lg:text-[70px]'>
             {SERVICES_HEADING.title}
             <br />
@@ -766,24 +740,72 @@ function Reviews() {
   );
 }
 
+const FAQ_SCHEMA = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((f) => ({ '@type': 'Question', name: f.q, 
+    acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+});
+
+const qLabel = (i: number) => `Q.${String(i + 1).padStart(2, '0')}`;
+
 function Faq() {
   return (
-    <section className={`${SECTION} grid gap-12 py-28 lg:grid-cols-12 lg:py-36 lg:min-h-[700px] lg:max-h-[700px]`}>
-      <div className='lg:col-span-4'>
-        <SectionHeading {...FAQ_HEADING} />
-      </div>
-      <m.div {...IN_VIEW} variants={STAGGER} className='lg:col-span-8'>
-        {FAQS.map((faq) => (
-          <m.details key={faq.q} variants={FADE_UP} name='faq' className='group border-b border-[#E6E1D8] py-6 first:border-t'>
-            <summary className='flex cursor-pointer list-none items-center justify-between gap-6 text-[18px] font-medium text-[#1C1A17] [&::-webkit-details-marker]:hidden'>
-              {faq.q}
-              <span className='grid size-9 shrink-0 place-items-center rounded-full border border-[#E6E1D8] text-[#4A463F] transition-transform duration-300 group-open:rotate-45'>
+    <section id='faq' aria-labelledby='faq-title' className={`${SECTION} grid gap-14 py-28 lg:grid-cols-12 lg:gap-x-10 lg:py-36`}>
+      <script type='application/ld+json' dangerouslySetInnerHTML={{ __html: FAQ_SCHEMA }} />
+
+      <m.div {...IN_VIEW} variants={STAGGER} className='lg:col-span-4'>
+        <m.p variants={FADE_UP} className='text-[13px] font-semibold tracking-[0.18em] text-[#5E6E4F] uppercase'>
+          {FAQ_HEADING.eyebrow}
+        </m.p>
+        <m.h2 id='faq-title' variants={FADE_UP} className='mt-4 text-[44px] leading-[0.95] font-medium tracking-[-0.045em] text-[#1C1A17] sm:text-[52px] lg:text-[56px]'>
+          {FAQ_HEADING.title}{' '}
+          <em className={`${SERIF} font-normal tracking-[-0.01em] text-[#5E6E4F]`}>{FAQ_HEADING.accent}</em>
+        </m.h2>
+        <m.p variants={FADE_UP} className='mt-6 max-w-xs text-[17px] leading-relaxed text-[#2E2B26]'>
+          {FAQ_HEADING.aside}
+        </m.p>
+        <m.ul variants={FADE_UP} className='mt-10 grid gap-3.5 border-t border-[#1C1A17]/12 pt-8 sm:grid-cols-2 lg:grid-cols-1'>
+          {FAQ_PROMISES.map((p) => (
+            <li key={p} className='flex items-center gap-3 text-[15px] text-[#2E2B26]'>
+              <span className='grid size-6 shrink-0 place-items-center rounded-full bg-[#DDE3D3] text-[#3E4A34]'>
+                <CheckIcon className='size-3.5' />
+              </span>
+              {p}
+            </li>
+          ))}
+        </m.ul>
+      </m.div>
+
+      <m.div
+        {...IN_VIEW}
+        variants={STAGGER}
+        className='border-t border-[#1C1A17]/12 transition-[border-color] duration-500 lg:col-span-7 lg:col-start-6 [&:has(>[open]:first-child)]:border-transparent [&:has([open])>details:not([open]):not(:hover)_h3]:text-[#1C1A17]/40'
+      >
+        {FAQS.map((faq, i) => (
+          <m.details
+            key={faq.q}
+            variants={FADE_UP}
+            name='faq'
+            className='group relative rounded-[20px] transition-colors duration-500 after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-[#1C1A17]/12 after:transition-opacity after:duration-500 open:bg-[#F1ECE3] open:after:opacity-0 [&:has(+[open])]:after:opacity-0 [interpolate-size:allow-keywords] [&::details-content]:h-0 [&::details-content]:overflow-hidden motion-safe:[&::details-content]:[transition:height_550ms_cubic-bezier(0.16,1,0.3,1),content-visibility_550ms_allow-discrete] open:[&::details-content]:h-auto'
+          >
+            <summary className='grid cursor-pointer list-none grid-cols-[1fr_auto] items-start gap-x-4 gap-y-3 rounded-[20px] px-4 py-6 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#5E6E4F] sm:grid-cols-[3.5rem_1fr_auto] sm:gap-x-6 sm:px-6 sm:py-7 [&::-webkit-details-marker]:hidden'>
+              <span className='col-start-1 row-start-1 inline-flex w-14 justify-center justify-self-start rounded-[4px] border border-dashed border-[#1C1A17]/25 py-1 text-[11px] font-semibold tracking-[0.14em] text-[#7A7368] tabular-nums transition-[background-color,color,border-color,rotate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-open:-rotate-3 group-open:border-solid group-open:border-[#1C1A17] group-open:bg-[#1C1A17] group-open:text-[#FBFAF7] sm:mt-2'>
+                {qLabel(i)}
+              </span>
+              <h3 className='col-start-1 row-start-2 text-[19px] leading-snug font-medium tracking-[-0.025em] text-[#1C1A17] transition-colors duration-500 sm:col-start-2 sm:row-start-1 sm:text-[24px] lg:text-[26px]'>
+                {faq.q}
+              </h3>
+              <span className='col-start-2 row-span-2 row-start-1 grid size-10 place-items-center self-center rounded-full border border-[#1C1A17]/15 text-[#1C1A17] transition-[background-color,color,border-color,rotate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:border-[#1C1A17]/40 group-open:rotate-180 group-open:border-[#1C1A17] group-open:bg-[#1C1A17] group-open:text-[#FBFAF7] sm:col-start-3 sm:row-span-1 sm:self-start'>
                 <svg viewBox='0 0 24 24' className='size-4' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' aria-hidden='true'>
-                  <path d='M12 5v14M5 12h14' />
+                  <path d='M5 12h14' />
+                  <path d='M12 5v14' className='origin-center transition-transform duration-500 [transform-box:fill-box] group-open:scale-y-0' />
                 </svg>
               </span>
             </summary>
-            <p className='mt-4 max-w-2xl text-[16px] leading-relaxed text-[#4A463F]'>{faq.a}</p>
+            <p className='max-w-xl px-4 pb-8 text-[16px] leading-relaxed text-[#4A463F] group-open:motion-safe:animate-answer-in sm:pr-6 sm:pl-[6.5rem] sm:text-[17px]'>
+              {faq.a}
+            </p>
           </m.details>
         ))}
       </m.div>
@@ -797,7 +819,6 @@ export const LandingBody = () => {
     // reducedMotion='user': OS "reduce motion" keeps fades but drops movement.
     <LazyMotion features={loadMotionFeatures} strict>
       <MotionConfig reducedMotion='user'>
-        <ProofStrip />
         <Services />
         <BeforeAfter />
         <HowItWorks />

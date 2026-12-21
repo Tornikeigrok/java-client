@@ -4,13 +4,6 @@ import type { Variants } from 'motion/react';
 // Photos live in /public. src: null renders a labelled placeholder until the real photo exists.
 export type Photo = { src: string | null; alt: string; width: number; height: number; objectPosition?: string };
 
-export const PROOF_STATS = [
-  { value: '[#]', label: 'Spaces organized' },
-  { value: '[4.9]', label: 'Average rating' },
-  { value: '[6 hrs]', label: 'Saved each month' },
-  { value: '1', label: 'Organizer, every visit' },
-];
-
 export const SERVICES_HEADING = { title: 'Order, made', accent: 'personal.', aside: 'From one drawer to the entire home.' };
 
 // Each service draws a tiny 4x2 floor plan; `cells` are the rooms it covers (0-3 top row, 4-7 bottom),
@@ -178,7 +171,19 @@ export const REVIEWS = [
 ];
 export const REVIEW_AUTOPLAY_MS = 7000;
 
-export const FAQ_HEADING = { eyebrow: 'Questions', title: 'Good to', accent: 'know' };
+export const FAQ_HEADING = {
+  eyebrow: 'Questions',
+  title: 'Good to',
+  accent: 'know.',
+  aside: 'Straight answers to what people ask before their first home organizing visit.',
+};
+// Short service promises beside the questions; keep them true to the answers below.
+export const FAQ_PROMISES = [
+  'Insured, background-checked organizers',
+  'Nothing leaves without your OK',
+  'Free rescheduling up to [24 hours] before',
+  'Donations dropped off for you',
+];
 export const FAQS = [
   { q: 'Are your organizers insured and vetted?', a: 'Yes. Every organizer is background-checked, trained in-house and covered by our liability insurance.' },
   { q: 'Do I need to be home?', a: 'For the first visit, yes: we edit with you, so nothing leaves without your say. Follow-up visits can happen while you’re out.' },
