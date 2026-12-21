@@ -57,15 +57,33 @@ export const SERVICES = [
 export const BEFORE_AFTER = {
   eyebrow: 'The difference',
   title: 'Same pantry,',
-  accent: 'one afternoon',
-  body: 'Drag to see what a single organizing visit does to a pantry that had given up.',
+  accent: 'one afternoon.',
+  body: 'Drag across the shelves to play back a real two-hour visit, from the first bag out to the last label on.',
   // One side-by-side image (before | after), each half 1584x990 (16:10). objectPosition picks the half.
   before: { src: '/pantry-before-after.webp', alt: 'Cluttered pantry with bags and boxes before organizing', width: 3168, height: 990, objectPosition: 'left' },
   after: { src: '/pantry-before-after.webp', alt: 'Organized pantry with glass jars and baskets after a visit', width: 3168, height: 990, objectPosition: 'right' },
 } satisfies Record<string, unknown> & { before: Photo; after: Photo };
 
-// Slider starting position, in percent.
+// Slider starting position, in percent. The handle wipes left to right: "after" is revealed left of it.
 export const BEFORE_AFTER_START = 50;
+
+// The slider doubles as the visit's timeline: 0% = arrival, 100% = done. durationMinutes must be a multiple of 30 (ruler labels).
+export const BEFORE_AFTER_VISIT = { startMinutes: 13 * 60, durationMinutes: 120, stepMinutes: 5 };
+
+// Counted from the photo (approximate); recount if the photo changes. Each readout runs before -> after as you drag.
+export const BEFORE_AFTER_STATS = [
+  { label: 'Open bags & boxes', before: 26, after: 0 },
+  { label: 'Matching jars', before: 0, after: 27 },
+  { label: 'Woven baskets', before: 0, after: 7 },
+];
+
+// Pins on the shelves, in % of the frame. Each shows the problem while the clutter covers it and the fix once
+// the handle has wiped past it. Both halves of the photo share the same shelf layout, so one spot fits both.
+export const BEFORE_AFTER_PINS = [
+  { x: 51, y: 18, before: 'Open bags, no lids', after: 'Decanted into jars' },
+  { x: 72, y: 41, before: 'Pasta in three bags', after: 'Pasta by shape' },
+  { x: 13, y: 80, before: 'Spills on the bottom shelf', after: 'Back-stock in baskets' },
+];
 
 export const STEPS_HEADING = { eyebrow: 'How it works', title: 'Three steps to', accent: 'a calmer home' };
 export const STEPS = [
