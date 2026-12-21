@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from "react";
 
-// True once the page is scrolled past `threshold` px. Boolean snapshot, so it only re-renders when it flips.
 export function useScrolled(threshold: number) {
   return useSyncExternalStore(
     (onChange) => {
