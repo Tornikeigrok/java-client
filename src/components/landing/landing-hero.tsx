@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { Link } from 'react-router';
+import { ArrowPillLink } from './utils/arrow-pill-link';
 import {
   HERO_CALLOUT_STAGGER_MS,
   HERO_CALLOUTS,
@@ -39,13 +39,16 @@ function RowIcon() {
 function Callout({ label, x, y, active }: { label: string; x: number; y: number; active: boolean }) {
   return (
     <div
-      className={`pointer-events-none absolute -left-10 flex -translate-y-full items-end transition-opacity duration-500 ${active ? 'opacity-0' : ''}`}
-      style={{ top: `${y}%`, width: `calc(${x}% + 2.5rem + 3px)` }}
+      className={`pointer-events-none absolute -left-10 flex -translate-y-1/2 items-center transition-opacity duration-500 ${active ? 'opacity-0' : ''}`}
+      style={{ top: `${y}%`, width: `calc(${x}% + 2.5rem + 4px)` }}
       aria-hidden='true'
     >
-      <span className='border-b border-[#1C1A17]/50 pb-1 text-[13px] leading-none whitespace-nowrap text-[#1C1A17]'>{label}</span>
-      <span className='h-px flex-1 bg-[#1C1A17]/50' />
-      <span className='-mb-[2.5px] size-1.5 shrink-0 rounded-full bg-[#1C1A17] ring-2 ring-[#FBFAF7]/70' />
+      {/* Solid pill so the label reads over vines and busy rooms alike. */}
+      <span className='rounded-full bg-[#FBFAF7] px-3 py-1.5 text-[14px] leading-none font-medium whitespace-nowrap text-[#1C1A17] shadow-[0_2px_10px_rgba(28,26,23,0.12)]'>
+        {label}
+      </span>
+      <span className='h-px flex-1 bg-[#1C1A17]/80' />
+      <span className='size-2 shrink-0 rounded-full bg-[#1C1A17] ring-[3px] ring-[#FBFAF7]' />
     </div>
   );
 }
@@ -246,15 +249,14 @@ export const LandingHero = () => {
           </div>
         </div>
 
-        {/* Tagline strip */}
+        {/* Tagline strip: serif line with a sage accent, like the section headings, and the site's pill CTA */}
         <div className='mt-6 flex flex-wrap items-center justify-between gap-4 bg-[#1C1A17] px-6 py-5 lg:px-12'>
-          <p className='text-[22px] tracking-[-0.01em] text-[#FBFAF7] lg:text-[28px]'>{HERO_TAGLINE}</p>
-          <Link
-            to={HERO_CTA.to}
-            className='inline-flex h-11 items-center bg-[#FBFAF7] px-6 text-[15px] text-[#1C1A17] transition-colors hover:bg-[#EDE9E1]'
-          >
+          <p className="font-['Instrument_Serif'] text-[28px] leading-none tracking-[-0.01em] text-[#FBFAF7] lg:text-[36px]">
+            {HERO_TAGLINE.title} <em className='text-[#C9D3BC]'>{HERO_TAGLINE.accent}</em>
+          </p>
+          <ArrowPillLink to={HERO_CTA.to} tone='light'>
             {HERO_CTA.label}
-          </Link>
+          </ArrowPillLink>
         </div>
       </div>
     </section>

@@ -129,7 +129,7 @@ function Services() {
     <section id='services' className={`${SECTION} pb-28 lg:pb-36`}>
       <div className='flex flex-wrap items-end justify-between gap-6'>
         <SectionHeading {...SERVICES_HEADING} />
-        <m.p {...IN_VIEW} variants={FADE_UP} className='max-w-sm text-[17px] leading-relaxed text-[#4A463F]'>One trusted crew for everything that keeps a home feeling calm.</m.p>
+        <m.p {...IN_VIEW} variants={FADE_UP} className='max-w-sm text-[17px] leading-relaxed text-[#4A463F]'>One trusted organizer for every space that keeps a home feeling calm.</m.p>
       </div>
 
       <m.ul {...IN_VIEW} variants={STAGGER} className='mt-14 grid gap-10 md:grid-cols-3 md:gap-6 lg:gap-10'>

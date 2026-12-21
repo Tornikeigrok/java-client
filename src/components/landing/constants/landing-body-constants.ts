@@ -5,31 +5,31 @@ import type { Variants } from 'motion/react';
 export type Photo = { src: string | null; alt: string; width: number; height: number; objectPosition?: string };
 
 export const PROOF_STATS = [
-  { value: '[#]', label: 'Homes cared for' },
+  { value: '[#]', label: 'Spaces organized' },
   { value: '[4.9]', label: 'Average rating' },
   { value: '[6 hrs]', label: 'Saved each month' },
-  { value: '1', label: 'Crew, every visit' },
+  { value: '1', label: 'Organizer, every visit' },
 ];
 
 export const SERVICES_HEADING = { eyebrow: 'Services', title: 'Three ways', accent: 'we help' };
 export const SERVICES = [
   {
-    name: 'Cleaning',
-    pitch: 'Top-to-bottom cleaning for the rooms you live in, on a schedule that fits your week.',
-    price: 'from [$129]',
+    name: 'Closets & drawers',
+    pitch: 'Wardrobes, linen closets and drawers edited with you, then set up so everything has a place you can see.',
+    price: 'from [$189]',
     photo: { src: '/drawer-towels.webp', alt: 'Neatly folded towels in an open drawer', width: 960, height: 640 },
   },
   {
-    name: 'Organizing',
-    pitch: 'Closets, pantries and drawers sorted into systems that stay tidy long after we leave.',
+    name: 'Kitchen & pantry',
+    pitch: 'Cabinets zoned around how you cook, and a pantry decanted and labelled so restocking takes minutes.',
     price: 'from [$189]',
-    photo: { src: '/hero-entryway.webp', alt: 'Organizer folding towels onto an entryway shelf', width: 1454, height: 1818 },
+    photo: { src: null, alt: 'Pantry shelves with labelled glass jars and woven baskets', width: 1200, height: 1500 },
   },
   {
-    name: 'Move-in / out',
-    pitch: 'A deep reset for empty rooms, so you hand over the keys or settle in without the scrubbing.',
-    price: 'from [$249]',
-    photo: { src: null, alt: 'Empty, freshly cleaned living room', width: 1200, height: 1500 },
+    name: 'Whole home',
+    pitch: 'Every room and storage space set up as one calm system, with simple routines that keep it that way.',
+    price: 'from [$1,249]',
+    photo: { src: '/hero-entryway.webp', alt: 'Organizer folding towels onto an entryway shelf', width: 1454, height: 1818 },
   },
 ] satisfies { name: string; pitch: string; price: string; photo: Photo }[];
 
@@ -48,37 +48,37 @@ export const BEFORE_AFTER_START = 50;
 
 export const STEPS_HEADING = { eyebrow: 'How it works', title: 'Three steps to', accent: 'a calmer home' };
 export const STEPS = [
-  { title: 'Book online', body: 'Pick a service and a time in under two minutes. No calls, no quotes to chase.' },
-  { title: 'Free walkthrough', body: 'Your crew lead walks the home with you on the first visit and notes what matters to you.' },
-  { title: 'Same crew, every visit', body: 'The people who learned your home keep coming back. Reschedule anytime for free.' },
+  { title: 'Book online', body: 'Pick the spaces and a time in under two minutes. No calls, no quotes to chase.' },
+  { title: 'Free walkthrough', body: 'Your organizer walks the space with you and learns how you actually use it before anything moves.' },
+  { title: 'Same organizer, every visit', body: 'The person who learned your home comes back for follow-ups. Reschedule anytime for free.' },
 ];
 
 export const ROOMS_HEADING = { eyebrow: 'What’s included', title: 'Room by room,', accent: 'nothing vague' };
 export const ROOMS = [
   {
     name: 'Kitchen',
-    items: ['Counters, backsplash and sink scrubbed', 
-      'Appliance exteriors wiped and polished', 
-      'Stovetop degreased', 'Cabinet fronts and handles wiped', 
-      'Floors vacuumed and mopped', 'Trash emptied and relined'],
+    items: ['Cabinets and drawers emptied and edited',
+      'Zones set for prep, cooking and serving',
+      'Drawer dividers fitted', 'Pantry decanted into labelled containers',
+      'Expired food cleared out', 'Counters left clear'],
+  },
+  {
+    name: 'Closet',
+    items: ['Wardrobe edited with you, piece by piece', 'Grouped by type and colour',
+      'Matching hangers throughout', 'Drawers folded file-style',
+      'Seasonal pieces boxed and labelled', 'Donations bagged and taken away'],
   },
   {
     name: 'Bathroom',
-    items: ['Shower, tub and tile scrubbed', 'Toilet cleaned inside and out', 
-      'Mirrors and fixtures polished', 'Vanity and sink sanitized', 
-      'Towels folded or replaced', 'Floors vacuumed and mopped'],
-  },
-  {
-    name: 'Bedroom',
-    items: ['Beds made, linens changed on request', 'Surfaces and shelves dusted', 
-      'Nightstands cleared and wiped', 'Mirrors and glass polished', 
-      'Floors vacuumed, under-bed reachable areas', 'Clothes folded and put away'],
+    items: ['Vanity and drawers edited', 'Daily essentials within reach',
+      'Dividers and turntables fitted', 'Back-stock grouped and labelled',
+      'Linen shelves folded and stacked', 'Expired products cleared out'],
   },
   {
     name: 'Living',
-    items: ['Surfaces, shelves and decor dusted', 'Cushions fluffed and throws folded', 
-      'Electronics and remotes wiped', 'Baseboards and switches wiped', 
-      'Upholstery vacuumed', 'Floors vacuumed and mopped'],
+    items: ['Shelves and media edited', 'Baskets for throws, toys and remotes',
+      'Paper and mail given a home', 'Entryway drop zone set up',
+      'Cords tidied out of sight', 'Surfaces left clear'],
   },
 ];
 
@@ -86,27 +86,27 @@ export const PRICING_HEADING = { eyebrow: 'Pricing', title: 'Simple packages,', 
 export const RECURRING_DISCOUNT_LABEL = 'Save 15%';
 export const PRICING_PLANS = [
   {
-    name: 'Refresh',
-    blurb: 'Regular cleaning for apartments and smaller homes.',
-    oneTime: '$129',
-    recurring: '$110',
-    features: ['Up to 2 bedrooms', 'All rooms on the checklist', 'Supplies included'],
+    name: 'Single space',
+    blurb: 'One closet, pantry or set of drawers, done properly.',
+    oneTime: '$189',
+    recurring: '$160',
+    features: ['One space, up to 4 hours', 'Editing done with you', 'Labels and dividers included'],
     featured: false,
   },
   {
     name: 'Reset',
-    blurb: 'Cleaning plus one organizing zone each visit.',
-    oneTime: '$219',
-    recurring: '$186',
-    features: ['Up to 4 bedrooms', 'One organizing zone per visit', 'Same crew every time', 'Supplies included'],
+    blurb: 'Two or three spaces, plus a follow-up to fine-tune.',
+    oneTime: '$449',
+    recurring: '$382',
+    features: ['Up to 3 spaces', 'Follow-up visit included', 'Same organizer every time', 'Labels and dividers included'],
     featured: true,
   },
   {
-    name: 'Move',
-    blurb: 'A deep clean for empty homes, before or after the boxes.',
-    oneTime: '$249',
+    name: 'Whole home',
+    blurb: 'Every room and storage space, set up as one system.',
+    oneTime: '$1,249',
     recurring: null,
-    features: ['Inside cabinets and appliances', 'Walls and baseboards', 'Ready for handover'],
+    features: ['All rooms and storage', 'Donation drop-off', 'Container shopping on request'],
     featured: false,
   },
 ] satisfies { name: string; blurb: string; oneTime: string; recurring: string | null; features: string[]; featured: boolean }[];
@@ -118,24 +118,24 @@ export const FEATURED_REVIEW = {
   detail: '[Neighborhood] · client since [year]',
 };
 export const REVIEWS = [
-  { quote: '[Short real quote about the crew.]', name: '[Client name]', detail: '[Service]' },
-  { quote: '[Short real quote about organizing.]', name: '[Client name]', detail: '[Service]' },
+  { quote: '[Short real quote about the organizer.]', name: '[Client name]', detail: '[Service]' },
+  { quote: '[Short real quote about a space that stayed organized.]', name: '[Client name]', detail: '[Service]' },
   { quote: '[Short real quote about booking or rescheduling.]', name: '[Client name]', detail: '[Service]' },
 ];
 
 export const FAQ_HEADING = { eyebrow: 'Questions', title: 'Good to', accent: 'know' };
 export const FAQS = [
-  { q: 'Are your crews insured and vetted?', a: 'Yes. Every crew member is background-checked, trained in-house and covered by our liability insurance.' },
-  { q: 'Do I need to be home?', a: 'No. Many clients share a door code or leave a key. We note access details on your first walkthrough.' },
-  { q: 'What about pets?', a: 'We love them. Let us know when booking and we’ll keep doors closed and use pet-safe products.' },
-  { q: 'Do you bring supplies?', a: 'Always. Every visit includes our own supplies and equipment. Prefer your products? We’ll use those instead.' },
+  { q: 'Are your organizers insured and vetted?', a: 'Yes. Every organizer is background-checked, trained in-house and covered by our liability insurance.' },
+  { q: 'Do I need to be home?', a: 'For the first visit, yes: we edit with you, so nothing leaves without your say. Follow-up visits can happen while you’re out.' },
+  { q: 'Do I have to buy bins and containers?', a: 'No. We start with what you already have. If something new would help, we suggest it with a price first and only buy it with your OK.' },
+  { q: 'What happens to things I don’t keep?', a: 'We bag donations and drop them off for you, and point you to the right place for anything that needs recycling or resale.' },
   { q: 'How do cancellations work?', a: 'Reschedule or cancel for free up to [24 hours] before your visit, right from your account.' },
 ];
 
 export const CLOSING_CTA = {
-  title: 'Your week,',
-  accent: 'handled',
-  body: 'Book in two minutes. The first visit includes a free walkthrough with your crew lead.',
+  title: 'Your home,',
+  accent: 'in order',
+  body: 'Book in two minutes. The first visit includes a free walkthrough with your organizer.',
 };
 
 // ---- Motion ----

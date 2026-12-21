@@ -17,6 +17,7 @@ import {
   accountMenuLinks,
   dashboardNavLinks,
 } from "../constants/dashboard-header-constants";
+import { GlideHighlight, slotOf, useGlideHighlight, type Slot } from "@/ui/glide-highlight";
 
 export function getGreeting(hour = new Date().getHours()) {
   return GREETINGS.find((g) => hour < g.until)?.text ?? GREETINGS[0].text;
@@ -41,8 +42,6 @@ export function BrandLogo({ className = 'text-[26px]' }: { className?: string })
   );
 }
 
-type Slot = { left: number; width: number };
-
 /**
  * Nav with two gliding layers: a soft highlight that follows the cursor from link to link,
  * and an olive marker that travels to the active page on navigation. Plain CSS transitions, no animation library.
@@ -51,27 +50,17 @@ export function GlideNav() {
   const { pathname } = useLocation();
   const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const [active, setActive] = useState<Slot | null>(null);
-  const [hover, setHover] = useState<Slot | null>(null);
-  const [hovering, setHovering] = useState(false);
+  const glide = useGlideHighlight();
 
   // Measure after layout so the marker lands under the active link before paint, without a flash.
   useLayoutEffect(() => {
     const el = linkRefs.current[dashboardNavLinks.findIndex((link) => link.to === pathname)];
-    setActive(el ? { left: el.offsetLeft, width: el.offsetWidth } : null);
+    setActive(el ? slotOf(el) : null);
   }, [pathname]);
 
-  const slotOf = (el: HTMLElement): Slot => ({ left: el.offsetLeft, width: el.offsetWidth });
-
   return (
-    <nav aria-label='Dashboard' className='relative flex items-center' onMouseLeave={() => setHovering(false)}>
-      {/* Cursor highlight. It keeps its last position while hidden, so the next hover glides in from there. */}
-      <span
-        aria-hidden='true'
-        className={`absolute inset-y-0 rounded-full bg-[#1C1A17]/[0.05] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          hovering ? 'opacity-100' : 'opacity-0'
-        }`}
-        style={{ width: hover?.width ?? 0, transform: `translateX(${hover?.left ?? 0}px)` }}
-      />
+    <nav aria-label='Dashboard' className='relative flex items-center' onMouseLeave={glide.hide}>
+      <GlideHighlight slot={glide.slot} visible={glide.visible} />
       {/* Active page marker */}
       <span
         aria-hidden='true'
@@ -87,9 +76,9 @@ export function GlideNav() {
           ref={(el) => { linkRefs.current[i] = el; }}
           to={link.to}
           end={link.to === DASHBOARD_HOME_ROUTE}
-          onMouseEnter={(e) => { setHover(slotOf(e.currentTarget)); setHovering(true); }}
-          onFocus={(e) => { setHover(slotOf(e.currentTarget)); setHovering(true); }}
-          onBlur={() => setHovering(false)}
+          onMouseEnter={glide.show}
+          onFocus={glide.show}
+          onBlur={glide.hide}
           className='relative rounded-full px-4 py-2 text-[14px] text-[#7A7368] transition-colors duration-300 outline-none hover:text-[#1C1A17] focus-visible:text-[#1C1A17] aria-[current=page]:text-[#1C1A17]'
         >
           {link.label}

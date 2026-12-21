@@ -54,9 +54,10 @@ describe('LandingBody: services', () => {
     it('shows every service with its name, price and pitch', () => {
         const services = section('services');
         for (const service of SERVICES) {
-            expect(services.getByRole('heading', { name: service.name })).toBeInTheDocument();
-            expect(services.getByText(service.price)).toBeInTheDocument();
-            expect(services.getByText(service.pitch)).toBeInTheDocument();
+            // Two services share a starting price, so check each price inside its own card.
+            const card = within(services.getByRole('heading', { name: service.name }).closest('li')!);
+            expect(card.getByText(service.price)).toBeInTheDocument();
+            expect(card.getByText(service.pitch)).toBeInTheDocument();
         }
     });
 

@@ -4,18 +4,18 @@ import { HERO_IMAGES, HERO_RATING } from '@/components/landing/constants/landing
 export const AUTH_PHOTO = HERO_IMAGES.main;
 
 export const AUTH_LEFT = {
-  chipTitle: 'Same crew',
+  chipTitle: 'Same organizer',
   chipBody: 'every visit',
   quote: 'Your home,',
-  quoteAccent: 'exactly how you left it',
-  proof: [`${HERO_RATING} average rating`, 'Insured & vetted crews'],
+  quoteAccent: 'finally in order',
+  proof: [`${HERO_RATING} average rating`, 'Insured & vetted organizers'],
 };
 
 export const LOGIN_RIGHT = {
   eyebrow: 'Welcome back',
   title: 'Sign',
   accent: 'in',
-  body: 'Manage your visits, reschedule in a tap, and message your crew.',
+  body: 'Manage your visits, reschedule in a tap, and message your organizer.',
   submit: 'Sign in',
   submitting: 'Signing in…',
   newHere: 'New to Tidyhaus?',
@@ -26,7 +26,7 @@ export const REGISTER_RIGHT = {
   eyebrow: 'Join Tidyhaus',
   title: 'Create',
   accent: 'account',
-  body: 'Book visits, keep the same crew every time, and reschedule in a tap.',
+  body: 'Book visits, keep the same organizer every time, and reschedule in a tap.',
   submit: 'Create account',
   submitting: 'Creating account…',
   passwordHint: 'At least 8 characters.',

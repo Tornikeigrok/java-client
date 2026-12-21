@@ -4,6 +4,7 @@ import {
 } from "./constants/landing-header-constants";
 import type { LandingHeaderProps } from "./landing-header";
 import { NavLinks } from "./utils/landing-header-shared-components";
+import { ArrowPillLink } from "./utils/arrow-pill-link";
 
 
 export const LandingHeaderDesktop = ({ scrolled }: LandingHeaderProps) => {
@@ -24,27 +25,10 @@ export const LandingHeaderDesktop = ({ scrolled }: LandingHeaderProps) => {
             <span className='size-1.5 rounded-full bg-[#5E6E4F] transition-transform duration-300 group-hover:scale-150' />
           </Link>
 
-          {/* NavLinks component */}
-          <NavLinks className='flex items-center gap-8'/>
+          <NavLinks className='flex items-center' />
 
           <div className='flex items-center gap-1'>
-            <Link
-              to='/signin'
-              className='group inline-flex h-11 items-center gap-3 rounded-full bg-[#1C1A17] pr-1.5 pl-5 text-[14px] font-medium text-[#FBFAF7] transition-colors hover:bg-[#2E2B26]'
-            >
-              Book a visit
-              <span className='grid size-8 place-items-center overflow-hidden rounded-full bg-[#FBFAF7] text-[#1C1A17]'>
-                <svg viewBox='0 0 24 24' className='size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-rotate-45'
-                  fill='none'
-                  stroke='currentColor'
-                  strokeWidth='2'
-                  strokeLinecap='round'
-                  strokeLinejoin='round'
-                  aria-hidden='true'>
-                  <path d='M5 12h14M13 6l6 6-6 6' />
-                </svg>
-              </span>
-            </Link>
+            <ArrowPillLink to='/signin'>Book a visit</ArrowPillLink>
           </div>
         </header>
       </div>

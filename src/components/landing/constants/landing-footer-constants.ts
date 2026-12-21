@@ -1,16 +1,16 @@
 // Copy + links for the landing footer. Bracketed values are placeholders to replace with real details.
 import { navLinks } from './landing-header-constants';
 
-export const FOOTER_TAGLINE = 'Cleaning and organizing for the rooms you live in, by the same crew every visit.';
+export const FOOTER_TAGLINE = 'Home organizing for the rooms you live in, by the same organizer every visit.';
 
 export const FOOTER_COLUMNS = [
   { title: 'Explore', links: navLinks.map(({ label, href }) => ({ label, href })) },
   {
     title: 'Services',
     links: [
-      { label: 'Cleaning', href: '#services' },
-      { label: 'Organizing', href: '#services' },
-      { label: 'Move-in / out', href: '#services' },
+      { label: 'Closets & drawers', href: '#services' },
+      { label: 'Kitchen & pantry', href: '#services' },
+      { label: 'Whole home', href: '#services' },
     ],
   },
   {

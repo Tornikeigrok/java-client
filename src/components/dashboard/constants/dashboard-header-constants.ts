@@ -5,12 +5,12 @@ export const LOGOUT_ENDPOINT = '/api/auth/logout';
 
 export const dashboardNavLinks = [
   { label: 'Overview', to: DASHBOARD_HOME_ROUTE, description: 'Your home at a glance' },
-  { label: 'Visits', to: '/dashboard/visits', description: 'Upcoming and past cleanings' },
+  { label: 'Visits', to: '/dashboard/visits', description: 'Upcoming and past visits' },
   { label: 'Billing', to: '/dashboard/billing', description: 'Invoices and payment methods' },
   { label: 'Settings', to: '/dashboard/settings', description: 'Profile, address, preferences' },
 ];
 
-export const BOOK_VISIT_LINK = { label: 'Book a visit', to: BOOK_VISIT_ROUTE, description: 'Schedule your next cleaning' };
+export const BOOK_VISIT_LINK = { label: 'Book a visit', to: BOOK_VISIT_ROUTE, description: 'Schedule your next organizing visit' };
 
 export const accountMenuLinks = dashboardNavLinks.filter((link) => 
   link.label === 'Billing' || link.label === 'Settings');

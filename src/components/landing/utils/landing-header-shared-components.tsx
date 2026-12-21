@@ -1,21 +1,25 @@
-import { navLinks } from "../constants/landing-header-constants"
+import { GlideHighlight, useGlideHighlight } from '@/ui/glide-highlight';
+import { navLinks } from '../constants/landing-header-constants';
 
-const DEFAULT_LINK_CLASS = 'group relative flex items-baseline gap-1.5 py-2 text-[14px] text-[#4A463F] transition-colors hover:text-[#1C1A17]';
+// Same hover treatment as the dashboard nav: a soft pill glides to the hovered link.
+export function NavLinks({ className }: { className: string }) {
+  const glide = useGlideHighlight();
 
-
-export function NavLinks({ 
-    className, 
-    linkClassName = DEFAULT_LINK_CLASS, 
-    onLinkClick }: 
-    { className: string, linkClassName?: string, onLinkClick?: () => void }) {
-    return (
-        <nav aria-label='Main' className={className}>
-            {navLinks.map((link) => (
-              <a key={link.href} href={link.href} onClick={onLinkClick} className={`${linkClassName}`}>
-                {link.label}
-                <span className='absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-[#1C1A17] transition-transform duration-300 group-hover:scale-x-100' />
-              </a>
-            ))}
-        </nav>
-    )
+  return (
+    <nav aria-label='Main' className={`relative ${className}`} onMouseLeave={glide.hide}>
+      <GlideHighlight slot={glide.slot} visible={glide.visible} />
+      {navLinks.map((link) => (
+        <a
+          key={link.href}
+          href={link.href}
+          onMouseEnter={glide.show}
+          onFocus={glide.show}
+          onBlur={glide.hide}
+          className='relative rounded-full px-4 py-2 text-[14px] text-[#4A463F] transition-colors duration-300 outline-none hover:text-[#1C1A17] focus-visible:text-[#1C1A17]'
+        >
+          {link.label}
+        </a>
+      ))}
+    </nav>
+  );
 }

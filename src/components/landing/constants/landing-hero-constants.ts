@@ -1,12 +1,12 @@
-export const HERO_SUBTEXT = 'Professional in-home cleaning and organizing for a calmer, more functional home.';
-export const HERO_TAGLINE = 'A little more room for life.';
+export const HERO_SUBTEXT = 'Professional in-home organizing for a calmer, more functional home.';
+export const HERO_TAGLINE = { title: 'A little more room for', accent: 'life.' };
 export const HERO_CTA = { label: 'Plan your visit', to: '/book' };
 export const HERO_HOUSE_LABEL = 'Cutaway of a three-storey home with a tidy closet, kitchen and living space';
 
 export const HERO_SERVICES = [
-  { name: 'Home cleaning', price: '$129+' },
-  { name: 'Home organizing', price: '$189+' },
-  { name: 'Move-in / out', price: '$249+' },
+  { name: 'Closets & drawers', price: '$189+' },
+  { name: 'Kitchen & pantry', price: '$189+' },
+  { name: 'Whole home', price: '$1,249+' },
 ];
 
 export type HouseLayer = {
