@@ -1,122 +1,261 @@
+import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import {
-  HERO_EYEBROW,
-  HERO_IMAGES,
-  HERO_NEXT_SLOT,
-  HERO_RATING,
-  HERO_REVIEW_COUNT,
+  HERO_CALLOUT_STAGGER_MS,
+  HERO_CALLOUTS,
+  HERO_CALLOUTS_IN_MS,
+  HERO_HOTSPOTS,
+  HERO_CTA,
+  HERO_HOUSE,
+  HERO_SERVICES,
   HERO_STAGGER_MS,
   HERO_SUBTEXT,
-  HERO_TRUST_POINTS,
+  HERO_TAGLINE,
+  type HouseLayer as HouseLayerData,
 } from './constants/landing-hero-constants';
 
 const enter = (step: number) => ({ animationDelay: `${step * HERO_STAGGER_MS}ms` });
 
-function ExploreButtons() {
-    return (
-        <div className='mt-10 flex flex-wrap items-center gap-x-8 gap-y-4 motion-safe:animate-item-in' style={enter(3)}>
-          <Link
-            to='/book'
-            className='group inline-flex h-14 items-center gap-3 rounded-full bg-[#1C1A17] pr-2 pl-7 text-[16px] font-medium text-[#FBFAF7] transition-colors hover:bg-[#2E2B26]'
-          >
-            Book a visit
-            <span className='grid size-10 place-items-center rounded-full bg-[#FBFAF7] text-[#1C1A17]'>
-              <svg viewBox='0 0 24 24' className='size-4 transition-transform duration-300 group-hover:-rotate-45' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-                <path d='M5 12h14M13 6l6 6-6 6' />
-              </svg>
-            </span>
-          </Link>
-          <a
-            href='#services'
-            className='text-[16px] font-medium text-[#1C1A17] underline decoration-[#1C1A17]/30 decoration-1 underline-offset-[6px] transition-colors hover:decoration-[#1C1A17]'
-          >
-            Explore services
-          </a>
-        </div>
-    )
+// Faint drafting grid behind the house, fading out at the edges.
+const GRID_STYLE = {
+  backgroundImage:
+    'linear-gradient(to right, rgba(28,26,23,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(28,26,23,0.06) 1px, transparent 1px)',
+  backgroundSize: '56px 56px',
+  maskImage: 'radial-gradient(ellipse at center, black 35%, transparent 75%)',
+};
+
+// Plus at rest, arrow on hover/focus of the row.
+function RowIcon() {
+  return (
+    <svg viewBox='0 0 24 24' className='size-4 shrink-0' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+      <path className='group-hover:hidden group-focus-visible:hidden' d='M12 5v14M5 12h14' />
+      <path className='hidden group-hover:block group-focus-visible:block' d='M5 12h14M13 6l6 6-6 6' />
+    </svg>
+  );
 }
 
-function HeroMainBigImg() {
-    return (
-        <div className='relative aspect-[4/5] overflow-hidden rounded-t-full rounded-b-[28px] bg-[#EDE8DE]'>
-          <img
-            {...HERO_IMAGES.main}
-            fetchPriority='high'
-            decoding='async'
-            className='size-full object-cover'
-          />
+// Label on the left, leader line running right to a dot at (x, y). Starts in the gutter left of the image.
+// Fades out while its floor is slid out, so the floor's hotspots (which sit on the same items) take over.
+function Callout({ label, x, y, active }: { label: string; x: number; y: number; active: boolean }) {
+  return (
+    <div
+      className={`pointer-events-none absolute -left-10 flex -translate-y-full items-end transition-opacity duration-500 ${active ? 'opacity-0' : ''}`}
+      style={{ top: `${y}%`, width: `calc(${x}% + 2.5rem + 3px)` }}
+      aria-hidden='true'
+    >
+      <span className='border-b border-[#1C1A17]/50 pb-1 text-[13px] leading-none whitespace-nowrap text-[#1C1A17]'>{label}</span>
+      <span className='h-px flex-1 bg-[#1C1A17]/50' />
+      <span className='-mb-[2.5px] size-1.5 shrink-0 rounded-full bg-[#1C1A17] ring-2 ring-[#FBFAF7]/70' />
+    </div>
+  );
+}
 
-          {/* Next-slot chip */}
-          <div className='absolute top-[22%] right-4 flex items-center gap-3 rounded-2xl border border-white/60 bg-[#FDFCFA]/85 py-2.5 pr-4 pl-3 shadow-[0_12px_30px_-12px_rgba(28,26,23,0.35)] backdrop-blur-md sm:right-6'>
-            <span className='relative flex size-2'>
-              <span className='absolute inline-flex size-full rounded-full bg-[#7C9466] opacity-60 motion-safe:animate-ping' />
-              <span className='relative inline-flex size-2 rounded-full bg-[#5E6E4F]' />
-            </span>
-            <span className='flex flex-col'>
-              <span className='text-[11px] tracking-wide text-[#7A7368] uppercase'>Next opening</span>
-              <span className='text-[14px] font-medium text-[#1C1A17]'>{HERO_NEXT_SLOT}</span>
-            </span>
+const srcSet = (name: string, widths: number[], ext: 'avif' | 'webp') =>
+  widths.map((w) => `/hero/${name}-${w}.${ext} ${w}w`).join(', ');
+
+// The stacked box is 7/12 of the max-w-7xl card plus its right padding on desktop (~716px) and full width below lg; each layer is a share of it.
+const layerSizes = (share: number) =>
+  `(min-width: 1280px) ${Math.round(7.2 * share)}px, (min-width: 1024px) ${(0.55 * share).toFixed(1)}vw, ${share}vw`;
+
+// Shared by a floor and its hotspot overlay so both slide out together.
+const STEP_MOTION =
+  'motion-safe:transition-[translate] motion-safe:duration-[800ms] motion-safe:ease-[cubic-bezier(0.45,0,0.2,1)]';
+const stepVars = (layer: HouseLayerData) => ({ '--step-x': layer.step.x, '--step-y': layer.step.y }) as CSSProperties;
+
+// One floor (or the roof). The wrapper fills the stacked box so its translate % is relative to the whole house:
+// `transform` runs the load-in build-up, `translate` runs the hover step, so the two never fight.
+// Stacking is never changed: DOM order (floor-1 … roof) already puts each floor over the one below and under the one
+// above, both at rest and slid out, so there's no z-index flip to pop when a floor slides back.
+function HouseLayer({ layer, active }: { layer: HouseLayerData; active: boolean }) {
+  const style = { ...stepVars(layer), '--floor-from': layer.from, animationDelay: `${layer.delay}ms` } as CSSProperties;
+
+  // Bottom edge of this layer, in % of the stacked box: where its shadow falls.
+  const bottom = layer.top + (layer.pxHeight / HERO_HOUSE.height) * 100;
+
+  return (
+    <div
+      // will-change keeps each layer on its own GPU layer: the slide only moves pixels, nothing is repainted.
+      className={`pointer-events-none absolute inset-0 will-change-[translate] motion-safe:animate-floor-in ${STEP_MOTION} ${
+        active ? 'translate-x-(--step-x) translate-y-(--step-y)' : ''
+      }`}
+      style={style}
+      data-layer={layer.name}
+      data-active={active}
+    >
+      {/* Pre-blurred shadow under the floor; only its opacity animates (cheap), unlike an animated drop-shadow filter. */}
+      <div
+        className={`absolute rounded-[50%] bg-[radial-gradient(closest-side,rgba(28,26,23,0.35),transparent)] blur-lg motion-safe:animate-floor-shadow motion-safe:transition-opacity motion-safe:duration-[1200ms] motion-safe:ease-[cubic-bezier(0.45,0,0.2,1)] ${
+          active ? 'opacity-100' : 'opacity-0'
+        }`}
+        style={{ left: `${layer.left + 4}%`, width: `${layer.width - 8}%`, top: `${bottom - 5}%`, height: '9%', animationDelay: `${layer.delay}ms` }}
+        aria-hidden='true'
+      />
+      <picture>
+        <source type='image/avif' srcSet={srcSet(layer.name, layer.widths, 'avif')} sizes={layerSizes(layer.width)} />
+        <source type='image/webp' srcSet={srcSet(layer.name, layer.widths, 'webp')} sizes={layerSizes(layer.width)} />
+        {/* Above the fold: eager + high priority. */}
+        <img
+          src={`/hero/${layer.name}-${layer.widths[1]}.webp`}
+          alt=''
+          width={layer.pxWidth}
+          height={layer.pxHeight}
+          fetchPriority='high'
+          draggable={false}
+          className='absolute h-auto select-none'
+          style={{ left: `${layer.left}%`, top: `${layer.top}%`, width: `${layer.width}%` }}
+        />
+      </picture>
+      <div className='hidden lg:block'>
+        {HERO_CALLOUTS.map((c, i) =>
+          c.layer === layer.name ? (
+            <div key={c.label} className='motion-safe:animate-callout-in' style={{ animationDelay: `${HERO_CALLOUTS_IN_MS + i * HERO_CALLOUT_STAGGER_MS}ms` }}>
+              <Callout label={c.label} x={c.x} y={c.y} active={active} />
+            </div>
+          ) : null,
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Desktop only: dots on the key items of the floor that's slid out; hovering one shows what we do there.
+// Lives above the hover zones (a floor's own stacking context sits below them) and slides with its floor.
+function HouseHotspots({ layer, active }: { layer: HouseLayerData; active: boolean }) {
+  const spots = HERO_HOTSPOTS.filter((h) => h.layer === layer.name);
+  if (!spots.length) return null;
+
+  return (
+    <div
+      data-hotspots={layer.name}
+      data-active={active}
+      className={`pointer-events-none absolute inset-0 z-30 hidden lg:block ${STEP_MOTION} ${active ? 'translate-x-(--step-x) translate-y-(--step-y)' : ''}`}
+      style={stepVars(layer)}
+      aria-hidden='true'
+    >
+      {spots.map((h, i) => (
+        <div
+          key={h.title}
+          className={`group absolute -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500 ${
+            active ? 'pointer-events-auto opacity-100' : 'opacity-0'
+          }`}
+          // Fade in once the floor has mostly slid out, one after another; vanish at once when it goes back.
+          style={{ left: `${h.x}%`, top: `${h.y}%`, transitionDelay: active ? `${450 + i * 120}ms` : '0ms' }}
+        >
+          <span className='relative flex size-6 items-center justify-center'>
+            <span className='absolute inset-0 rounded-full bg-[#FBFAF7]/60 motion-safe:animate-ping [animation-duration:2.4s]' />
+            <span className='size-2.5 rounded-full bg-[#1C1A17] ring-[3px] ring-[#FBFAF7] transition-transform duration-300 group-hover:scale-125' />
+          </span>
+          <div className='pointer-events-none absolute bottom-full left-1/2 mb-2 w-52 -translate-x-1/2 translate-y-1 rounded-xl bg-[#FBFAF7] px-3.5 py-3 text-left opacity-0 shadow-[0_8px_24px_rgba(28,26,23,0.14)] transition-[opacity,translate] duration-300 group-hover:translate-y-0 group-hover:opacity-100'>
+            <p className='text-[13px] font-medium text-[#1C1A17]'>{h.title}</p>
+            <p className='mt-1 text-[12px] leading-snug text-[#2E2B26]'>{h.text}</p>
           </div>
         </div>
-    )
+      ))}
+    </div>
+  );
 }
 
-function HeroSmallDetailImg() {
-    return (
-        <div className='absolute -bottom-8 -left-4 w-[46%] overflow-hidden rounded-2xl border-[6px] border-[#FBFAF7] bg-[#EDE8DE] shadow-[0_24px_50px_-20px_rgba(28,26,23,0.4)] sm:-left-8 lg:-left-6'>
-          <img {...HERO_IMAGES.detail} loading='lazy' decoding='async' className='aspect-[4/3] w-full object-cover' />
-        </div>
-    )
+// Builds up floor by floor on load. Hovering a floor slides just that floor out toward the viewer.
+function HeroHouse() {
+  const [active, setActive] = useState<HouseLayerData['name'] | null>(null);
+
+  return (
+    <div
+      role='img'
+      aria-label={HERO_HOUSE.alt}
+      className='relative'
+      style={{ aspectRatio: `${HERO_HOUSE.width} / ${HERO_HOUSE.height}` }}
+      onPointerLeave={() => setActive(null)}
+    >
+      {/* Soft ground shadow under the plinth (the render is cut out on transparent). */}
+      <div
+        className='absolute inset-x-[8%] bottom-[-3%] h-[8%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(28,26,23,0.28),transparent)] blur-md motion-safe:animate-ground-in'
+        aria-hidden='true'
+      />
+      {HERO_HOUSE.layers.map((layer) => (
+        // The roof lifts with the top floor too, so that floor has room to slide out from under it.
+        <HouseLayer key={layer.name} layer={layer} active={active === layer.name || (layer.name === 'roof' && active === 'floor-3')} />
+      ))}
+      {/* Hover zones: one fixed band per floor, on top of the images (which overlap as full-size boxes). */}
+      {HERO_HOUSE.layers.map(({ name, hit: [top, bottom] }) => (
+        <div
+          key={name}
+          data-hit={name}
+          className='absolute inset-x-0 z-20'
+          style={{ top: `${top}%`, height: `${bottom - top}%` }}
+          onPointerEnter={() => setActive(name)}
+          aria-hidden='true'
+        />
+      ))}
+      {HERO_HOUSE.layers.map((layer) => (
+        <HouseHotspots key={layer.name} layer={layer} active={active === layer.name} />
+      ))}
+    </div>
+  );
 }
 
 export const LandingHero = () => {
   return (
-    <section className='relative mx-auto grid max-w-7xl items-center gap-14 px-6 pt-12 pb-20 lg:grid-cols-12 lg:gap-8 lg:px-10 lg:pt-20 lg:pb-28'>
-      {/* Copy */}
-      <div className='flex flex-col lg:col-span-6'>
-        <p className='text-[13px] font-semibold tracking-[0.18em] text-[#3E4A34] uppercase motion-safe:animate-item-in' style={enter(0)}>
-          {HERO_EYEBROW}
-        </p>
+    <section className='px-4 pt-4'>
+      <div className='mx-auto max-w-7xl overflow-hidden rounded-[28px] bg-[#F1ECE3]'>
+        <div className='grid items-center gap-6 px-6 pt-12 lg:grid-cols-12 lg:gap-4 lg:px-12 lg:pt-16'>
+          {/* Copy */}
+          <div className='relative z-10 flex flex-col lg:col-span-5'>
+            <h1
+              className='text-[56px] leading-[0.92] font-medium tracking-[-0.045em] text-[#1C1A17] sm:text-[80px] lg:text-[104px] motion-safe:animate-item-in'
+              style={enter(0)}
+            >
+              Make room
+              <br />
+              for living.
+            </h1>
 
-        <h1
-          className="mt-6 font-['Instrument_Serif'] text-[56px] leading-[0.95] tracking-[-0.02em] text-[#1C1A17] sm:text-[76px] lg:text-[96px] motion-safe:animate-item-in"
-          style={enter(1)}
-        >
-          Come home
-          <br />
-          <em className='text-[#5E6E4F]'>to calm</em>
-          <span className='text-[#1C1A17]'>.</span>
-        </h1>
+            <p className='mt-8 max-w-sm text-[17px] leading-relaxed text-[#2E2B26] motion-safe:animate-item-in' style={enter(1)}>
+              {HERO_SUBTEXT}
+            </p>
 
-        <p className='mt-7 max-w-md text-[17px] leading-relaxed text-[#4A463F] lg:text-[19px] motion-safe:animate-item-in' style={enter(2)}>
-          {HERO_SUBTEXT}
-        </p>
+            <a
+              href='#services'
+              className='group mt-6 inline-flex w-fit items-center gap-2 border-b border-[#1C1A17] pb-0.5 text-[15px] text-[#1C1A17] motion-safe:animate-item-in'
+              style={enter(2)}
+            >
+              Explore our services
+              <span className='transition-transform duration-300 group-hover:translate-x-1' aria-hidden='true'>→</span>
+            </a>
 
-        {/* Explore buttons */}
-        <ExploreButtons />
+            <ul className='mt-14 max-w-sm border-t border-[#1C1A17]/15 motion-safe:animate-item-in lg:mt-20' style={enter(3)}>
+              {HERO_SERVICES.map((s) => (
+                <li key={s.name} className='border-b border-[#1C1A17]/15'>
+                  <a
+                    href='#services'
+                    className='group -mx-3 flex h-16 items-center gap-4 px-3 text-[#1C1A17] transition-colors duration-500 hover:bg-[#DFE0CC] focus-visible:bg-[#DFE0CC]'
+                  >
+                    <span className='flex-1 text-[20px] tracking-[-0.01em]'>{s.name}</span>
+                    <span className='text-[14px]'>{s.price}</span>
+                    <RowIcon />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-        <ul className='mt-12 flex flex-wrap gap-x-6 gap-y-3 border-t border-[#E6E1D8] pt-6 motion-safe:animate-item-in' style={enter(4)}>
-          {HERO_TRUST_POINTS.map((point) => (
-            <li key={point} className='flex items-center gap-2 text-[14px] text-[#4A463F]'>
-              <svg viewBox='0 0 24 24' className='size-4 text-[#5E6E4F]' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-                <path d='M20 6 9 17l-5-5' />
-              </svg>
-              {point}
-            </li>
-          ))}
-        </ul>
-      </div>
+          {/* House */}
+          <div className='relative -mx-3 py-6 lg:col-span-7 lg:mx-0 lg:-mr-8 lg:py-10'>
+            <div className='pointer-events-none absolute -inset-6' style={GRID_STYLE} aria-hidden='true' />
+            <HeroHouse />
+          </div>
+        </div>
 
-      {/* Imagery */}
-      <div className='relative mx-auto w-full max-w-xl lg:col-span-6 lg:max-w-none lg:pl-10 motion-safe:animate-item-in' style={enter(2)}>
-        {/* Sage block offset behind the arch */}
-        <div className='absolute top-[18%] -right-3 bottom-[-6%] left-[30%] rounded-[28px] bg-[#DDE3D3] sm:-right-6' aria-hidden='true' />
-
-        {/* Arched main photo */}
-        <HeroMainBigImg />
-
-        {/* Inset detail photo */}
-        <HeroSmallDetailImg />
+        {/* Tagline strip */}
+        <div className='mt-6 flex flex-wrap items-center justify-between gap-4 bg-[#1C1A17] px-6 py-5 lg:px-12'>
+          <p className='text-[22px] tracking-[-0.01em] text-[#FBFAF7] lg:text-[28px]'>{HERO_TAGLINE}</p>
+          <Link
+            to={HERO_CTA.to}
+            className='inline-flex h-11 items-center bg-[#FBFAF7] px-6 text-[15px] text-[#1C1A17] transition-colors hover:bg-[#EDE9E1]'
+          >
+            {HERO_CTA.label}
+          </Link>
+        </div>
       </div>
     </section>
   );

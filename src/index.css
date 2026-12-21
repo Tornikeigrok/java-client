@@ -15,6 +15,31 @@
     from { opacity: 0; transform: translateY(6px); }
   }
 
+  /* Hero house build-up: each floor is lowered into place from --floor-from (set per layer) and eases to a stop on
+     its mark, no overshoot. Opacity is done by 35% so the floor is solid well before it lands. Transform/opacity only. */
+  --animate-floor-in: floor-in 1200ms cubic-bezier(0.33, 0, 0.15, 1) backwards;
+  @keyframes floor-in {
+    0% { opacity: 0; transform: translateY(var(--floor-from, -10%)); }
+    35% { opacity: 1; }
+  }
+  /* Contact shadow under a landing floor: darkens as it touches down, then clears. */
+  --animate-floor-shadow: floor-shadow 1200ms ease-out backwards;
+  @keyframes floor-shadow {
+    0%, 35% { opacity: 0; }
+    80% { opacity: 0.9; }
+    100% { opacity: 0; }
+  }
+  /* Floor labels: plain fade, after the house has finished building. */
+  --animate-callout-in: callout-in 900ms ease-out backwards;
+  @keyframes callout-in {
+    from { opacity: 0; }
+  }
+  /* Ground shadow spreads out under the plinth before the first floor lands. */
+  --animate-ground-in: ground-in 1400ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  @keyframes ground-in {
+    from { opacity: 0; transform: scaleX(0.6); }
+  }
+
   /* Window light: slow drift + soft dimming, like sun moving and clouds passing. Transform/opacity only. */
   --animate-window-drift: window-drift 22s ease-in-out infinite alternate;
   @keyframes window-drift {
