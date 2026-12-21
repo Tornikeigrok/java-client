@@ -46,6 +46,13 @@
     from { transform: translate3d(-3%, -2%, 0); opacity: 0.75; }
     to { transform: translate3d(3%, 2%, 0); opacity: 1; }
   }
+
+  /* Reviews: the active segment fills over the autoplay time (set inline); its animationend shows the next review. */
+  --animate-progress: progress 7s linear forwards;
+  @keyframes progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

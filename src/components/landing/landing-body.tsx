@@ -23,7 +23,6 @@ import {
   FAQ_HEADING,
   FADE_IN,
   FADE_UP,
-  FEATURED_REVIEW,
   IN_VIEW,
   LINE_DRAW,
   PRICE_SWAP,
@@ -34,6 +33,7 @@ import {
   RECURRING_DISCOUNT_LABEL,
   REVIEWS,
   REVIEWS_HEADING,
+  REVIEW_AUTOPLAY_MS,
   ROOMS,
   ROOMS_HEADING,
   ROOMS_START,
@@ -42,9 +42,9 @@ import {
   SERVICES,
   STAGGER,
   SERVICES_HEADING,
-  WINDOW_LIGHT_BACKGROUND,
   type Photo,
 } from './constants/landing-body-constants';
+import { HERO_CTA } from './constants/landing-hero-constants';
 import { HowItWorks } from './how-it-works';
 import { ArrowPillLink } from './utils/arrow-pill-link';
 
@@ -100,18 +100,6 @@ function PhotoImg({ photo, className }: { photo: Photo; className: string }) {
       style={{ objectPosition: photo.objectPosition }}
       className={`object-cover ${className}`}
     />
-  );
-}
-
-// Decorative sunlight through a window pane, drifting slowly. Parent section needs `relative isolate overflow-hidden`.
-function WindowLight({ className }: { className: string }) {
-  return (
-    <div aria-hidden='true' className={`pointer-events-none absolute -z-10 ${className}`}>
-      <div
-        className='size-full blur-[14px] will-change-transform motion-safe:animate-window-drift'
-        style={{ background: WINDOW_LIGHT_BACKGROUND }}
-      />
-    </div>
   );
 }
 
@@ -672,39 +660,107 @@ function Pricing() {
 }
 
 function Reviews() {
+  const [active, setActive] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { amount: 0.5 });
+  const n = REVIEWS.length;
+  const go = (step: number) => setActive((a) => (a + step + n) % n);
+
   return (
-    <section id='reviews' className='relative isolate scroll-mt-28 overflow-hidden bg-[#DDE3D3] py-24 lg:py-32'>
-      <WindowLight className='top-[-30%] right-[-10%] h-[140%] w-[50%] [transform:skew(20deg,-6deg)]' />
-      <div className={SECTION}>
-        <SectionHeading {...REVIEWS_HEADING} />
-
-        <m.figure {...IN_VIEW} variants={FADE_UP} className='mt-14 grid gap-10 border-b border-[#1C1A17]/10 pb-16 lg:grid-cols-12'>
-          <span className={`${SERIF} text-[120px] leading-[0.6] text-[#5E6E4F] lg:col-span-1`} aria-hidden='true'>“</span>
-          <div className='lg:col-span-11'>
-            <blockquote className={`${SERIF} text-[34px] leading-[1.15] text-[#1C1A17] sm:text-[44px]`}>{FEATURED_REVIEW.quote}</blockquote>
-            <figcaption className='mt-8 text-[15px] text-[#3E4A34]'>
-              <span className='font-medium text-[#1C1A17]'>{FEATURED_REVIEW.name}</span> · {FEATURED_REVIEW.detail}
-            </figcaption>
+    <section id='reviews' aria-labelledby='reviews-title' className='scroll-mt-28 px-4'>
+      <div ref={ref} className='group/rev mx-auto grid max-w-7xl gap-12 rounded-[28px] bg-[#F1ECE3] px-6 py-16 lg:grid-cols-12 lg:gap-10 lg:px-16 lg:py-24'>
+        <m.div {...IN_VIEW} variants={STAGGER} className='flex flex-col justify-between gap-10 lg:col-span-4'>
+          <div>
+            <m.p variants={FADE_UP} className='text-[13px] font-semibold tracking-[0.18em] text-[#5E6E4F] uppercase'>
+              {REVIEWS_HEADING.eyebrow}
+            </m.p>
+            <m.h2 id='reviews-title' variants={FADE_UP} className='mt-4 text-[44px] leading-[0.95] font-medium tracking-[-0.045em] text-[#1C1A17] sm:text-[52px]'>
+              <span className='flex items-center gap-5'>
+                {REVIEWS_HEADING.title}
+                <m.span variants={LINE_DRAW} className='h-px flex-1 origin-left bg-[#5E6E4F]/60' aria-hidden='true' />
+              </span>{' '}
+              {REVIEWS_HEADING.accent}
+            </m.h2>
           </div>
-        </m.figure>
+          <m.div variants={FADE_UP}>
+            <Link to={HERO_CTA.to} className='group inline-flex items-center gap-2 border-b border-[#1C1A17]/40 pb-0.5 text-[16px] text-[#1C1A17] hover:border-[#1C1A17]'>
+              {HERO_CTA.label}
+              <ArrowIcon />
+            </Link>
+          </m.div>
+        </m.div>
 
-        <m.ul {...IN_VIEW} variants={STAGGER} className='mt-12 grid gap-6 md:grid-cols-3'>
-          {REVIEWS.map((review, i) => (
-            <m.li key={i} variants={FADE_UP} className='flex flex-col rounded-[24px] bg-[#FBFAF7] p-8'>
-              <div className='flex gap-0.5 text-[#5E6E4F]' aria-label='5 out of 5 stars'>
-                {Array.from({ length: 5 }, (_, s) => (
-                  <svg key={s} viewBox='0 0 24 24' className='size-4' fill='currentColor' aria-hidden='true'>
-                    <path d='m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z' />
-                  </svg>
-                ))}
-              </div>
-              <blockquote className='mt-5 flex-1 text-[16px] leading-relaxed text-[#1C1A17]'>{review.quote}</blockquote>
-              <p className='mt-6 text-[14px] text-[#7A7368]'>
-                <span className='font-medium text-[#1C1A17]'>{review.name}</span> · {review.detail}
-              </p>
-            </m.li>
-          ))}
-        </m.ul>
+        <m.div {...IN_VIEW} variants={FADE_UP} className='lg:col-span-8'>
+          <div className='grid [&>*]:col-start-1 [&>*]:row-start-1'>
+            {REVIEWS.map((review, i) => {
+              const on = i === active;
+              const lead = review.quote.endsWith(review.highlight) ? review.quote.slice(0, -review.highlight.length) : review.quote;
+              const tail = lead === review.quote ? '' : review.highlight;
+              return (
+                <figure
+                  key={i}
+                  inert={!on}
+                  className={`motion-safe:transition-[opacity,translate] motion-safe:duration-700 motion-safe:ease-[cubic-bezier(0.16,1,0.3,1)] ${on ? 'opacity-100' : 'translate-y-3 opacity-0'}`}
+                >
+                  <blockquote className='text-[30px] leading-[1.12] font-medium tracking-[-0.035em] text-[#1C1A17] sm:text-[38px] lg:text-[46px]'>
+                    {lead}
+                    {tail && (
+                      <span
+                        className='bg-[linear-gradient(#C9D3BC,#C9D3BC)] bg-no-repeat [background-position:0_95%] motion-safe:transition-[background-size] motion-safe:delay-300 motion-safe:duration-1000 motion-safe:ease-[cubic-bezier(0.65,0,0.35,1)]'
+                        style={{ backgroundSize: on ? '100% 0.14em' : '0% 0.14em' }}
+                      >
+                        {tail}
+                      </span>
+                    )}
+                  </blockquote>
+                  <figcaption className='mt-8 text-[16px] text-[#2E2B26]'>
+                    <span className='font-medium text-[#1C1A17]'>{review.name}</span> · {review.detail}
+                  </figcaption>
+                </figure>
+              );
+            })}
+          </div>
+
+          <div className='mt-12 flex items-center gap-4 text-[15px] text-[#1C1A17] sm:gap-6'>
+            <button type='button' onClick={() => go(-1)} className='group inline-flex items-center gap-1.5 hover:text-[#5E6E4F]'>
+              <span className='transition-transform group-hover:-translate-x-0.5' aria-hidden='true'>←</span> Prev
+            </button>
+            <div className='flex flex-1 gap-2'>
+              {REVIEWS.map((_, i) => (
+                <button
+                  key={i}
+                  type='button'
+                  onClick={() => setActive(i)}
+                  aria-label={`Show review ${i + 1}`}
+                  aria-current={i === active}
+                  className='flex h-6 flex-1 items-center'
+                >
+                  <span className='relative h-[2px] w-full overflow-hidden rounded-full bg-[#1C1A17]/15'>
+                    {i === active ? (
+                      <span
+                        key={active}
+                        className={`absolute inset-0 origin-left bg-[#1C1A17] motion-reduce:scale-x-100 group-focus-within/rev:[animation-play-state:paused] group-hover/rev:[animation-play-state:paused] ${
+                          inView ? 'motion-safe:animate-progress' : 'scale-x-0'
+                        }`}
+                        style={{ animationDuration: `${REVIEW_AUTOPLAY_MS}ms` }}
+                        onAnimationEnd={() => go(1)}
+                        aria-hidden='true'
+                      />
+                    ) : (
+                      <span className={`absolute inset-0 origin-left bg-[#1C1A17] ${i < active ? '' : 'scale-x-0'}`} aria-hidden='true' />
+                    )}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <span className='text-[#4A463F] tabular-nums' aria-live='polite'>
+              {String(active + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}
+            </span>
+            <button type='button' onClick={() => go(1)} className='group inline-flex items-center gap-1.5 hover:text-[#5E6E4F]'>
+              Next <span className='transition-transform group-hover:translate-x-0.5' aria-hidden='true'>→</span>
+            </button>
+          </div>
+        </m.div>
       </div>
     </section>
   );

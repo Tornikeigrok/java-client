@@ -8,11 +8,11 @@ import {
     BEFORE_AFTER_STATS,
     BEFORE_AFTER_VISIT,
     FAQS,
-    FEATURED_REVIEW,
     PRICING_PLANS,
     PROOF_STATS,
     RECURRING_DISCOUNT_LABEL,
     REVIEWS,
+    REVIEW_AUTOPLAY_MS,
     ROOMS,
     ROOMS_START,
     ROOM_PHASES,
@@ -285,16 +285,48 @@ describe('LandingBody: pricing', () => {
 });
 
 describe('LandingBody: reviews', () => {
-    it('shows the featured review and every short review', () => {
-        const reviews = section('reviews');
-        expect(reviews.getByText(FEATURED_REVIEW.quote)).toBeInTheDocument();
-        for (const review of REVIEWS) {
-            expect(reviews.getByText(review.quote)).toBeInTheDocument();
-        }
+    const reviews = () => section('reviews');
+    const shown = () => reviews().getAllByRole('figure').findIndex((f) => !f.hasAttribute('inert'));
+    const counter = (i: number) => `${String(i + 1).padStart(2, '0')} / ${String(REVIEWS.length).padStart(2, '0')}`;
+
+    it('is a region named by its heading', () => {
+        expect(screen.getByRole('region', { name: /words from home/i })).toHaveAttribute('id', 'reviews');
     });
 
-    it('labels each short review with a 5-star rating', () => {
-        expect(section('reviews').getAllByLabelText('5 out of 5 stars')).toHaveLength(REVIEWS.length);
+    it('keeps every quote on the page, showing only the first', () => {
+        const figures = reviews().getAllByRole('figure');
+        REVIEWS.forEach((review, i) => expect(figures[i]).toHaveTextContent(review.quote));
+        expect(shown()).toBe(0);
+        expect(reviews().getByText(counter(0))).toBeInTheDocument();
+    });
+
+    it('underlines the closing words of each quote', () => {
+        for (const review of REVIEWS) expect(reviews().getByText(review.highlight).tagName).toBe('SPAN');
+    });
+
+    it('steps with Prev and Next, wrapping at both ends', async () => {
+        const user = userEvent.setup();
+        await user.click(reviews().getByRole('button', { name: /next/i }));
+        expect(shown()).toBe(1);
+        expect(reviews().getByText(counter(1))).toBeInTheDocument();
+
+        await user.click(reviews().getByRole('button', { name: /prev/i }));
+        await user.click(reviews().getByRole('button', { name: /prev/i }));
+        expect(shown()).toBe(REVIEWS.length - 1);
+    });
+
+    it('jumps to a review from its segment', async () => {
+        const user = userEvent.setup();
+        await user.click(reviews().getByRole('button', { name: `Show review ${REVIEWS.length}` }));
+        expect(shown()).toBe(REVIEWS.length - 1);
+    });
+
+    it('plays the next review when the active segment finishes filling', () => {
+        // jsdom runs no CSS animations; in jsdom React listens for the prefixed `webkitAnimationEnd`.
+        const fill = () => reviews().getByRole('button', { name: `Show review ${shown() + 1}` }).querySelector('[aria-hidden="true"]')!;
+        expect(fill()).toHaveStyle({ animationDuration: `${REVIEW_AUTOPLAY_MS}ms` });
+        fireEvent(fill(), new Event('webkitAnimationEnd', { bubbles: true }));
+        expect(shown()).toBe(1);
     });
 });
 

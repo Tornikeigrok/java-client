@@ -163,17 +163,20 @@ export const PRICING_PLANS = [
   featured: boolean;
 }[];
 
-export const REVIEWS_HEADING = { eyebrow: 'Reviews', title: 'Homes that', accent: 'stayed calm' };
-export const FEATURED_REVIEW = {
-  quote: '[Replace with a real client quote about how their home feels after a visit.]',
-  name: '[Client name]',
-  detail: '[Neighborhood] · client since [year]',
-};
+export const REVIEWS_HEADING = { eyebrow: 'Reviews', title: 'Words', accent: 'from home.' };
+// highlight = the closing words of the quote that get the sage underline (must end the quote).
 export const REVIEWS = [
-  { quote: '[Short real quote about the organizer.]', name: '[Client name]', detail: '[Service]' },
-  { quote: '[Short real quote about a space that stayed organized.]', name: '[Client name]', detail: '[Service]' },
-  { quote: '[Short real quote about booking or rescheduling.]', name: '[Client name]', detail: '[Service]' },
+  {
+    quote: '[Replace with a real client quote about how their home feels after a visit.]',
+    highlight: 'how their home feels after a visit.]',
+    name: '[Client name]',
+    detail: '[Neighborhood] · client since [year]',
+  },
+  { quote: '[Short real quote about the organizer.]', highlight: 'the organizer.]', name: '[Client name]', detail: '[Service]' },
+  { quote: '[Short real quote about a space that stayed organized.]', highlight: 'stayed organized.]', name: '[Client name]', detail: '[Service]' },
+  { quote: '[Short real quote about booking or rescheduling.]', highlight: 'booking or rescheduling.]', name: '[Client name]', detail: '[Service]' },
 ];
+export const REVIEW_AUTOPLAY_MS = 7000;
 
 export const FAQ_HEADING = { eyebrow: 'Questions', title: 'Good to', accent: 'know' };
 export const FAQS = [
