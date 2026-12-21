@@ -12,8 +12,8 @@ import { useForm, type FieldValues, type UseFormRegisterReturn } from "react-hoo
 
 const SERIF = "font-['Instrument_Serif']";
 const INPUT =
-  'h-13 w-full rounded-2xl border border-[#E6E1D8] bg-[#FDFCFA] px-4 text-[16px] text-[#1C1A17] placeholder:text-[#A39C90] outline-none transition-[border-color,box-shadow] duration-200 hover:border-[#1C1A17]/25 focus:border-[#5E6E4F] focus:ring-4 focus:ring-[#5E6E4F]/15 aria-invalid:border-[#B4432F] aria-invalid:focus:border-[#B4432F] aria-invalid:focus:ring-[#B4432F]/15';
-const LABEL = 'text-[14px] font-medium text-[#1C1A17]';
+  'h-14 w-full rounded-[14px] border border-transparent bg-[#F1ECE3] px-4 text-[16px] text-[#1C1A17] placeholder:text-[#A39C90] outline-none transition-[background-color,border-color,box-shadow] duration-200 hover:bg-[#ECE6DB] focus:border-[#1C1A17] focus:bg-[#FBFAF7] focus:ring-4 focus:ring-[#5E6E4F]/12 aria-invalid:border-[#B4432F] aria-invalid:bg-[#FBFAF7] aria-invalid:focus:ring-[#B4432F]/12';
+const LABEL = 'text-[12px] font-semibold tracking-[0.14em] text-[#4A463F] uppercase';
 const FIELD = 'flex flex-col gap-2 motion-safe:animate-item-in';
 const SWITCH_LINK = 'font-medium text-[#1C1A17] underline decoration-[#1C1A17]/30 underline-offset-4 transition-colors hover:decoration-[#1C1A17]';
 
@@ -30,18 +30,18 @@ function FormHeading({ eyebrow, title, accent, body, compact = false }:
     { eyebrow: string; title: string; accent: string; body: string; compact?: boolean }) {
   return (
     <>
-      <p className='text-[13px] font-semibold tracking-[0.18em] text-[#3E4A34] uppercase motion-safe:animate-item-in' style={enter(0)}>
+      <p className='text-[13px] font-semibold tracking-[0.18em] text-[#5E6E4F] uppercase motion-safe:animate-item-in' style={enter(0)}>
         {eyebrow}
       </p>
       <h1
-        className={`${SERIF} leading-[0.95] tracking-[-0.02em] text-[#1C1A17] motion-safe:animate-item-in ${
-          compact ? 'mt-3 text-[48px] sm:text-[52px]' : 'mt-4 text-[56px] sm:text-[64px]'
+        className={`leading-[0.95] font-medium tracking-[-0.045em] text-[#1C1A17] motion-safe:animate-item-in ${
+          compact ? 'mt-3 text-[44px] sm:text-[48px]' : 'mt-4 text-[52px] sm:text-[60px]'
         }`}
         style={enter(1)}
       >
-        {title} <em className='text-[#5E6E4F]'>{accent}</em>.
+        {title} <em className={`${SERIF} font-normal tracking-[-0.01em] text-[#5E6E4F]`}>{accent}.</em>
       </h1>
-      <p className={`${compact ? 'mt-3' : 'mt-4'} text-[16px] leading-relaxed text-[#4A463F] motion-safe:animate-item-in`} style={enter(2)}>
+      <p className={`${compact ? 'mt-3' : 'mt-5'} max-w-sm text-[16px] leading-relaxed text-[#4A463F] motion-safe:animate-item-in`} style={enter(2)}>
         {body}
       </p>
     </>
@@ -96,7 +96,7 @@ function PasswordInput({ id, autoComplete, describedBy, error, ...field }:
       <button
         type='button'
         aria-label='Show password'
-        className='absolute top-1/2 right-2 grid size-10 -translate-y-1/2 place-items-center rounded-xl text-[#7A7368] transition-colors hover:bg-[#F3F0E9] hover:text-[#1C1A17] focus-visible:ring-2 focus-visible:ring-[#5E6E4F] focus-visible:outline-none'
+        className='absolute top-1/2 right-2 grid size-10 -translate-y-1/2 place-items-center rounded-xl text-[#7A7368] transition-colors hover:bg-[#E6E1D8] hover:text-[#1C1A17] focus-visible:ring-2 focus-visible:ring-[#5E6E4F] focus-visible:outline-none'
       >
         <svg viewBox='0 0 24 24' className='size-[18px]' fill='none' stroke='currentColor' strokeWidth='1.8' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
           <path d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z' />
@@ -114,7 +114,7 @@ function SubmitButton({ label, pendingLabel, pending, step }:
       type='submit'
       disabled={pending}
       aria-busy={pending}
-      className='group mt-3 inline-flex h-14 w-full items-center justify-between rounded-full bg-[#1C1A17] pr-2 pl-7 text-[16px] font-medium text-[#FBFAF7] transition-colors hover:bg-[#2E2B26] focus-visible:ring-4 focus-visible:ring-[#5E6E4F]/30 focus-visible:outline-none disabled:cursor-wait disabled:bg-[#2E2B26] motion-safe:animate-item-in'
+      className='group mt-4 inline-flex h-14 w-full items-center justify-between rounded-full bg-[#1C1A17] pr-2 pl-7 text-[16px] font-medium text-[#FBFAF7] transition-[background-color,scale] duration-300 hover:bg-[#2E2B26] active:scale-[0.98] focus-visible:ring-4 focus-visible:ring-[#5E6E4F]/30 focus-visible:outline-none disabled:cursor-wait disabled:bg-[#2E2B26] motion-safe:animate-item-in'
       style={enter(step)}
     >
       {pending ? pendingLabel : label}
@@ -136,7 +136,7 @@ function SubmitButton({ label, pendingLabel, pending, step }:
 function SwitchPrompt({ text, action, onClick, step }: 
     { text: string; action: string; onClick: () => void; step: number }) {
   return (
-    <p className='mt-4 border-t border-[#E6E1D8] pt-6 text-center text-[14px] text-[#7A7368] motion-safe:animate-item-in' style={enter(step)}>
+    <p className='mt-6 border-t border-[#1C1A17]/10 pt-6 text-center text-[14px] text-[#7A7368] motion-safe:animate-item-in' style={enter(step)}>
       {text}{' '}
       <button type='button' onClick={onClick} className={SWITCH_LINK}>
         {action}

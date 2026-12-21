@@ -60,7 +60,7 @@ const layerSizes = (share: number) =>
 
 // Shared by a floor and its hotspot overlay so both slide out together.
 const STEP_MOTION =
-  'motion-safe:transition-[translate] motion-safe:duration-[800ms] motion-safe:ease-[cubic-bezier(0.45,0,0.2,1)]';
+  'motion-safe:transition-[translate] motion-safe:duration-[500ms] motion-safe:ease-[cubic-bezier(0.45,0,0.2,1)]';
 const stepVars = (layer: HouseLayerData) => ({ '--step-x': layer.step.x, '--step-y': layer.step.y }) as CSSProperties;
 
 function HouseLayer({ layer, active }: { layer: HouseLayerData; active: boolean }) {
@@ -80,7 +80,7 @@ function HouseLayer({ layer, active }: { layer: HouseLayerData; active: boolean 
     >
       {/* Pre-blurred shadow under the floor; only its opacity animates (cheap), unlike an animated drop-shadow filter. */}
       <div
-        className={`absolute rounded-[50%] bg-[radial-gradient(closest-side,rgba(28,26,23,0.35),transparent)] blur-lg motion-safe:animate-floor-shadow motion-safe:transition-opacity motion-safe:duration-[1200ms] motion-safe:ease-[cubic-bezier(0.45,0,0.2,1)] ${
+        className={`absolute rounded-[50%] bg-[radial-gradient(closest-side,rgba(28,26,23,0.35),transparent)] blur-lg motion-safe:animate-floor-shadow motion-safe:transition-opacity motion-safe:duration-[1000ms] motion-safe:ease-[cubic-bezier(0.45,0,0.2,1)] ${
           active ? 'opacity-100' : 'opacity-0'
         }`}
         style={{ left: `${layer.left + 4}%`, width: `${layer.width - 8}%`, top: `${bottom - 5}%`, height: '9%', animationDelay: `${layer.delay}ms` }}

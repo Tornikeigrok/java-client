@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { AuthLeftContent } from '@/components/auth/auth-left-content';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
-import { AUTH_LEFT, AUTH_PHOTO } from '@/components/auth/constants/auth-constants';
+import { AUTH_LEFT, SHELF_ITEMS } from '@/components/auth/constants/auth-constants';
 
 describe('AuthLeftContent', () => {
     beforeEach(() => {
@@ -21,15 +21,14 @@ describe('AuthLeftContent', () => {
         expect(screen.getByRole('link', { name: `${BRAND_NAME} home` })).toHaveAttribute('href', '/');
     });
 
-    it('shows the photo with alt text, loaded with high priority', () => {
-        const photo = screen.getByRole('img', { name: AUTH_PHOTO.alt });
-        expect(photo).toHaveAttribute('src', AUTH_PHOTO.src);
-        expect(photo).toHaveAttribute('fetchpriority', 'high');
+    it('draws the shelf with every labelled box', () => {
+        for (const item of SHELF_ITEMS.filter((i) => i.label)) {
+            expect(screen.getByText(item.label!)).toBeInTheDocument();
+        }
+        expect(screen.getByText(AUTH_LEFT.hint)).toBeInTheDocument();
     });
 
-    it('shows the chip, quote and every proof point', () => {
-        expect(screen.getByText(AUTH_LEFT.chipTitle)).toBeInTheDocument();
-        expect(screen.getByText(AUTH_LEFT.chipBody)).toBeInTheDocument();
+    it('shows the quote and every proof point', () => {
         expect(screen.getByText(AUTH_LEFT.quoteAccent)).toBeInTheDocument();
         for (const point of AUTH_LEFT.proof) {
             expect(screen.getByText(point)).toBeInTheDocument();
