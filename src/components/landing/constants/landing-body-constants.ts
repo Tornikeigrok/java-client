@@ -85,12 +85,16 @@ export const BEFORE_AFTER_PINS = [
   { x: 13, y: 80, before: 'Spills on the bottom shelf', after: 'Back-stock in baskets' },
 ];
 
-export const STEPS_HEADING = { eyebrow: 'How it works', title: 'Three steps to', accent: 'a calmer home' };
+// Section reads "Simple by design."; the eyebrow names it for visitors and search.
+export const STEPS_HEADING = { eyebrow: 'How it works', title: 'Simple by', accent: 'design.' };
+// meta = the drafting label beside each step's number: when it happens.
 export const STEPS = [
-  { title: 'Book online', body: 'Pick the spaces and a time in under two minutes. No calls, no quotes to chase.' },
-  { title: 'Free walkthrough', body: 'Your organizer walks the space with you and learns how you actually use it before anything moves.' },
-  { title: 'Same organizer, every visit', body: 'The person who learned your home comes back for follow-ups. Reschedule anytime for free.' },
+  { meta: 'Under 2 minutes', title: 'Book online', body: 'Choose the spaces you want organized and a time that works for you. No calls, no quotes to chase.' },
+  { meta: 'First visit, free', title: 'Free walkthrough', body: 'Your organizer learns how you actually use your space before anything moves.' },
+  { meta: 'Every visit after', title: 'Same organizer, every visit', body: 'A familiar face for every follow-up, who already knows your home. Reschedule anytime for free.' },
 ];
+// How far the middle step drops below the other two on the stepped line (px).
+export const STEP_RISE_PX = 140;
 
 export const ROOMS_HEADING = { eyebrow: 'What’s included', title: 'Room by room,', accent: 'nothing vague' };
 export const ROOMS = [

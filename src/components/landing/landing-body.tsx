@@ -39,11 +39,10 @@ import {
   SERVICES,
   STAGGER,
   SERVICES_HEADING,
-  STEPS,
-  STEPS_HEADING,
   WINDOW_LIGHT_BACKGROUND,
   type Photo,
 } from './constants/landing-body-constants';
+import { HowItWorks } from './how-it-works';
 
 const loadMotionFeatures = () => import('./utils/motion-features').then((mod) => mod.default);
 
@@ -421,24 +420,6 @@ function BeforeAfter() {
         </m.dl>
         </div>
       </div>
-    </section>
-  );
-}
-
-function HowItWorks() {
-  return (
-    <section id='how-it-works' className={`${SECTION} py-28 lg:py-36`}>
-      <SectionHeading {...STEPS_HEADING} />
-      <m.ol {...IN_VIEW} variants={STAGGER} className='mt-16 grid gap-12 md:grid-cols-3 md:gap-8 lg:gap-14'>
-        {STEPS.map((step, i) => (
-          <m.li key={step.title} variants={FADE_UP} className='relative pt-8'>
-            <m.span variants={LINE_DRAW} className='absolute inset-x-0 top-0 h-px origin-left bg-[#1C1A17]/15' aria-hidden='true' />
-            <span className={`${SERIF} text-[72px] leading-none text-[#5E6E4F] italic`}>{String(i + 1).padStart(2, '0')}</span>
-            <h3 className='mt-6 text-[20px] font-medium text-[#1C1A17]'>{step.title}</h3>
-            <p className='mt-3 text-[16px] leading-relaxed text-[#4A463F]'>{step.body}</p>
-          </m.li>
-        ))}
-      </m.ol>
     </section>
   );
 }
