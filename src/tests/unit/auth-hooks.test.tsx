@@ -1,0 +1,166 @@
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { QueryClient } from '@tanstack/react-query';
+import { useLocation, useNavigationType } from 'react-router';
+import {
+    ME_QUERY_KEY,
+    useLogin,
+    useLogout,
+    useMe,
+    useRegister,
+} from '@/components/auth/hooks/use-login';
+import { LOGOUT_ENDPOINT } from '@/components/dashboard/constants/dashboard-header-constants';
+import { createWrapper } from '../utils/render';
+import { callsTo, stubFetch } from '../utils/fetch';
+import { testUser } from '../utils/user';
+
+// Renders a hook together with the router state, so tests can see where it navigated and how.
+const renderAuthHook = <T,>(useHook: () => T, route = '/signin') => {
+    const { client, wrapper } = createWrapper({ route });
+    const view = renderHook(
+        () => ({ hook: useHook(), path: useLocation().pathname, navigation: useNavigationType() }),
+        { wrapper },
+    );
+    return { client, ...view };
+};
+
+afterEach(() => vi.unstubAllGlobals());
+
+const loginBody = { email: 'jane@example.com', password: 'correct-horse' };
+const registerBody = { firstName: 'Jane', lastName: 'Doe', email: 'jane@example.com', password: 'correct-horse' };
+
+describe.each([
+    { name: 'useLogin', useHook: useLogin, endpoint: '/api/auth/login', body: loginBody },
+    { name: 'useRegister', useHook: useRegister, endpoint: '/api/auth/register', body: registerBody },
+] as const)('$name', ({ useHook, endpoint, body }) => {
+    it('posts the details to its endpoint', async () => {
+        const fetchMock = stubFetch({ [endpoint]: [200, testUser] });
+        const { result } = renderAuthHook(useHook);
+
+        act(() => result.current.hook.mutate(body as never));
+
+        await waitFor(() => expect(result.current.hook.isSuccess).toBe(true));
+        expect(callsTo(fetchMock, endpoint)).toEqual([['POST', body]]);
+    });
+
+    it('caches the returned user, so the dashboard opens without re-checking the session', async () => {
+        stubFetch({ [endpoint]: [200, testUser] });
+        const { result, client } = renderAuthHook(useHook);
+
+        act(() => result.current.hook.mutate(body as never));
+
+        await waitFor(() => expect(client.getQueryData(ME_QUERY_KEY)).toEqual(testUser));
+    });
+
+    it('replaces the sign-in page with the dashboard, so Back does not return to the form', async () => {
+        stubFetch({ [endpoint]: [200, testUser] });
+        const { result } = renderAuthHook(useHook);
+
+        act(() => result.current.hook.mutate(body as never));
+
+        await waitFor(() => expect(result.current.path).toBe('/dashboard'));
+        expect(result.current.navigation).toBe('REPLACE');
+    });
+
+    it('stays put and caches nothing when the request fails', async () => {
+        stubFetch({ [endpoint]: [401, { message: 'Invalid credentials' }] });
+        const { result, client } = renderAuthHook(useHook);
+
+        act(() => result.current.hook.mutate(body as never));
+
+        await waitFor(() => expect(result.current.hook.isError).toBe(true));
+        expect(result.current.path).toBe('/signin');
+        expect(client.getQueryData(ME_QUERY_KEY)).toBeUndefined();
+    });
+});
+
+describe('useMe', () => {
+    it('loads the signed-in user from the validate endpoint', async () => {
+        const fetchMock = stubFetch({ '/api/auth/validate': [200, testUser] });
+        const { result } = renderAuthHook(useMe, '/dashboard');
+
+        await waitFor(() => expect(result.current.hook.data).toEqual(testUser));
+        expect(callsTo(fetchMock, '/api/auth/validate')).toEqual([['GET', undefined]]);
+    });
+
+    it('errors with no user when the session is invalid', async () => {
+        stubFetch({ '/api/auth/validate': [401, { message: 'Unauthorized' }] });
+        const { result } = renderAuthHook(useMe, '/dashboard');
+
+        await waitFor(() => expect(result.current.hook.isError).toBe(true));
+        expect(result.current.hook.data).toBeUndefined();
+    });
+
+    // These use a client with React Query's real defaults (3 retries with backoff). The shared test
+    // client turns retries off globally, which would hide a missing `retry: false` on useMe.
+    it('gives up after one rejected session check instead of retrying', async () => {
+        const fetchMock = stubFetch({ '/api/auth/validate': [401, { message: 'Unauthorized' }] });
+        const { wrapper } = createWrapper({ route: '/dashboard', client: new QueryClient() });
+
+        const { result } = renderHook(() => useMe(), { wrapper });
+
+        // With retries on, the query would still be waiting out its 1s backoff here, not failed.
+        await waitFor(() => expect(result.current.isError).toBe(true));
+        expect(result.current.failureCount).toBe(1);
+        expect(callsTo(fetchMock, '/api/auth/validate')).toHaveLength(1);
+    });
+
+    it('does not retry an unreachable server either', async () => {
+        const fetchMock = stubFetch({});
+        const { wrapper } = createWrapper({ route: '/dashboard', client: new QueryClient() });
+
+        const { result } = renderHook(() => useMe(), { wrapper });
+
+        await waitFor(() => expect(result.current.isError).toBe(true));
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('shares its cache with login, so a signed-in user is available at once', () => {
+        stubFetch({ '/api/auth/validate': 'never' });
+        const { client, wrapper } = createWrapper({ route: '/dashboard' });
+        client.setQueryData(ME_QUERY_KEY, testUser);
+
+        const { result } = renderHook(() => useMe(), { wrapper });
+
+        expect(result.current.data).toEqual(testUser);
+    });
+});
+
+describe('useLogout', () => {
+    const renderSignedIn = () => {
+        const view = renderAuthHook(useLogout, '/dashboard');
+        view.client.setQueryData(ME_QUERY_KEY, testUser);
+        return view;
+    };
+
+    it('posts to the logout endpoint', async () => {
+        const fetchMock = stubFetch({ [LOGOUT_ENDPOINT]: [200, {}] });
+        const { result } = renderSignedIn();
+
+        act(() => result.current.hook.mutate());
+
+        await waitFor(() => expect(result.current.hook.isSuccess).toBe(true));
+        expect(callsTo(fetchMock, LOGOUT_ENDPOINT)).toEqual([['POST', undefined]]);
+    });
+
+    it('clears the cached user and replaces the page with sign-in', async () => {
+        stubFetch({ [LOGOUT_ENDPOINT]: [200, {}] });
+        const { result, client } = renderSignedIn();
+
+        act(() => result.current.hook.mutate());
+
+        await waitFor(() => expect(result.current.path).toBe('/signin'));
+        expect(result.current.navigation).toBe('REPLACE');
+        expect(client.getQueryData(ME_QUERY_KEY)).toBeNull();
+    });
+
+    it('keeps the user signed in when logout fails', async () => {
+        stubFetch({ [LOGOUT_ENDPOINT]: [500, { message: 'Server error' }] });
+        const { result, client } = renderSignedIn();
+
+        act(() => result.current.hook.mutate());
+
+        await waitFor(() => expect(result.current.hook.isError).toBe(true));
+        expect(result.current.path).toBe('/dashboard');
+        expect(client.getQueryData(ME_QUERY_KEY)).toEqual(testUser);
+    });
+});

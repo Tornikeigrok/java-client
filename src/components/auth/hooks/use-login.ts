@@ -54,6 +54,7 @@ export function useMe() {
     return useQuery<SignInResponse>({
         queryKey: ME_QUERY_KEY,
         queryFn: () => apiRequest('/api/auth/validate', 'GET'),
+        retry: false,
     })
 }
 
