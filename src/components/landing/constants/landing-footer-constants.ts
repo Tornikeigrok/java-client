@@ -29,3 +29,4 @@ export const FOOTER_LEGAL_LINKS = [
 ];
 
 export const FOOTER_SERVICE_AREA = 'Serving [City] & nearby';
+export const FOOTER_BACK_TO_TOP = 'Back to top';

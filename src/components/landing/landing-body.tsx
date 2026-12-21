@@ -220,8 +220,8 @@ const RULER_LABELS = Array.from({ length: RULER_STEPS + 1 }, (_, i) => {
 // Drafting ruler: a tick every 15 minutes, a taller one every hour.
 const RULER_TICKS = {
   backgroundImage: [
-    `repeating-linear-gradient(90deg, rgba(251,250,247,0.45) 0 1px, transparent 1px ${(6000 / BEFORE_AFTER_VISIT.durationMinutes).toFixed(4)}%)`,
-    `repeating-linear-gradient(90deg, rgba(251,250,247,0.2) 0 1px, transparent 1px ${(1500 / BEFORE_AFTER_VISIT.durationMinutes).toFixed(4)}%)`,
+    `repeating-linear-gradient(90deg, rgba(28,26,23,0.4) 0 1px, transparent 1px ${(6000 / BEFORE_AFTER_VISIT.durationMinutes).toFixed(4)}%)`,
+    `repeating-linear-gradient(90deg, rgba(28,26,23,0.18) 0 1px, transparent 1px ${(1500 / BEFORE_AFTER_VISIT.durationMinutes).toFixed(4)}%)`,
   ].join(', '),
   backgroundSize: '100% 100%, 100% 55%',
   backgroundRepeat: 'no-repeat',
@@ -232,8 +232,8 @@ function LiveStat({ position, label, before, after }: { position: MotionValue<nu
   const value = useTransform(position, (p) => String(Math.round(before + ((after - before) * p) / 100)));
   return (
     <m.div variants={FADE_UP} className='flex flex-col gap-2'>
-      <dt className='text-[13px] text-[#FBFAF7]/55'>{label}</dt>
-      <m.dd className='order-first text-[40px] leading-none font-medium tracking-[-0.03em] text-[#FBFAF7] tabular-nums lg:text-[48px]'>{value}</m.dd>
+      <dt className='text-[13px] text-[#4A463F]'>{label}</dt>
+      <m.dd className='order-first text-[40px] leading-none font-medium tracking-[-0.03em] text-[#1C1A17] tabular-nums lg:text-[48px]'>{value}</m.dd>
     </m.div>
   );
 }
@@ -297,25 +297,19 @@ function BeforeAfter() {
 
   return (
     <section aria-labelledby='before-after-title' className='px-4'>
-      <div className='relative isolate mx-auto max-w-7xl overflow-hidden rounded-[28px] bg-[#1C1A17] px-6 py-12 text-[#FBFAF7] lg:px-12 lg:py-14'>
-        {/* Same drafting grid as the hero, inverted for the dark card. */}
-        <div
-          className='pointer-events-none absolute inset-x-0 top-0 -z-10 h-[60%] bg-[size:56px_56px] [background-image:linear-gradient(to_right,rgba(251,250,247,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(251,250,247,0.05)_1px,transparent_1px)] [mask-image:linear-gradient(to_bottom,black,transparent)]'
-          aria-hidden='true'
-        />
-
+      <div className='mx-auto max-w-7xl overflow-hidden rounded-[28px] bg-[#E6E7D7] px-6 py-12 text-[#1C1A17] lg:px-12 lg:py-14'>
         <m.div {...IN_VIEW} variants={STAGGER} className='flex flex-wrap items-end justify-between gap-8'>
           <div>
-            <m.p variants={FADE_UP} className='text-[13px] font-semibold tracking-[0.18em] text-[#C9D3BC] uppercase'>
+            <m.p variants={FADE_UP} className='text-[13px] font-semibold tracking-[0.18em] text-[#5E6E4F] uppercase'>
               {BEFORE_AFTER.eyebrow}
             </m.p>
             <m.h2 id='before-after-title' variants={FADE_UP} className='mt-4 text-[44px] leading-[0.95] font-medium tracking-[-0.045em] sm:text-[52px] lg:text-[56px]'>
               {BEFORE_AFTER.title}
               <br />
-              <em className={`${SERIF} font-normal tracking-[-0.01em] text-[#C9D3BC]`}>{BEFORE_AFTER.accent}</em>
+              <em className={`${SERIF} font-normal tracking-[-0.01em] text-[#5E6E4F]`}>{BEFORE_AFTER.accent}</em>
             </m.h2>
           </div>
-          <m.p variants={FADE_UP} className='max-w-xs text-[17px] leading-relaxed text-[#FBFAF7]/70'>
+          <m.p variants={FADE_UP} className='max-w-xs text-[17px] leading-relaxed text-[#2E2B26]'>
             {BEFORE_AFTER.body}
           </m.p>
         </m.div>
@@ -350,17 +344,17 @@ function BeforeAfter() {
 
           {/* The visit's afternoon as a drafting ruler; the marker rides with the handle. */}
           <div className='relative mt-4 h-10' aria-hidden='true'>
-            <div className='absolute inset-x-0 top-0 h-3 border-r border-[#FBFAF7]/45' style={RULER_TICKS} />
+            <div className='absolute inset-x-0 top-0 h-3 border-r border-[#1C1A17]/40' style={RULER_TICKS} />
             {RULER_LABELS.map((h, i) => (
               <span
                 key={h.label}
-                className={`absolute top-5 text-[12px] whitespace-nowrap text-[#FBFAF7]/50 tabular-nums ${i === 0 ? '' : i === RULER_LABELS.length - 1 ? '-translate-x-full' : '-translate-x-1/2'}`}
+                className={`absolute top-5 text-[12px] whitespace-nowrap text-[#4A463F] tabular-nums ${i === 0 ? '' : i === RULER_LABELS.length - 1 ? '-translate-x-full' : '-translate-x-1/2'}`}
                 style={{ left: `${h.at}%` }}
               >
                 {h.label}
               </span>
             ))}
-            <m.span className='absolute -top-1 h-5 w-0.5 -translate-x-1/2 rounded-full bg-[#C9D3BC]' style={{ left: handleLeft }} />
+            <m.span className='absolute -top-1 h-5 w-0.5 -translate-x-1/2 rounded-full bg-[#5E6E4F]' style={{ left: handleLeft }} />
           </div>
 
           <input
@@ -382,11 +376,11 @@ function BeforeAfter() {
         <m.dl
           {...IN_VIEW}
           variants={STAGGER}
-          className='grid grid-cols-2 gap-x-6 gap-y-8 border-t border-[#FBFAF7]/12 pt-8 lg:col-span-4 lg:grid-cols-1 lg:content-between lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10'
+          className='grid grid-cols-2 gap-x-6 gap-y-8 border-t border-[#1C1A17]/12 pt-8 lg:col-span-4 lg:grid-cols-1 lg:content-between lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10'
         >
           <m.div variants={FADE_UP} className='flex flex-col gap-2'>
-            <dt className='text-[13px] text-[#FBFAF7]/55'>Visit clock</dt>
-            <m.dd className='order-first text-[40px] leading-none font-medium tracking-[-0.03em] text-[#C9D3BC] tabular-nums lg:text-[48px]'>{clock}</m.dd>
+            <dt className='text-[13px] text-[#4A463F]'>Visit clock</dt>
+            <m.dd className='order-first text-[40px] leading-none font-medium tracking-[-0.03em] text-[#5E6E4F] tabular-nums lg:text-[48px]'>{clock}</m.dd>
           </m.div>
           {BEFORE_AFTER_STATS.map((stat) => (
             <LiveStat key={stat.label} position={position} {...stat} />
