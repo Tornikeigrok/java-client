@@ -96,34 +96,31 @@ export const STEPS = [
 // How far the middle step drops below the other two on the stepped line (px).
 export const STEP_RISE_PX = 140;
 
-export const ROOMS_HEADING = { eyebrow: 'What’s included', title: 'Room by room,', accent: 'nothing vague' };
+export const ROOMS_HEADING = { eyebrow: 'What’s included', title: 'Nothing left to guess.', note: 'Labels, dividers and donation drop-off included.' };
+export const ROOM_PHASES = { edit: 'Sort & edit', order: 'Set in order' };
 export const ROOMS = [
   {
-    name: 'Kitchen',
-    items: ['Cabinets and drawers emptied and edited',
-      'Zones set for prep, cooking and serving',
-      'Drawer dividers fitted', 'Pantry decanted into labelled containers',
-      'Expired food cleared out', 'Counters left clear'],
-  },
-  {
     name: 'Closet',
-    items: ['Wardrobe edited with you, piece by piece', 'Grouped by type and colour',
-      'Matching hangers throughout', 'Drawers folded file-style',
-      'Seasonal pieces boxed and labelled', 'Donations bagged and taken away'],
+    edit: ['Wardrobe edited with you, piece by piece', 'Donations bagged and taken away'],
+    order: ['Grouped by type and colour', 'Matching hangers throughout', 'Drawers folded file-style', 'Seasonal pieces boxed and labelled'],
   },
   {
     name: 'Bathroom',
-    items: ['Vanity and drawers edited', 'Daily essentials within reach',
-      'Dividers and turntables fitted', 'Back-stock grouped and labelled',
-      'Linen shelves folded and stacked', 'Expired products cleared out'],
+    edit: ['Vanity and drawers edited', 'Expired products cleared out'],
+    order: ['Daily essentials within reach', 'Dividers and turntables fitted', 'Back-stock grouped and labelled', 'Linen shelves folded and stacked'],
+  },
+  {
+    name: 'Kitchen',
+    edit: ['Cabinets and drawers emptied and edited', 'Expired food cleared out', 'Counters left clear'],
+    order: ['Zones set for prep, cooking and serving', 'Drawer dividers fitted', 'Pantry decanted into labelled containers'],
   },
   {
     name: 'Living',
-    items: ['Shelves and media edited', 'Baskets for throws, toys and remotes',
-      'Paper and mail given a home', 'Entryway drop zone set up',
-      'Cords tidied out of sight', 'Surfaces left clear'],
+    edit: ['Shelves and media edited', 'Surfaces left clear'],
+    order: ['Baskets for throws, toys and remotes', 'Paper and mail given a home', 'Entryway drop zone set up', 'Cords tidied out of sight'],
   },
 ];
+export const ROOMS_START = 2;
 
 export const PRICING_HEADING = { eyebrow: 'Pricing', title: 'Simple packages,', accent: 'no surprises' };
 export const RECURRING_DISCOUNT_LABEL = 'Save 15%';

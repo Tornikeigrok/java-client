@@ -14,6 +14,8 @@ import {
     RECURRING_DISCOUNT_LABEL,
     REVIEWS,
     ROOMS,
+    ROOMS_START,
+    ROOM_PHASES,
     SERVICES,
     STEPS,
 } from '@/components/landing/constants/landing-body-constants';
@@ -163,10 +165,11 @@ describe('LandingBody: how it works', () => {
 describe('LandingBody: room checklist', () => {
     const tab = (name: string) => screen.getByRole('tab', { name });
     const panel = () => screen.getByRole('tabpanel');
+    const items = (room: (typeof ROOMS)[number]) => [...room.edit, ...room.order];
 
-    it('starts on the first room', () => {
-        expect(tab(ROOMS[0].name)).toHaveAttribute('aria-selected', 'true');
-        for (const item of ROOMS[0].items) {
+    it('starts on the featured room', () => {
+        expect(tab(ROOMS[ROOMS_START].name)).toHaveAttribute('aria-selected', 'true');
+        for (const item of items(ROOMS[ROOMS_START])) {
             expect(within(panel()).getByText(item)).toBeInTheDocument();
         }
     });
@@ -178,9 +181,9 @@ describe('LandingBody: room checklist', () => {
         await user.click(tab(bathroom.name));
 
         expect(tab(bathroom.name)).toHaveAttribute('aria-selected', 'true');
-        expect(tab(ROOMS[0].name)).toHaveAttribute('aria-selected', 'false');
+        expect(tab(ROOMS[ROOMS_START].name)).toHaveAttribute('aria-selected', 'false');
         expect(panel()).toHaveAccessibleName(bathroom.name);
-        for (const item of bathroom.items) {
+        for (const item of items(bathroom)) {
             expect(within(panel()).getByText(item)).toBeInTheDocument();
         }
     });
@@ -192,6 +195,26 @@ describe('LandingBody: room checklist', () => {
             const selected = screen.getAllByRole('tab').filter((t) => t.getAttribute('aria-selected') === 'true');
             expect(selected).toEqual([tab(room.name)]);
         }
+    });
+
+    it('splits each checklist into its two phases', () => {
+        const room = ROOMS[ROOMS_START];
+        for (const phase of ['edit', 'order'] as const) {
+            const column = within(within(panel()).getByRole('heading', { name: ROOM_PHASES[phase] }).parentElement!);
+            for (const item of room[phase]) expect(column.getByText(item)).toBeInTheDocument();
+        }
+    });
+
+    it('moves between rooms with the arrow keys, wrapping at the ends', async () => {
+        const user = userEvent.setup();
+        await user.click(tab(ROOMS[0].name));
+
+        await user.keyboard('{ArrowUp}');
+        expect(tab(ROOMS[ROOMS.length - 1].name)).toHaveAttribute('aria-selected', 'true');
+        expect(tab(ROOMS[ROOMS.length - 1].name)).toHaveFocus();
+
+        await user.keyboard('{ArrowDown}{ArrowDown}');
+        expect(tab(ROOMS[1].name)).toHaveAttribute('aria-selected', 'true');
     });
 });
 

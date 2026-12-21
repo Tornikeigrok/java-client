@@ -35,6 +35,8 @@ import {
   REVIEWS_HEADING,
   ROOMS,
   ROOMS_HEADING,
+  ROOMS_START,
+  ROOM_PHASES,
   SCOPE_PLAN_CELLS,
   SERVICES,
   STAGGER,
@@ -425,63 +427,115 @@ function BeforeAfter() {
 }
 
 function RoomChecklist() {
-  const [active, setActive] = useState(0);
-  const room = ROOMS[active];
+  const [active, setActive] = useState(ROOMS_START);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  // Vertical tablist: arrow keys move focus and selection together, wrapping at the ends.
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const next = (active + step + ROOMS.length) % ROOMS.length;
+    setActive(next);
+    tabs.current[next]?.focus();
+  };
 
   return (
-    <section className='bg-[#F3F0E9] py-24 lg:py-32 lg:min-h-[500px] lg:max-h-[530px]'>
-      <div className={`${SECTION} grid gap-12 lg:grid-cols-12`}>
-        <div className='lg:col-span-5'>
-          <SectionHeading {...ROOMS_HEADING} />
-          <div role='tablist' aria-label='Rooms' className='mt-10 flex flex-wrap gap-2'>
-            {ROOMS.map((r, i) => (
+    <section aria-labelledby='rooms-title' className={`${SECTION} py-28 lg:py-28`}>
+      <m.div {...IN_VIEW} variants={STAGGER} className='flex flex-wrap items-end justify-between gap-6'>
+        <div>
+          <m.p variants={FADE_UP} className='text-[13px] font-semibold tracking-[0.18em] text-[#5E6E4F] uppercase'>
+            {ROOMS_HEADING.eyebrow}
+          </m.p>
+          <m.h2 id='rooms-title' variants={FADE_UP} className='mt-4 text-[44px] leading-[0.95] font-medium tracking-[-0.045em] text-[#1C1A17] sm:text-[52px] lg:text-[56px]'>
+            {ROOMS_HEADING.title}
+          </m.h2>
+        </div>
+        <m.a variants={FADE_UP} href='#pricing' className='group inline-flex items-center gap-1.5 border-b border-[#1C1A17] pb-0.5 text-[15px] text-[#1C1A17]'>
+          See pricing
+          <ArrowIcon />
+        </m.a>
+      </m.div>
+
+      <m.div {...IN_VIEW} variants={FADE_UP} className='mt-14 grid items-center gap-10 lg:mt-20 lg:grid-cols-12 lg:gap-0'>
+        <div role='tablist' aria-label='Rooms' aria-orientation='vertical' onKeyDown={onKeyDown} className='lg:col-span-5'>
+          {ROOMS.map((r, i) => {
+            const on = i === active;
+            return (
               <button
                 key={r.name}
+                ref={(el) => {
+                  tabs.current[i] = el;
+                }}
                 id={`room-tab-${i}`}
                 role='tab'
                 type='button'
-                aria-selected={i === active}
-                aria-controls='room-panel'
+                aria-selected={on}
+                aria-controls={`room-panel-${i}`}
+                tabIndex={on ? 0 : -1}
                 onClick={() => setActive(i)}
-                className={`h-11 rounded-full border px-5 text-[15px] transition-colors ${
-                  i === active
-                    ? 'border-[#1C1A17] bg-[#1C1A17] text-[#FBFAF7]'
-                    : 'border-[#1C1A17]/15 text-[#4A463F] hover:border-[#1C1A17]/40 hover:text-[#1C1A17]'
-                }`}
+                className='group flex h-[60px] w-full items-center text-left focus-visible:outline-none sm:h-[76px] lg:h-[88px]'
               >
-                {r.name}
+                <span
+                  className={`size-2.5 shrink-0 rounded-full bg-[#5E6E4F] transition-[opacity,scale] duration-500 ${on ? 'opacity-100' : 'scale-0 opacity-0'}`}
+                  aria-hidden='true'
+                />
+                <span
+                  className={`ml-4 text-[48px] leading-none tracking-[-0.045em] transition-[color,translate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-focus-visible:underline sm:text-[64px] lg:text-[76px] ${
+                    on ? 'font-medium text-[#1C1A17]' : '-translate-x-6 text-[#1C1A17]/25 group-hover:text-[#1C1A17]/55'
+                  }`}
+                >
+                  {r.name}
+                </span>
+                <span
+                  className={`ml-4 text-[24px] text-[#1C1A17]/25 transition-[opacity,translate] duration-300 group-hover:translate-x-1 group-hover:text-[#1C1A17]/55 ${on ? 'opacity-0' : '-translate-x-6'}`}
+                  aria-hidden='true'
+                >
+                  →
+                </span>
+                <span
+                  className={`ml-6 hidden h-px flex-1 origin-left bg-[#5E6E4F] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] lg:block ${on ? 'scale-x-100' : 'scale-x-0'}`}
+                  aria-hidden='true'
+                />
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
 
-        <m.div
-          {...IN_VIEW}
-          variants={FADE_UP}
-          id='room-panel'
-          role='tabpanel'
-          aria-labelledby={`room-tab-${active}`}
-          className='rounded-[28px] bg-[#FBFAF7] p-8 shadow-[0_20px_50px_-30px_rgba(28,26,23,0.3)] sm:p-10 lg:col-span-7'
-        >
-          <p className={`${SERIF} text-[32px] leading-none text-[#1C1A17]`}>
-            {room.name} <em className='text-[#5E6E4F]'>checklist</em>
-          </p>
-          <ul key={room.name} className='mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2'>
-            {room.items.map((item, i) => (
-              <li
-                key={item}
-                className='flex items-start gap-3 border-b border-[#E6E1D8] pb-4 text-[15px] text-[#4A463F] motion-safe:animate-item-in'
-                style={{ animationDelay: `${i * 40}ms` }}
-              >
-                <span className='mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#DDE3D3] text-[#3E4A34]'>
-                  <CheckIcon className='size-3' />
-                </span>
-                {item}
-              </li>
-            ))}
-          </ul>
-        </m.div>
-      </div>
+        <div className='lg:col-span-7'>
+          {ROOMS.map((r, i) => (
+            <div
+              key={r.name}
+              id={`room-panel-${i}`}
+              role='tabpanel'
+              aria-labelledby={`room-tab-${i}`}
+              hidden={i !== active}
+              className='border-y border-[#1C1A17]/12 py-8 lg:border-l lg:py-10 lg:pl-10'
+            >
+              <div className='grid gap-10 sm:grid-cols-2'>
+                {(['edit', 'order'] as const).map((phase, p) => (
+                  <div key={phase}>
+                    <h3 className='text-[12px] font-semibold tracking-[0.18em] text-[#5E6E4F] uppercase'>{ROOM_PHASES[phase]}</h3>
+                    <ul className='mt-5 flex flex-col gap-4'>
+                      {r[phase].map((item, j) => (
+                        <li
+                          key={item}
+                          className='text-[18px] leading-snug tracking-[-0.01em] text-[#1C1A17] motion-safe:animate-item-in'
+                          style={{ animationDelay: `${(p * 3 + j) * 60}ms` }}
+                        >
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </m.div>
+
+      <p className='mt-10 text-[14px] text-[#4A463F]'>{ROOMS_HEADING.note}</p>
     </section>
   );
 }
