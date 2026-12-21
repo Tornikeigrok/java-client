@@ -11,27 +11,48 @@ export const PROOF_STATS = [
   { value: '1', label: 'Organizer, every visit' },
 ];
 
-export const SERVICES_HEADING = { eyebrow: 'Services', title: 'Three ways', accent: 'we help' };
+export const SERVICES_HEADING = { title: 'Order, made', accent: 'personal.', aside: 'From one drawer to the entire home.' };
+
+// Each service draws a tiny 4x2 floor plan; `cells` are the rooms it covers (0-3 top row, 4-7 bottom),
+// listed in the order they light up.
+export const SCOPE_PLAN_CELLS = 8;
 export const SERVICES = [
   {
     name: 'Closets & drawers',
-    pitch: 'Wardrobes, linen closets and drawers edited with you, then set up so everything has a place you can see.',
-    price: 'from [$189]',
-    photo: { src: '/drawer-towels.webp', alt: 'Neatly folded towels in an open drawer', width: 960, height: 640 },
+    pitch: 'Streamline your everyday with organized, easy-to-maintain storage.',
+    includes: ['Sort and declutter', 'Create a functional layout', 'Add simple, lasting systems'],
+    price: '$189+',
+    duration: '3–4 hrs',
+    scope: { cells: [3], label: 'One space' },
+    featured: false,
   },
   {
     name: 'Kitchen & pantry',
-    pitch: 'Cabinets zoned around how you cook, and a pantry decanted and labelled so restocking takes minutes.',
-    price: 'from [$189]',
-    photo: { src: null, alt: 'Pantry shelves with labelled glass jars and woven baskets', width: 1200, height: 1500 },
+    pitch: 'Bring calm and efficiency to the spaces you use most.',
+    includes: ['Declutter and edit', 'Group and zone essentials', 'Set up intuitive, keep-it-simple systems'],
+    price: '$189+',
+    duration: '4–5 hrs',
+    scope: { cells: [5, 6], label: 'Two connected spaces' },
+    featured: false,
   },
   {
     name: 'Whole home',
-    pitch: 'Every room and storage space set up as one calm system, with simple routines that keep it that way.',
-    price: 'from [$1,249]',
-    photo: { src: '/hero-entryway.webp', alt: 'Organizer folding towels onto an entryway shelf', width: 1454, height: 1818 },
+    pitch: 'A comprehensive, top-to-bottom reset for a calmer, more functional home.',
+    includes: ['Plan and organize every key space', 'Create a cohesive, intuitive system', 'Set up long-term habits for lasting order'],
+    price: '$1,249+',
+    duration: '2–3 days',
+    scope: { cells: [4, 0, 5, 1, 6, 2, 7, 3], label: 'Every room' },
+    featured: true,
   },
-] satisfies { name: string; pitch: string; price: string; photo: Photo }[];
+] satisfies {
+  name: string;
+  pitch: string;
+  includes: string[];
+  price: string;
+  duration: string;
+  scope: { cells: number[]; label: string };
+  featured: boolean;
+}[];
 
 export const BEFORE_AFTER = {
   eyebrow: 'The difference',
@@ -154,10 +175,10 @@ export const STAGGER = {
   show: { transition: { staggerChildren: 0.08 } },
 } satisfies Variants;
 
-// Photo eases from slightly zoomed in to rest as its card reveals.
-export const IMAGE_SETTLE = {
-  hidden: { scale: 1.12 },
-  show: { scale: 1, transition: { duration: 1.2, ease: EASE_OUT } },
+// Opacity only, for elements whose position is driven elsewhere (e.g. the services highlight's `translate`).
+export const FADE_IN = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { duration: 0.9, ease: EASE_OUT } },
 } satisfies Variants;
 
 // Step divider draws left to right.

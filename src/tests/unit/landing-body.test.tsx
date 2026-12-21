@@ -51,22 +51,40 @@ describe('LandingBody: proof strip', () => {
 });
 
 describe('LandingBody: services', () => {
-    it('shows every service with its name, price and pitch', () => {
-        const services = section('services');
+    // Two services share a starting price, so check everything inside its own card.
+    const card = (name: string) => section('services').getByRole('heading', { name }).closest('li')!;
+
+    it('shows every service with its pitch, inclusions, price, duration and scope', () => {
         for (const service of SERVICES) {
-            // Two services share a starting price, so check each price inside its own card.
-            const card = within(services.getByRole('heading', { name: service.name }).closest('li')!);
-            expect(card.getByText(service.price)).toBeInTheDocument();
-            expect(card.getByText(service.pitch)).toBeInTheDocument();
+            const c = within(card(service.name));
+            expect(c.getByText(service.pitch)).toBeInTheDocument();
+            for (const item of service.includes) expect(c.getByText(item)).toBeInTheDocument();
+            expect(c.getByText(service.price)).toBeInTheDocument();
+            expect(c.getByText(service.duration)).toBeInTheDocument();
+            expect(c.getByText(service.scope.label)).toBeInTheDocument();
         }
     });
 
-    it('gives every service photo alt text, including placeholders', () => {
-        // Real photos are <img>, missing ones are a placeholder with role="img". Both must be named.
-        const services = section('services');
+    it('gives every service a booking link to /book named after the service', () => {
         for (const service of SERVICES) {
-            expect(services.getByRole('img', { name: service.photo.alt })).toBeInTheDocument();
+            expect(within(card(service.name)).getByRole('link', { name: `Book a visit for ${service.name}` })).toHaveAttribute('href', '/book');
         }
+    });
+
+    it('rests on the featured service, follows the hovered one, and returns on leave', async () => {
+        const user = userEvent.setup();
+        const featured = SERVICES.find((s) => s.featured)!;
+        const other = SERVICES.find((s) => !s.featured)!;
+        const activeNames = () => SERVICES.filter((s) => card(s.name).dataset.active === 'true').map((s) => s.name);
+
+        expect(activeNames()).toEqual([featured.name]);
+
+        await user.hover(card(other.name));
+        expect(activeNames()).toEqual([other.name]);
+
+        // The pointer-leave listener sits on the wrapper around the list.
+        await user.unhover(card(other.name).closest('ul')!.parentElement!);
+        expect(activeNames()).toEqual([featured.name]);
     });
 });
 

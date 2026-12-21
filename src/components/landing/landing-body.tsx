@@ -18,9 +18,9 @@ import {
   CLOSING_CTA,
   FAQS,
   FAQ_HEADING,
+  FADE_IN,
   FADE_UP,
   FEATURED_REVIEW,
-  IMAGE_SETTLE,
   IN_VIEW,
   LINE_DRAW,
   PRICE_SWAP,
@@ -32,6 +32,7 @@ import {
   REVIEWS_HEADING,
   ROOMS,
   ROOMS_HEADING,
+  SCOPE_PLAN_CELLS,
   SERVICES,
   STAGGER,
   SERVICES_HEADING,
@@ -124,30 +125,103 @@ function ProofStrip() {
   );
 }
 
+// Tiny floor plan: the rooms a service covers light up one after another when its column is active.
+function ScopePlan({ cells, active }: { cells: number[]; active: boolean }) {
+  return (
+    <div className='grid grid-cols-4 gap-[3px]' aria-hidden='true'>
+      {Array.from({ length: SCOPE_PLAN_CELLS }, (_, c) => {
+        const order = cells.indexOf(c);
+        const filled = order !== -1;
+        return (
+          <span
+            key={c}
+            className={`h-3.5 w-5 rounded-[3px] transition-colors duration-500 ${
+              !filled ? 'border border-[#1C1A17]/15' : active ? 'bg-[#5E6E4F]' : 'bg-[#1C1A17]/20 max-lg:bg-[#5E6E4F]'
+            }`}
+            style={{ transitionDelay: active && filled ? `${order * 60}ms` : '0ms' }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+// Three columns as one spec sheet. On desktop a sage panel rests on the featured service and glides to whichever
+// column is hovered or focused; it moves by `translate` (compositor-only), so nothing reflows.
 function Services() {
+  const featured = SERVICES.findIndex((s) => s.featured);
+  const [active, setActive] = useState(featured);
+
   return (
     <section id='services' className={`${SECTION} pb-28 lg:pb-36`}>
-      <div className='flex flex-wrap items-end justify-between gap-6'>
-        <SectionHeading {...SERVICES_HEADING} />
-        <m.p {...IN_VIEW} variants={FADE_UP} className='max-w-sm text-[17px] leading-relaxed text-[#4A463F]'>One trusted organizer for every space that keeps a home feeling calm.</m.p>
-      </div>
+      <m.div {...IN_VIEW} variants={STAGGER}>
+        <div className='flex flex-wrap items-start justify-between gap-6'>
+          <m.h2 variants={FADE_UP} className='text-[48px] leading-[0.95] font-medium tracking-[-0.045em] text-[#1C1A17] sm:text-[64px] lg:text-[70px]'>
+            {SERVICES_HEADING.title}
+            <br />
+            {SERVICES_HEADING.accent}
+          </m.h2>
+          <m.p variants={FADE_UP} className='max-w-xs text-[17px] leading-relaxed text-[#2E2B26] lg:pt-4'>
+            {SERVICES_HEADING.aside}
+          </m.p>
+        </div>
+        <m.div variants={LINE_DRAW} className='mt-12 h-px origin-left bg-[#1C1A17]/15' aria-hidden='true' />
+      </m.div>
 
-      <m.ul {...IN_VIEW} variants={STAGGER} className='mt-14 grid gap-10 md:grid-cols-3 md:gap-6 lg:gap-10'>
-        {SERVICES.map((service, i) => (
-          <m.li key={service.name} variants={FADE_UP} className={`group ${i === 1 ? 'md:mt-16' : ''}`}>
-            <div className='overflow-hidden rounded-t-full rounded-b-[24px]'>
-              <m.div variants={IMAGE_SETTLE}>
-                <PhotoImg photo={service.photo} className='aspect-[4/5] w-full transition-transform duration-700 group-hover:scale-[1.03]' />
-              </m.div>
-            </div>
-            <div className='mt-6 flex items-baseline justify-between gap-4'>
-              <h3 className={`${SERIF} text-[34px] leading-none text-[#1C1A17]`}>{service.name}</h3>
-              <span className='shrink-0 text-[14px] text-[#5E6E4F]'>{service.price}</span>
-            </div>
-            <p className='mt-3 text-[16px] leading-relaxed text-[#4A463F]'>{service.pitch}</p>
-          </m.li>
-        ))}
-      </m.ul>
+      <m.div {...IN_VIEW} variants={STAGGER} className='relative mt-6' onPointerLeave={() => setActive(featured)}>
+        <m.div
+          variants={FADE_IN}
+          className='pointer-events-none absolute inset-y-0 left-0 hidden w-1/3 rounded-[24px] bg-[#E6E7D7] motion-safe:transition-[translate] motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.16,1,0.3,1)] lg:block'
+          style={{ translate: `${active * 100}% 0` }}
+          aria-hidden='true'
+        />
+
+        <ul className='relative grid divide-y divide-[#1C1A17]/12 lg:grid-cols-3 lg:divide-x lg:divide-y-0'>
+          {SERVICES.map((service, i) => {
+            const isActive = i === active;
+            return (
+              <m.li
+                key={service.name}
+                variants={FADE_UP}
+                data-active={isActive}
+                onPointerEnter={() => setActive(i)}
+                onFocus={() => setActive(i)}
+                className={`flex flex-col py-10 lg:px-8 ${service.featured ? 'max-lg:-mx-6 max-lg:rounded-[24px] max-lg:bg-[#E6E7D7] max-lg:px-6' : ''}`}
+              >
+                <div className='flex items-start justify-between gap-4'>
+                  <span className='text-[13px] font-medium text-[#7A7368] tabular-nums'>{String(i + 1).padStart(2, '0')}</span>
+                  <div className='flex flex-col items-end gap-2'>
+                    <ScopePlan cells={service.scope.cells} active={isActive} />
+                    <span className='text-[12px] text-[#7A7368]'>{service.scope.label}</span>
+                  </div>
+                </div>
+
+                <h3 className='mt-8 text-[32px] leading-none font-medium tracking-[-0.035em] text-[#1C1A17] lg:text-[36px]'>{service.name}</h3>
+                <p className='mt-4 max-w-xs text-[16px] leading-relaxed text-[#4A463F]'>{service.pitch}</p>
+
+                <ul className='mt-8 flex flex-col gap-3 pb-10'>
+                  {service.includes.map((item) => (
+                    <li key={item} className='flex items-center gap-3 text-[15px] text-[#2E2B26]'>
+                      <CheckIcon className='size-4 shrink-0 text-[#5E6E4F]' />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+
+                <div className='mt-auto flex items-center gap-4 border-t border-[#1C1A17]/12 pt-5 text-[15px]'>
+                  <span className='text-[22px] font-medium tracking-[-0.02em] text-[#1C1A17]'>{service.price}</span>
+                  <span className='h-5 w-px bg-[#1C1A17]/15' aria-hidden='true' />
+                  <span className='text-[#5E6E4F]'>{service.duration}</span>
+                  <Link to='/book' aria-label={`Book a visit for ${service.name}`} className='group ml-auto inline-flex items-center gap-1.5 text-[#1C1A17]'>
+                    Book a visit
+                    <ArrowIcon />
+                  </Link>
+                </div>
+              </m.li>
+            );
+          })}
+        </ul>
+      </m.div>
     </section>
   );
 }
