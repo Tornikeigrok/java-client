@@ -256,6 +256,19 @@ describe('LandingBody: pricing', () => {
         }
     });
 
+    it('strikes through the one-time price under a recurring price, and drops it for one-time billing', async () => {
+        const user = userEvent.setup();
+        const strike = (name: string) => card(name).queryByText((_, el) => el?.tagName === 'S');
+
+        for (const plan of PRICING_PLANS) {
+            if (plan.recurring) expect(strike(plan.name)).toHaveTextContent(plan.oneTime);
+            else expect(strike(plan.name)).not.toBeInTheDocument();
+        }
+
+        await user.click(pricing().getByRole('radio', { name: 'One-time' }));
+        for (const plan of PRICING_PLANS) expect(strike(plan.name)).not.toBeInTheDocument();
+    });
+
     it('marks only the featured plan as most booked', () => {
         for (const plan of PRICING_PLANS) {
             const badge = card(plan.name).queryByText('Most booked');

@@ -28,6 +28,7 @@ import {
   LINE_DRAW,
   PRICE_SWAP,
   PRICING_HEADING,
+  PRICING_NOTE,
   PRICING_PLANS,
   PROOF_STATS,
   RECURRING_DISCOUNT_LABEL,
@@ -45,6 +46,7 @@ import {
   type Photo,
 } from './constants/landing-body-constants';
 import { HowItWorks } from './how-it-works';
+import { ArrowPillLink } from './utils/arrow-pill-link';
 
 const loadMotionFeatures = () => import('./utils/motion-features').then((mod) => mod.default);
 
@@ -129,7 +131,7 @@ function ProofStrip() {
 }
 
 // Tiny floor plan: the rooms a service covers light up one after another when its column is active.
-function ScopePlan({ cells, active }: { cells: number[]; active: boolean }) {
+function ScopePlan({ cells, active, dark = false }: { cells: number[]; active: boolean; dark?: boolean }) {
   return (
     <div className='grid grid-cols-4 gap-[3px]' aria-hidden='true'>
       {Array.from({ length: SCOPE_PLAN_CELLS }, (_, c) => {
@@ -139,7 +141,15 @@ function ScopePlan({ cells, active }: { cells: number[]; active: boolean }) {
           <span
             key={c}
             className={`h-3.5 w-5 rounded-[3px] transition-colors duration-500 ${
-              !filled ? 'border border-[#1C1A17]/15' : active ? 'bg-[#5E6E4F]' : 'bg-[#1C1A17]/20 max-lg:bg-[#5E6E4F]'
+              !filled
+                ? dark
+                  ? 'border border-[#FBFAF7]/20'
+                  : 'border border-[#1C1A17]/15'
+                : active
+                  ? dark
+                    ? 'bg-[#C9D3BC]'
+                    : 'bg-[#5E6E4F]'
+                  : 'bg-[#1C1A17]/20 max-lg:bg-[#5E6E4F]'
             }`}
             style={{ transitionDelay: active && filled ? `${order * 60}ms` : '0ms' }}
           />
@@ -540,88 +550,123 @@ function RoomChecklist() {
   );
 }
 
+const BILLING = [
+  { label: 'Recurring', value: true },
+  { label: 'One-time', value: false },
+];
+
 function Pricing() {
   const [recurring, setRecurring] = useState(true);
 
   return (
-    <section id='pricing' className={`${SECTION} py-28 lg:py-36`}>
-      <div className='flex flex-wrap items-end justify-between gap-8'>
-        <SectionHeading {...PRICING_HEADING} />
+    <section id='pricing' aria-labelledby='pricing-title' className={`${SECTION} py-28 lg:py-36`}>
+      <m.div {...IN_VIEW} variants={STAGGER} className='flex flex-wrap items-end justify-between gap-8'>
+        <div>
+          <m.p variants={FADE_UP} className='text-[13px] font-semibold tracking-[0.18em] text-[#5E6E4F] uppercase'>
+            {PRICING_HEADING.eyebrow}
+          </m.p>
+          <m.h2 id='pricing-title' variants={FADE_UP} className='mt-4 text-[44px] leading-[0.95] font-medium tracking-[-0.045em] text-[#1C1A17] sm:text-[52px] lg:text-[56px]'>
+            {PRICING_HEADING.title}{' '}
+            <br />
+            <em className={`${SERIF} font-normal tracking-[-0.01em] text-[#5E6E4F]`}>{PRICING_HEADING.accent}</em>
+          </m.h2>
+        </div>
 
-        <div role='radiogroup' aria-label='Billing' className='inline-flex rounded-full border border-[#E6E1D8] bg-[#F3F0E9] p-1'>
-          {[
-            { label: 'Recurring', value: true },
-            { label: 'One-time', value: false },
-          ].map((opt) => (
+        <m.div variants={FADE_UP} role='radiogroup' aria-label='Billing' className='relative grid grid-cols-2 rounded-full bg-[#F1ECE3] p-1'>
+          <span
+            className='absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-[#FBFAF7] shadow-[0_2px_8px_rgba(28,26,23,0.1)] motion-safe:transition-[translate] motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.16,1,0.3,1)]'
+            style={{ translate: recurring ? '0 0' : '100% 0' }}
+            aria-hidden='true'
+          />
+          {BILLING.map((opt) => (
             <button
               key={opt.label}
               type='button'
               role='radio'
               aria-checked={recurring === opt.value}
               onClick={() => setRecurring(opt.value)}
-              className={`flex h-10 items-center gap-2 rounded-full px-5 text-[14px] transition-colors ${
-                recurring === opt.value ? 'bg-[#FBFAF7] text-[#1C1A17] shadow-sm' : 'text-[#7A7368] hover:text-[#1C1A17]'
+              className={`relative flex h-10 items-center justify-center gap-2 rounded-full px-5 text-[14px] transition-colors ${
+                recurring === opt.value ? 'text-[#1C1A17]' : 'text-[#7A7368] hover:text-[#1C1A17]'
               }`}
             >
               {opt.label}
               {opt.value && <span className='rounded-full bg-[#DDE3D3] px-2 py-0.5 text-[11px] font-medium text-[#3E4A34]'>{RECURRING_DISCOUNT_LABEL}</span>}
             </button>
           ))}
-        </div>
-      </div>
+        </m.div>
+      </m.div>
 
-      <m.ul {...IN_VIEW} variants={STAGGER} className='mt-14 grid items-stretch gap-6 lg:grid-cols-3'>
+      <m.ul
+        {...IN_VIEW}
+        variants={STAGGER}
+        className='-mx-6 mt-12 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 pb-2 [scrollbar-width:none] lg:mx-0 lg:grid lg:snap-none lg:grid-cols-3 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden'
+      >
         {PRICING_PLANS.map((plan) => {
-          const price = recurring && plan.recurring ? plan.recurring : plan.oneTime;
+          const discounted = recurring && plan.recurring;
+          const price = discounted ? plan.recurring : plan.oneTime;
           const dark = plan.featured;
           return (
             <m.li
               key={plan.name}
               variants={FADE_UP}
-              className={`relative flex flex-col rounded-[28px] p-8 sm:p-10 ${
-                dark ? 'bg-[#3E4A34] text-[#FBFAF7] lg:-my-4 lg:py-14' : 'border border-[#E6E1D8] bg-[#FDFCFA] text-[#1C1A17]'
+              className={`relative flex w-[85%] max-w-[380px] shrink-0 snap-start flex-col rounded-[24px] p-6 sm:p-8 lg:w-auto lg:max-w-none lg:p-8 ${
+                dark ? 'bg-[#1C1A17] text-[#FBFAF7] max-lg:order-first' : 'bg-[#F1ECE3] text-[#1C1A17]'
               }`}
             >
-              {dark && (
-                <span className='absolute top-6 right-6 rounded-full bg-[#DDE3D3] px-3 py-1 text-[11px] font-semibold tracking-wide text-[#3E4A34] uppercase'>
-                  Most booked
-                </span>
-              )}
-              <h3 className={`${SERIF} text-[36px] leading-none`}>{plan.name}</h3>
-              <p className={`mt-3 text-[15px] leading-relaxed ${dark ? 'text-[#DDE3D3]' : 'text-[#4A463F]'}`}>{plan.blurb}</p>
+              <div className='flex items-start justify-between gap-4'>
+                <div className='flex flex-col gap-2'>
+                  <ScopePlan cells={plan.scope.cells} active dark={dark} />
+                  <span className={`text-[12px] ${dark ? 'text-[#FBFAF7]/55' : 'text-[#7A7368]'}`}>{plan.scope.label}</span>
+                </div>
+                {dark && (
+                  <span className='rounded-full bg-[#C9D3BC] px-3 py-1 text-[11px] font-semibold tracking-wide text-[#1C1A17] uppercase'>Most booked</span>
+                )}
+              </div>
 
-              <p className='mt-8 flex items-baseline gap-2'>
+              <h3 className='mt-8 text-[26px] leading-none font-medium tracking-[-0.04em] lg:text-[28px]'>{plan.name}</h3>
+              <p className={`mt-3 text-[14px] leading-relaxed ${dark ? 'text-[#FBFAF7]/70' : 'text-[#4A463F]'}`}>{plan.blurb}</p>
+
+              <div className='mt-6 flex items-baseline gap-2'>
                 <AnimatePresence mode='wait' initial={false}>
-                  <m.span key={price} {...PRICE_SWAP} className={`${SERIF} inline-block text-[56px] leading-none`}>
+                  <m.span key={price} {...PRICE_SWAP} className='inline-block text-[44px] leading-none font-medium tracking-[-0.045em] tabular-nums lg:text-[48px]'>
                     {price}
                   </m.span>
                 </AnimatePresence>
-                <span className={`text-[14px] ${dark ? 'text-[#C9D3BC]' : 'text-[#7A7368]'}`}>
-                  {recurring && plan.recurring ? '/ visit' : 'one visit'}
-                </span>
+                <span className={`text-[14px] ${dark ? 'text-[#FBFAF7]/55' : 'text-[#7A7368]'}`}>{discounted ? '/ visit' : 'one visit'}</span>
+              </div>
+              <p className={`mt-2 h-5 text-[13px] ${dark ? 'text-[#FBFAF7]/45' : 'text-[#7A7368]'}`}>
+                {discounted && (
+                  <>
+                    <s>{plan.oneTime}</s> one-time
+                  </>
+                )}
               </p>
 
-              <ul className={`mt-8 flex flex-col gap-3 border-t pt-8 ${dark ? 'border-white/15' : 'border-[#E6E1D8]'}`}>
+              <ul className={`mt-5 flex flex-col gap-2.5 border-t pt-5 ${dark ? 'border-[#FBFAF7]/12' : 'border-[#1C1A17]/12'}`}>
                 {plan.features.map((f) => (
-                  <li key={f} className={`flex items-center gap-3 text-[15px] ${dark ? 'text-[#EDE9E1]' : 'text-[#4A463F]'}`}>
-                    <CheckIcon className={`size-4 ${dark ? 'text-[#C9D3BC]' : 'text-[#5E6E4F]'}`} />
+                  <li key={f} className={`flex items-center gap-3 text-[14px] ${dark ? 'text-[#FBFAF7]/85' : 'text-[#2E2B26]'}`}>
+                    <CheckIcon className={`size-4 shrink-0 ${dark ? 'text-[#C9D3BC]' : 'text-[#5E6E4F]'}`} />
                     {f}
                   </li>
                 ))}
               </ul>
 
-              <Link
-                to='/book'
-                className={`mt-10 inline-flex h-12 items-center justify-center rounded-full text-[15px] font-medium transition-colors lg:mt-auto ${
-                  dark ? 'bg-[#FBFAF7] text-[#1C1A17] hover:bg-[#EDE9E1]' : 'bg-[#1C1A17] text-[#FBFAF7] hover:bg-[#2E2B26]'
-                }`}
-              >
-                Book {plan.name}
-              </Link>
+              <div className='mt-8 lg:mt-auto lg:pt-8'>
+                <ArrowPillLink to='/book' tone={dark ? 'light' : 'dark'}>
+                  Book {plan.name}
+                </ArrowPillLink>
+              </div>
             </m.li>
           );
         })}
       </m.ul>
+
+      <p className='mt-10 text-[15px] text-[#4A463F]'>
+        {PRICING_NOTE.text}{' '}
+        <a href={PRICING_NOTE.href} className='text-[#1C1A17] underline underline-offset-4 hover:text-[#5E6E4F]'>
+          {PRICING_NOTE.link}
+        </a>
+      </p>
     </section>
   );
 }

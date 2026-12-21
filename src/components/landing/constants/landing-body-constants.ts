@@ -122,7 +122,8 @@ export const ROOMS = [
 ];
 export const ROOMS_START = 2;
 
-export const PRICING_HEADING = { eyebrow: 'Pricing', title: 'Simple packages,', accent: 'no surprises' };
+export const PRICING_HEADING = { eyebrow: 'Pricing', title: 'Simple packages,', accent: 'no surprises.' };
+export const PRICING_NOTE = { text: 'Not sure which fits? Your free walkthrough will tell you.', link: 'How it works', href: '#how-it-works' };
 export const RECURRING_DISCOUNT_LABEL = 'Save 15%';
 export const PRICING_PLANS = [
   {
@@ -131,6 +132,7 @@ export const PRICING_PLANS = [
     oneTime: '$189',
     recurring: '$160',
     features: ['One space, up to 4 hours', 'Editing done with you', 'Labels and dividers included'],
+    scope: { cells: [5], label: 'One space' },
     featured: false,
   },
   {
@@ -139,6 +141,7 @@ export const PRICING_PLANS = [
     oneTime: '$449',
     recurring: '$382',
     features: ['Up to 3 spaces', 'Follow-up visit included', 'Same organizer every time', 'Labels and dividers included'],
+    scope: { cells: [4, 5, 6], label: 'Up to three spaces' },
     featured: true,
   },
   {
@@ -147,9 +150,18 @@ export const PRICING_PLANS = [
     oneTime: '$1,249',
     recurring: null,
     features: ['All rooms and storage', 'Donation drop-off', 'Container shopping on request'],
+    scope: { cells: [4, 0, 5, 1, 6, 2, 7, 3], label: 'Every room' },
     featured: false,
   },
-] satisfies { name: string; blurb: string; oneTime: string; recurring: string | null; features: string[]; featured: boolean }[];
+] satisfies {
+  name: string;
+  blurb: string;
+  oneTime: string;
+  recurring: string | null;
+  features: string[];
+  scope: { cells: number[]; label: string };
+  featured: boolean;
+}[];
 
 export const REVIEWS_HEADING = { eyebrow: 'Reviews', title: 'Homes that', accent: 'stayed calm' };
 export const FEATURED_REVIEW = {
