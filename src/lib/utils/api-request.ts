@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from "react";
+
 type methodTypes = 'POST' | 'GET' | 'DELETE' | 'PATCH' | 'PUT';
 
 export type ApiError = Error & { status?: number, error?: string, code?: string };

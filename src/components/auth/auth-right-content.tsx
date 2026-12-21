@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
 import { LOGIN_RIGHT, AUTH_STAGGER_MS, REGISTER_RIGHT, AUTH_ERRORS, type AuthMode } from './constants/auth-constants';
 import { useLogin, useRegister } from './hooks/use-login';
@@ -194,6 +194,7 @@ function LoginForm({ onSwitch }: { onSwitch: () => void }) {
 }
 
 function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
+  const navigate = useNavigate();
   const { mutate, isPending, error } = useRegister();
   const { register, onSubmit, errors } = useAuthForm(registerValidation, mutate);
 

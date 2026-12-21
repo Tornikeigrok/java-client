@@ -1,6 +1,9 @@
-import { QueryClient, useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/utils/api-request";
+import { useNavigate } from "react-router";
+import { LOGOUT_ENDPOINT, SIGNIN_ROUTE } from "@/components/dashboard/constants/dashboard-header-constants";
 
+export const ME_QUERY_KEY = ['/auth/me'];
 
 // Login
 export interface LoginBody {
@@ -16,8 +19,14 @@ export interface SignInResponse {
 }
 
 export function useLogin() {
+    const queryClient = useQueryClient();
+    const navigate = useNavigate();
     return useMutation({
         mutationFn: (body: LoginBody) => apiRequest<SignInResponse>(`/api/auth/login`, 'POST', body),
+        onSuccess: (user) => {
+            queryClient.setQueryData(ME_QUERY_KEY, user);
+            navigate('/dashboard', { replace: true });
+        },
     });
 }
 
@@ -30,7 +39,32 @@ export interface RegisterBody {
 }
 
 export function useRegister() {
+    const queryClient = useQueryClient();
+    const navigate = useNavigate();
     return useMutation({
-        mutationFn: (body: RegisterBody) => apiRequest<SignInResponse>(`/api/auth/register`, 'POST', body)
+        mutationFn: (body: RegisterBody) => apiRequest<SignInResponse>(`/api/auth/register`, 'POST', body),
+        onSuccess: (user) => {
+            queryClient.setQueryData(ME_QUERY_KEY, user);
+            navigate('/dashboard', { replace: true });
+        },
     });
+}
+
+export function useMe() {
+    return useQuery<SignInResponse>({
+        queryKey: ME_QUERY_KEY,
+        queryFn: () => apiRequest('/api/auth/validate', 'GET'),
+    })
+}
+
+export function useLogout() {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  return useMutation({
+    mutationFn: () => apiRequest<void>(LOGOUT_ENDPOINT, 'POST'),
+    onSuccess: () => {
+      queryClient.setQueryData(ME_QUERY_KEY, null);
+      navigate(SIGNIN_ROUTE, { replace: true });
+    },
+  });
 }
