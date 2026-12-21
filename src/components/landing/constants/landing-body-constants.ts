@@ -6,8 +6,6 @@ export type Photo = { src: string | null; alt: string; width: number; height: nu
 
 export const SERVICES_HEADING = { title: 'Order, made', accent: 'personal.', aside: 'From one drawer to the entire home.' };
 
-// Each service draws a tiny 4x2 floor plan; `cells` are the rooms it covers (0-3 top row, 4-7 bottom),
-// listed in the order they light up.
 export const SCOPE_PLAN_CELLS = 8;
 export const SERVICES = [
   {

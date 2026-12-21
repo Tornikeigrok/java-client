@@ -28,10 +28,10 @@ export const HERO_HOUSE = {
   width: 1632,
   height: 1386,
   layers: [
-    { name: 'floor-1', widths: [898, 1632], pxWidth: 1632, pxHeight: 541, left: 0, top: 60.967, width: 100, from: '-6%', delay: 250, hit: [70, 100], step: { x: '-3%', y: '1.5%' } },
-    { name: 'floor-2', widths: [868, 1579], pxWidth: 1579, pxHeight: 521, left: 0.98, top: 36.003, width: 96.752, from: '-10%', delay: 650, hit: [42, 70], step: { x: '-3%', y: '1.5%' } },
-    { name: 'floor-3', widths: [832, 1513], pxWidth: 1513, pxHeight: 622, left: 5.025, top: 3.391, width: 92.708, from: '-10%', delay: 1050, hit: [14, 42], step: { x: '-3%', y: '1.5%' } },
-    { name: 'roof', widths: [834, 1516], pxWidth: 1516, pxHeight: 416, left: 6.74, top: 0, width: 92.892, from: '-14%', delay: 1450, hit: [0, 14], step: { x: '0%', y: '-5%' } },
+    { name: 'floor-1', widths: [898, 1632], pxWidth: 1632, pxHeight: 541, left: 0, top: 60.967, width: 100, from: '-6%', delay: 200, hit: [70, 100], step: { x: '-3%', y: '1.5%' } },
+    { name: 'floor-2', widths: [868, 1579], pxWidth: 1579, pxHeight: 521, left: 0.98, top: 36.003, width: 96.752, from: '-10%', delay: 520, hit: [42, 70], step: { x: '-3%', y: '1.5%' } },
+    { name: 'floor-3', widths: [832, 1513], pxWidth: 1513, pxHeight: 622, left: 5.025, top: 3.391, width: 92.708, from: '-10%', delay: 840, hit: [14, 42], step: { x: '-3%', y: '1.5%' } },
+    { name: 'roof', widths: [834, 1516], pxWidth: 1516, pxHeight: 416, left: 6.74, top: 0, width: 92.892, from: '-14%', delay: 1160, hit: [0, 14], step: { x: '0%', y: '-5%' } },
   ] satisfies HouseLayer[],
 };
 
@@ -42,8 +42,6 @@ export const HERO_CALLOUTS = [
   { label: 'Living space', layer: 'floor-1', x: 34, y: 84 },
 ] satisfies { label: string; layer: HouseLayer['name']; x: number; y: number }[];
 
-// Desktop hover hotspots: shown on a floor while it's slid out. x/y = item centre in % of the stacked box, projected
-// from the Blender scene (manifest.json hotspots from the layer render).
 export const HERO_HOTSPOTS = [
   { layer: 'floor-3', x: 33.3, y: 27.9, title: 'Closet edit', text: 'Pared back, grouped by type and colour, with labelled bins for the rest.' },
   { layer: 'floor-3', x: 58, y: 37.6, title: 'Bedroom calm', text: 'Nightstands cleared, drawers divided, a home for everything you reach for.' },
@@ -63,9 +61,7 @@ export const HERO_IMAGES = {
 export const HERO_NEXT_SLOT = '[Thu · 10:00 am]';
 export const HERO_RATING = '[4.9]';
 
-// Callouts fade in once the house is built: roof delay (1450) + floor-in duration (1200, index.css) + a beat.
-// Each next label follows HERO_CALLOUT_STAGGER_MS later.
-export const HERO_CALLOUTS_IN_MS = 2800;
+export const HERO_CALLOUTS_IN_MS = 2200;
 export const HERO_CALLOUT_STAGGER_MS = 150;
 
 // Delay (ms) between each hero element's entrance.

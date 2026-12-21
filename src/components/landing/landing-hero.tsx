@@ -71,7 +71,7 @@ function HouseLayer({ layer, active }: { layer: HouseLayerData; active: boolean 
 
   return (
     <div
-      className={`pointer-events-none absolute inset-0 will-change-[translate] motion-safe:animate-floor-in ${STEP_MOTION} ${
+      className={`pointer-events-none absolute inset-0 will-change-[transform,translate] motion-safe:animate-floor-in ${STEP_MOTION} ${
         active ? 'translate-x-(--step-x) translate-y-(--step-y)' : ''
       }`}
       style={style}
