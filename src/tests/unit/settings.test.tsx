@@ -5,6 +5,7 @@ import { Settings } from '@/components/settings/settings';
 import { ME_QUERY_KEY, type SignInResponse } from '@/components/auth/hooks/use-login';
 import { LOGOUT_ENDPOINT } from '@/components/dashboard/constants/dashboard-header-constants';
 import {
+    EMAIL_CODE_COPY,
     PROFILE_FIELDS,
     SESSION_COPY,
     SETTINGS_HEADING,
@@ -155,6 +156,7 @@ describe('Settings: verification', () => {
         expect(panel.getByText(VERIFICATION_COPY.verified)).toBeInTheDocument();
         expect(panel.getByText(VERIFICATION_COPY.verifiedBody)).toBeInTheDocument();
         expect(panel.queryByText(VERIFICATION_COPY.pending)).not.toBeInTheDocument();
+        expect(panel.queryByRole('button', { name: EMAIL_CODE_COPY.open })).not.toBeInTheDocument();
     });
 
     it('shows a pending status and what to do for an unverified user', () => {
@@ -164,6 +166,8 @@ describe('Settings: verification', () => {
         expect(panel.getByText(VERIFICATION_COPY.pending)).toBeInTheDocument();
         expect(panel.getByText(VERIFICATION_COPY.pendingBody)).toBeInTheDocument();
         expect(panel.queryByText(VERIFICATION_COPY.verified)).not.toBeInTheDocument();
+        // The window itself is covered in email-verification-window.test.tsx.
+        expect(panel.getByRole('button', { name: EMAIL_CODE_COPY.open })).toBeInTheDocument();
     });
 
     it('does not animate the status dot', () => {

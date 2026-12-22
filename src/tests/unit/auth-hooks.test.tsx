@@ -30,7 +30,7 @@ const registerBody = { firstName: 'Jane', lastName: 'Doe', email: 'jane@example.
 
 describe.each([
     { name: 'useLogin', useHook: useLogin, endpoint: '/api/auth/login', body: loginBody },
-    { name: 'useRegister', useHook: useRegister, endpoint: '/api/auth/register', body: registerBody },
+    { name: 'useRegister', useHook: useRegister as unknown as typeof useLogin, endpoint: '/api/auth/register', body: registerBody },
 ] as const)('$name', ({ useHook, endpoint, body }) => {
     it('posts the details to its endpoint', async () => {
         const fetchMock = stubFetch({ [endpoint]: [200, testUser] });

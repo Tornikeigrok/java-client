@@ -4,10 +4,11 @@ import * as body from '@/components/landing/constants/landing-body-constants';
 import * as footer from '@/components/landing/constants/landing-footer-constants';
 import * as header from '@/components/landing/constants/landing-header-constants';
 import * as hero from '@/components/landing/constants/landing-hero-constants';
+import * as settings from '@/components/settings/constants/settings-constants';
 
 // Tidyhaus is home organizing only. Guards against cleaning / moving copy creeping back into any user-facing text.
 describe('site copy', () => {
-    const modules = { auth, dashboardHeader, body, footer, header, hero };
+    const modules = { auth, dashboardHeader, body, footer, header, hero, settings };
 
     it.each(Object.entries(modules))('%s copy is organizing only', (_, mod) => {
         const text = JSON.stringify(mod);

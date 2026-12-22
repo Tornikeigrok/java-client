@@ -7,6 +7,7 @@ installMatchMedia();
 afterEach(() => {
   resetViewport();
   resetScroll();
+  sessionStorage.clear();
 });
 
 // jsdom has no IntersectionObserver; motion's whileInView/useInView need it.
