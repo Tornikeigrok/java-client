@@ -1,6 +1,44 @@
 @import 'tailwindcss';
 
+/* Brand serif, served from /public/fonts (index.html preloads both files). swap = show text at once in the backup font,
+   then swap this in when it arrives. */
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/instrument-serif-regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/instrument-serif-italic.woff2') format('woff2');
+}
+/* The backup: Times, already on most computers and iPhones, resized to take the same space so nothing shifts on the swap. */
+@font-face {
+  font-family: 'Instrument Serif Fallback';
+  font-style: normal;
+  src: local('Times New Roman'), local('TimesNewRomanPSMT');
+  size-adjust: 82.8%;
+  ascent-override: 119.5%;
+  descent-override: 37.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Instrument Serif Fallback';
+  font-style: italic;
+  src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT');
+  size-adjust: 88.5%;
+  ascent-override: 111.9%;
+  descent-override: 35%;
+  line-gap-override: 0%;
+}
+
 @theme {
+  --font-serif: 'Instrument Serif', 'Instrument Serif Fallback', serif;
+
   --animate-menu-in: menu-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-menu-out: menu-out 140ms ease-in forwards;
   --animate-item-in: item-in 320ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
@@ -15,19 +53,21 @@
     from { opacity: 0; transform: translateY(6px); }
   }
 
-  /* Hero house build-up: each floor is lowered into place from --floor-from (set per layer). Expo-out: it moves most
-     while still fading in, then glides a long way to a stop on its mark, no overshoot. Transform/opacity only. */
-  --animate-floor-in: floor-in 1100ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  /* Hero house entrance: the layers start slightly spread apart (--floor-from, set per layer) and glide shut together,
+     with a long soft stop and no overshoot. Transform only. */
+  --animate-floor-in: floor-in 1500ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   @keyframes floor-in {
-    0% { opacity: 0; transform: translateY(var(--floor-from, -10%)); }
-    40% { opacity: 1; }
+    from { transform: translateY(var(--floor-from, 0)); }
   }
-  /* Contact shadow under a landing floor: darkens as it touches down, then clears. Same duration as floor-in. */
-  --animate-floor-shadow: floor-shadow 1100ms ease-out backwards;
-  @keyframes floor-shadow {
-    0%, 20% { opacity: 0; }
-    55% { opacity: 0.9; }
-    100% { opacity: 0; }
+  /* A floor's lights coming up, from dusk to full. */
+  --animate-lights-in: lights-in 900ms cubic-bezier(0.4, 0, 0.2, 1) backwards;
+  @keyframes lights-in {
+    from { filter: brightness(0.62) saturate(0.7); }
+  }
+  /* Snow: a repeating sheet falls exactly one tile per loop (each sheet sets its own duration). Transform only. */
+  --animate-snow-fall: snow-fall 10s linear infinite;
+  @keyframes snow-fall {
+    to { transform: translate3d(var(--snow-x), var(--snow-y), 0); }
   }
   /* Floor labels: plain fade, after the house has finished building. */
   --animate-callout-in: callout-in 900ms ease-out backwards;

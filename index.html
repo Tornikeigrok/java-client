@@ -28,9 +28,9 @@
     <meta name="theme-color" content="#FBFAF7" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- Fetch the serif early: React holds first paint for this stylesheet. Keep the URL equal to SERIF_FONT_URL. -->
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;display=swap" />
+    <!-- Fetch the brand serif early, alongside the page. Must match the @font-face URLs in src/index.css. -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/instrument-serif-regular.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/instrument-serif-italic.woff2" crossorigin />
   </head>
   <body>
     <div id="root"></div>
