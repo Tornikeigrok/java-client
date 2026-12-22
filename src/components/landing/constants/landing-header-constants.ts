@@ -6,7 +6,6 @@ export const navLinks = [
 ];
 
 export const BRAND_NAME = 'Tidyhaus';
-export const SERIF_FONT_URL = 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap';
 export const SCROLL_THRESHOLD = 12;
 
 // Delay (ms) between each mobile menu item's entrance.
