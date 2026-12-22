@@ -10,7 +10,7 @@ import type { ZodType } from 'zod';
 import { useForm, type FieldValues, type UseFormRegisterReturn } from "react-hook-form";
 
 
-const SERIF = "font-['Instrument_Serif']";
+const SERIF = "font-serif";
 const INPUT =
   'h-14 w-full rounded-[14px] border border-transparent bg-[#F1ECE3] px-4 text-[16px] text-[#1C1A17] placeholder:text-[#A39C90] outline-none transition-[background-color,border-color,box-shadow] duration-200 hover:bg-[#ECE6DB] focus:border-[#1C1A17] focus:bg-[#FBFAF7] focus:ring-4 focus:ring-[#5E6E4F]/12 aria-invalid:border-[#B4432F] aria-invalid:bg-[#FBFAF7] aria-invalid:focus:ring-[#B4432F]/12';
 const LABEL = 'text-[12px] font-semibold tracking-[0.14em] text-[#4A463F] uppercase';

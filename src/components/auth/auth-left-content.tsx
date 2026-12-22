@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
 import { AUTH_LEFT, SHELF_BOARDS, SHELF_ITEMS, SHELF_PUSH, SHELF_TIDY_DELAY_MS } from './constants/auth-constants';
 
-const SERIF = "font-['Instrument_Serif']";
+const SERIF = "font-serif";
 const prefersReducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 type Offset = { x: number; y: number; r: number };
