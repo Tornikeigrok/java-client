@@ -7,11 +7,17 @@ import {
   HERO_HOTSPOTS,
   HERO_CTA,
   HERO_HOUSE,
+  HERO_LIGHTS_IN_MS,
+  HERO_LIGHTS_STAGGER_MS,
   HERO_SERVICES,
+  HERO_SNOW_ENABLED,
+  HERO_SNOW_IN_MS,
+  HERO_SNOW_SHEETS,
   HERO_STAGGER_MS,
   HERO_SUBTEXT,
   HERO_TAGLINE,
   type HouseLayer as HouseLayerData,
+  type SnowSheet,
 } from './constants/landing-hero-constants';
 
 const enter = (step: number) => ({ animationDelay: `${step * HERO_STAGGER_MS}ms` });
@@ -63,7 +69,7 @@ const STEP_MOTION =
   'motion-safe:transition-[translate] motion-safe:duration-[500ms] motion-safe:ease-[cubic-bezier(0.45,0,0.2,1)]';
 const stepVars = (layer: HouseLayerData) => ({ '--step-x': layer.step.x, '--step-y': layer.step.y }) as CSSProperties;
 
-function HouseLayer({ layer, active }: { layer: HouseLayerData; active: boolean }) {
+function HouseLayer({ layer, index, active }: { layer: HouseLayerData; index: number; active: boolean }) {
   const style = { ...stepVars(layer), '--floor-from': layer.from, animationDelay: `${layer.delay}ms` } as CSSProperties;
 
   // Bottom edge of this layer, in % of the stacked box: where its shadow falls.
@@ -80,10 +86,10 @@ function HouseLayer({ layer, active }: { layer: HouseLayerData; active: boolean 
     >
       {/* Pre-blurred shadow under the floor; only its opacity animates (cheap), unlike an animated drop-shadow filter. */}
       <div
-        className={`absolute rounded-[50%] bg-[radial-gradient(closest-side,rgba(28,26,23,0.35),transparent)] blur-lg motion-safe:animate-floor-shadow motion-safe:transition-opacity motion-safe:duration-[1000ms] motion-safe:ease-[cubic-bezier(0.45,0,0.2,1)] ${
+        className={`absolute rounded-[50%] bg-[radial-gradient(closest-side,rgba(28,26,23,0.35),transparent)] blur-lg motion-safe:transition-opacity motion-safe:duration-[1000ms] motion-safe:ease-[cubic-bezier(0.45,0,0.2,1)] ${
           active ? 'opacity-100' : 'opacity-0'
         }`}
-        style={{ left: `${layer.left + 4}%`, width: `${layer.width - 8}%`, top: `${bottom - 5}%`, height: '9%', animationDelay: `${layer.delay}ms` }}
+        style={{ left: `${layer.left + 4}%`, width: `${layer.width - 8}%`, top: `${bottom - 5}%`, height: '9%' }}
         aria-hidden='true'
       />
       <picture>
@@ -97,8 +103,13 @@ function HouseLayer({ layer, active }: { layer: HouseLayerData; active: boolean 
           height={layer.pxHeight}
           fetchPriority='high'
           draggable={false}
-          className='absolute h-auto select-none'
-          style={{ left: `${layer.left}%`, top: `${layer.top}%`, width: `${layer.width}%` }}
+          className='absolute h-auto select-none motion-safe:animate-lights-in'
+          style={{
+            left: `${layer.left}%`,
+            top: `${layer.top}%`,
+            width: `${layer.width}%`,
+            animationDelay: `${HERO_LIGHTS_IN_MS + index * HERO_LIGHTS_STAGGER_MS}ms`,
+          }}
         />
       </picture>
       <div className='hidden lg:block'>
@@ -151,7 +162,47 @@ function HouseHotspots({ layer, active }: { layer: HouseLayerData; active: boole
   );
 }
 
-// Builds up floor by floor on load. Hovering a floor slides just that floor out toward the viewer.
+// Soft white core melting into a faint cool halo, so flakes read on the cream card as well as on the house.
+const FLAKE_COLORS = {
+  back: ['rgba(255,255,255,0.95)', 'rgba(150,166,190,0.32)'],
+  front: ['rgba(255,255,255,1)', 'rgba(150,166,190,0.22)'],
+};
+
+const snowStyle = ({ depth, tile: [w, h], drift, seconds, flakes }: SnowSheet) => {
+  const [core, rim] = FLAKE_COLORS[depth];
+  return {
+    backgroundImage: flakes
+      .map(([x, y, r]) => `radial-gradient(circle at ${x}px ${y}px, ${core} ${(r * 0.3).toFixed(2)}px, ${rim} ${(r * 0.66).toFixed(2)}px, transparent ${r}px)`)
+      .join(', '),
+    backgroundSize: `${w}px ${h}px`,
+    // One spare tile above (and beside, when drifting) covers the space the sheet moves out of.
+    top: -h,
+    right: drift < 0 ? drift * w : 0,
+    left: drift > 0 ? -drift * w : 0,
+    '--snow-x': `${drift * w}px`,
+    '--snow-y': `${h}px`,
+    animationDuration: `${seconds}s`,
+  } as CSSProperties;
+};
+
+// Endless light snowfall, one sheet of flakes per depth. Decorative: ignores the pointer, off for reduced motion, and
+// content-visibility lets the browser stop it while it's scrolled off screen.
+function HouseSnow({ depth }: { depth: SnowSheet['depth'] }) {
+  return (
+    <div
+      data-snow={depth}
+      className='pointer-events-none absolute inset-x-0 -top-[14%] bottom-0 overflow-hidden [content-visibility:auto] mask-[linear-gradient(to_bottom,transparent,black_14%,black_55%,transparent)] animate-callout-in motion-reduce:hidden'
+      style={{ animationDelay: `${HERO_SNOW_IN_MS}ms` }}
+      aria-hidden='true'
+    >
+      {HERO_SNOW_SHEETS.filter((s) => s.depth === depth).map((s) => (
+        <div key={s.tile.join()} className={`absolute bottom-0 animate-snow-fall ${s.desktopOnly ? 'hidden lg:block' : ''}`} style={snowStyle(s)} />
+      ))}
+    </div>
+  );
+}
+
+// Opens slightly spread apart at dusk, then glides shut while the lights come up floor by floor. Hovering a floor slides just that floor out toward the viewer.
 function HeroHouse() {
   const [active, setActive] = useState<HouseLayerData['name'] | null>(null);
 
@@ -168,10 +219,12 @@ function HeroHouse() {
         className='absolute inset-x-[8%] bottom-[-3%] h-[8%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(28,26,23,0.28),transparent)] blur-md motion-safe:animate-ground-in'
         aria-hidden='true'
       />
-      {HERO_HOUSE.layers.map((layer) => (
+      {HERO_SNOW_ENABLED && <HouseSnow depth='back' />}
+      {HERO_HOUSE.layers.map((layer, i) => (
         // The roof lifts with the top floor too, so that floor has room to slide out from under it.
-        <HouseLayer key={layer.name} layer={layer} active={active === layer.name || (layer.name === 'roof' && active === 'floor-3')} />
+        <HouseLayer key={layer.name} layer={layer} index={i} active={active === layer.name || (layer.name === 'roof' && active === 'floor-3')} />
       ))}
+      {HERO_SNOW_ENABLED && <HouseSnow depth='front' />}
       {/* Hover zones: one fixed band per floor, on top of the images (which overlap as full-size boxes). */}
       {HERO_HOUSE.layers.map(({ name, hit: [top, bottom] }) => (
         <div
@@ -244,7 +297,7 @@ export const LandingHero = () => {
 
         {/* Tagline strip: serif line with a sage accent, like the section headings, and the site's pill CTA */}
         <div className='mt-6 flex flex-wrap items-center justify-between gap-4 bg-[#1C1A17] px-6 py-5 lg:px-12'>
-          <p className="font-['Instrument_Serif'] text-[28px] leading-none tracking-[-0.01em] text-[#FBFAF7] lg:text-[36px]">
+          <p className="font-serif text-[28px] leading-none tracking-[-0.01em] text-[#FBFAF7] lg:text-[36px]">
             {HERO_TAGLINE.title} <em className='text-[#C9D3BC]'>{HERO_TAGLINE.accent}</em>
           </p>
           <ArrowPillLink to={HERO_CTA.to} tone='light'>

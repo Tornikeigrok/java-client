@@ -17,6 +17,7 @@ export type HouseLayer = {
   left: number;
   top: number;
   width: number;
+  // Entrance: where the layer starts (the house opens slightly spread apart) and when it starts closing (ms).
   from: string;
   delay: number;
   hit: [number, number];
@@ -26,12 +27,12 @@ export type HouseLayer = {
 export const HERO_HOUSE = {
   alt: HERO_HOUSE_LABEL,
   width: 1632,
-  height: 1386,
+  height: 1389,
   layers: [
-    { name: 'floor-1', widths: [898, 1632], pxWidth: 1632, pxHeight: 541, left: 0, top: 60.967, width: 100, from: '-6%', delay: 200, hit: [70, 100], step: { x: '-3%', y: '1.5%' } },
-    { name: 'floor-2', widths: [868, 1579], pxWidth: 1579, pxHeight: 521, left: 0.98, top: 36.003, width: 96.752, from: '-10%', delay: 520, hit: [42, 70], step: { x: '-3%', y: '1.5%' } },
-    { name: 'floor-3', widths: [832, 1513], pxWidth: 1513, pxHeight: 622, left: 5.025, top: 3.391, width: 92.708, from: '-10%', delay: 840, hit: [14, 42], step: { x: '-3%', y: '1.5%' } },
-    { name: 'roof', widths: [834, 1516], pxWidth: 1516, pxHeight: 416, left: 6.74, top: 0, width: 92.892, from: '-14%', delay: 1160, hit: [0, 14], step: { x: '0%', y: '-5%' } },
+    { name: 'floor-1', widths: [898, 1632], pxWidth: 1632, pxHeight: 541, left: 0, top: 61.051, width: 100, from: '2%', delay: 0, hit: [70, 100], step: { x: '-3%', y: '1.5%' } },
+    { name: 'floor-2', widths: [868, 1579], pxWidth: 1579, pxHeight: 535, left: 0.98, top: 36.141, width: 96.752, from: '-1.5%', delay: 70, hit: [42, 70], step: { x: '-3%', y: '1.5%' } },
+    { name: 'floor-3', widths: [832, 1513], pxWidth: 1513, pxHeight: 636, left: 5.025, top: 3.6, width: 92.708, from: '-5%', delay: 140, hit: [14, 42], step: { x: '-3%', y: '1.5%' } },
+    { name: 'roof', widths: [837, 1521], pxWidth: 1521, pxHeight: 441, left: 6.556, top: 0, width: 93.199, from: '-10%', delay: 210, hit: [0, 14], step: { x: '0%', y: '-5%' } },
   ] satisfies HouseLayer[],
 };
 
@@ -61,8 +62,34 @@ export const HERO_IMAGES = {
 export const HERO_NEXT_SLOT = '[Thu · 10:00 am]';
 export const HERO_RATING = '[4.9]';
 
-export const HERO_CALLOUTS_IN_MS = 2200;
+// Lights come up floor by floor (bottom to top) while the house closes.
+export const HERO_LIGHTS_IN_MS = 350;
+export const HERO_LIGHTS_STAGGER_MS = 190;
+
+export const HERO_CALLOUTS_IN_MS = 1600;
 export const HERO_CALLOUT_STAGGER_MS = 150;
 
 // Delay (ms) between each hero element's entrance.
 export const HERO_STAGGER_MS = 80;
+
+// Seasonal snowfall over the house: set to false after the holidays.
+export const HERO_SNOW_ENABLED: boolean = true;
+export const HERO_SNOW_IN_MS = 1500;
+
+export type SnowSheet = {
+  depth: 'back' | 'front';
+  tile: [number, number];
+  drift: number;
+  seconds: number;
+  desktopOnly?: boolean;
+  flakes: [x: number, y: number, radius: number][];
+};
+
+// Each sheet is one repeating tile of flakes (px) that falls exactly one tile per loop, so it never visibly restarts.
+// drift = tiles moved sideways per loop (whole numbers only, or the loop jumps). Keep flakes a radius away from tile edges.
+export const HERO_SNOW_SHEETS: SnowSheet[] = [
+  { depth: 'back', tile: [173, 211], drift: 0, seconds: 10, flakes: [[21, 34, 2.7], [88, 12, 2.2], [141, 71, 2.9], [52, 103, 2.4], [112, 139, 2.7], [17, 171, 2.2], [156, 188, 2.5], [76, 194, 2.9]] },
+  { depth: 'back', tile: [239, 283], drift: -1, seconds: 10.5, desktopOnly: true, flakes: [[33, 58, 3.6], [121, 24, 3.1], [207, 97, 3.7], [74, 149, 3.2], [168, 193, 3.6], [22, 238, 3.1], [128, 262, 3.4]] },
+  { depth: 'front', tile: [281, 337], drift: 0, seconds: 8.5, flakes: [[47, 41, 4.4], [193, 88, 3.9], [107, 157, 4.8], [251, 211, 4.1], [29, 263, 4.2], [163, 301, 4.6]] },
+  { depth: 'front', tile: [397, 449], drift: -1, seconds: 9, desktopOnly: true, flakes: [[71, 92, 6.1], [289, 47, 5.4], [183, 231, 6.5], [351, 318, 5.6], [58, 389, 6]] },
+];
