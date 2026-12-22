@@ -24,7 +24,7 @@ export const LandingHeaderMobile = ({ scrolled }: LandingHeaderProps) => {
           }`}
         >
           <Link to='/' className='flex items-baseline gap-1' aria-label={`${BRAND_NAME} home`}>
-            <span className="font-['Instrument_Serif'] text-[24px] leading-none tracking-tight text-[#1C1A17]">
+            <span className="font-serif text-[24px] leading-none tracking-tight text-[#1C1A17]">
               Tidy<em className='text-[#5E6E4F]'>haus</em>
             </span>
             <span className='size-1.5 rounded-full bg-[#5E6E4F]' />
@@ -55,7 +55,7 @@ export const LandingHeaderMobile = ({ scrolled }: LandingHeaderProps) => {
                   <DropdownMenuItem key={link.href} asChild className='group/item motion-safe:animate-item-in' style={stagger(i)}>
                     <a href={link.href}>
                       <span className='flex min-w-0 flex-1 flex-col gap-0.5'>
-                        <span className="font-['Instrument_Serif'] text-[24px] leading-tight">{link.label}</span>
+                        <span className="font-serif text-[24px] leading-tight">{link.label}</span>
                         <span className='text-[13px] text-[#7A7368]'>{link.description}</span>
                       </span>
                       <span className='grid size-8 shrink-0 place-items-center rounded-full border border-[#E6E1D8] text-[#5E6E4F] transition-all duration-300 group-data-highlighted/item:border-[#5E6E4F] group-data-highlighted/item:bg-[#5E6E4F] group-data-highlighted/item:text-[#FBFAF7]'>

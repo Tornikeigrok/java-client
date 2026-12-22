@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useIsMobile } from '@/hooks/use-is-mobile';
 import { LandingHeaderDesktop } from './landing-header-desktop';
 import { LandingHeaderMobile } from './landing-header-mobile';
-import { SCROLL_THRESHOLD, SERIF_FONT_URL } from './constants/landing-header-constants';
+import { SCROLL_THRESHOLD } from './constants/landing-header-constants';
 
 export interface LandingHeaderProps {
   scrolled: boolean;
@@ -21,10 +21,5 @@ export const LandingHeader = () => {
 
   const headerProps: LandingHeaderProps = { scrolled };
 
-  return (
-    <>
-      <link rel='stylesheet' href={SERIF_FONT_URL} precedence='default' />
-      {isMobile ? <LandingHeaderMobile {...headerProps} /> : <LandingHeaderDesktop {...headerProps} />}
-    </>
-  );
+  return isMobile ? <LandingHeaderMobile {...headerProps} /> : <LandingHeaderDesktop {...headerProps} />;
 };
