@@ -29,7 +29,7 @@ export const Settings = () => {
             <ProfileDetails user={user} />
           </SettingsRow>
           <SettingsRow id='verification' {...SETTINGS_ROWS.verification} step={4}>
-            <VerificationPanel verified={user.verified} />
+            <VerificationPanel user={user} />
           </SettingsRow>
           <SettingsRow id='session' {...SETTINGS_ROWS.session} step={5}>
             <SessionPanel onLogout={() => logout()} isLoggingOut={isLoggingOut} failed={isError} />
