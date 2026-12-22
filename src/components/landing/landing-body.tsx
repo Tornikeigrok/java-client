@@ -50,7 +50,7 @@ import { ArrowPillLink } from './utils/arrow-pill-link';
 
 const loadMotionFeatures = () => import('./utils/motion-features').then((mod) => mod.default);
 
-const SERIF = "font-['Instrument_Serif']";
+const SERIF = "font-serif";
 const SECTION = 'mx-auto max-w-7xl scroll-mt-28 px-6 lg:px-10';
 
 function CheckIcon({ className = 'size-4' }: { className?: string }) {
@@ -80,6 +80,8 @@ function PhotoImg({ photo, className }: { photo: Photo; className: string }) {
   }
   return (
     <img
+      sizes={photo.sizes}
+      srcSet={photo.srcSet}
       src={photo.src}
       alt={photo.alt}
       width={photo.width}

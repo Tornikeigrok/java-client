@@ -2,7 +2,7 @@
 import type { Variants } from 'motion/react';
 
 // Photos live in /public. src: null renders a labelled placeholder until the real photo exists.
-export type Photo = { src: string | null; alt: string; width: number; height: number; objectPosition?: string };
+export type Photo = { src: string | null; alt: string; width: number; height: number; objectPosition?: string; srcSet?: string; sizes?: string };
 
 export const SERVICES_HEADING = { title: 'Order, made', accent: 'personal.', aside: 'From one drawer to the entire home.' };
 
@@ -45,14 +45,24 @@ export const SERVICES = [
   featured: boolean;
 }[];
 
+// The same photo at several widths; the browser downloads only the one that fits the screen.
+// sizes = how wide the whole image is drawn: twice the frame, since each side shows half of it.
+const PANTRY_PHOTO = {
+  src: '/pantry-before-after.webp',
+  srcSet: '/pantry-before-after-960.webp 960w, /pantry-before-after-1600.webp 1600w, /pantry-before-after-2400.webp 2400w, /pantry-before-after.webp 3168w',
+  sizes: '(min-width: 1280px) 1660px, (min-width: 1024px) 130vw, 190vw',
+  width: 3168,
+  height: 990,
+};
+
 export const BEFORE_AFTER = {
   eyebrow: 'The difference',
   title: 'Same pantry,',
   accent: 'one afternoon.',
   body: 'Drag across the shelves to play back a real two-hour visit, from the first bag out to the last label on.',
   // One side-by-side image (before | after), each half 1584x990 (16:10). objectPosition picks the half.
-  before: { src: '/pantry-before-after.webp', alt: 'Cluttered pantry with bags and boxes before organizing', width: 3168, height: 990, objectPosition: 'left' },
-  after: { src: '/pantry-before-after.webp', alt: 'Organized pantry with glass jars and baskets after a visit', width: 3168, height: 990, objectPosition: 'right' },
+  before: { ...PANTRY_PHOTO, alt: 'Cluttered pantry with bags and boxes before organizing', objectPosition: 'left' },
+  after: { ...PANTRY_PHOTO, alt: 'Organized pantry with glass jars and baskets after a visit', objectPosition: 'right' },
 } satisfies Record<string, unknown> & { before: Photo; after: Photo };
 
 // Slider starting position, in percent. The handle wipes left to right: "after" is revealed left of it.
