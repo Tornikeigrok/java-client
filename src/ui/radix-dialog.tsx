@@ -2,14 +2,15 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import type { ComponentProps } from "react";
 
 export const Dialog = DialogPrimitive.Root;
+export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
 export function DialogContent({ className = "", children, ...props }: ComponentProps<typeof DialogPrimitive.Content>) {
     return (
         <DialogPrimitive.Portal>
-            <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm" />
+            <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[#1C1A17]/40 backdrop-blur-sm" />
             <DialogPrimitive.Content
-              className={`fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border border-white/10 bg-slate-900 p-6 shadow-xl focus:outline-none ${className}`}
+              className={`fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-[24px] border border-[#1C1A17]/10 bg-[#FBFAF7] p-6 shadow-xl focus:outline-none ${className}`}
               {...props}
             >{children}
            </DialogPrimitive.Content>
@@ -20,10 +21,10 @@ export function DialogContent({ className = "", children, ...props }: ComponentP
 export function DialogTitle({ className = "", ...props}: ComponentProps<typeof DialogPrimitive.Title>) {
     return (
       <div className="flex justify-between items-center">
-        <DialogPrimitive.Title className={`text-lg font-semibold tracking-tight text-slate-100 ${className}`} {...props} />
+        <DialogPrimitive.Title className={`text-[22px] font-semibold tracking-[-0.03em] text-[#1C1A17] ${className}`} {...props} />
         <DialogPrimitive.Close
           aria-label="Close"
-          className="-mr-1.5 rounded-lg p-1.5 text-slate-400 transition-colors hover:cursor-pointer hover:bg-white/5 hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
+          className="-mr-1.5 rounded-lg p-1.5 text-[#7A7368] transition-colors hover:cursor-pointer hover:bg-[#F1ECE3] hover:text-[#1C1A17] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5E6E4F]/40"
         >
           <svg
             viewBox="0 0 24 24"
@@ -42,5 +43,5 @@ export function DialogTitle({ className = "", ...props}: ComponentProps<typeof D
 }
 
 export function DialogDescription({ className = '', ...props }: ComponentProps<typeof DialogPrimitive.Description>) {
-  return <DialogPrimitive.Description className={`mt-1 text-sm text-slate-400 ${className}`} {...props} />;
+  return <DialogPrimitive.Description className={`mt-1 text-[15px] leading-relaxed text-[#4A463F] ${className}`} {...props} />;
 }
