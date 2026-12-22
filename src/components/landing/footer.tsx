@@ -8,7 +8,7 @@ import {
   FOOTER_TAGLINE,
 } from './constants/landing-footer-constants';
 
-const SERIF = "font-['Instrument_Serif']";
+const SERIF = "font-serif";
 const UNDERLINE =
   'bg-[linear-gradient(currentColor,currentColor)] bg-no-repeat [background-position:0_100%] [background-size:0%_1px] transition-[background-size,color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:[background-size:100%_1px] focus-visible:[background-size:100%_1px]';
 
