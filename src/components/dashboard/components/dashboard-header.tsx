@@ -1,7 +1,6 @@
 import { useIsMobile } from '@/hooks/use-is-mobile';
 import { useScrolled } from '@/hooks/use-scrolled';
 import { useMe, useLogout, type SignInResponse } from '@/components/auth/hooks/use-login';
-import { SERIF_FONT_URL } from '@/components/landing/constants/landing-header-constants';
 import { HEADER_GLASS_AFTER } from '../constants/dashboard-header-constants';
 import { DashboardHeaderDesktop } from './dashboard-header-desktop';
 import { DashboardHeaderMobile } from './dashboard-header-mobile';
@@ -27,7 +26,6 @@ export const DashboardHeader = () => {
 
   return (
     <>
-      <link rel='stylesheet' href={SERIF_FONT_URL} precedence='default' />
       {isMobile ? <DashboardHeaderMobile {...headerProps} /> : <DashboardHeaderDesktop {...headerProps} />}
       <Outlet />
     </>

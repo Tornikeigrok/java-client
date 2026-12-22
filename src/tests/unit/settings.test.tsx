@@ -103,7 +103,7 @@ describe('Settings: SEO and structure', () => {
         const main = screen.getByRole('main');
 
         expect(main.querySelector('em, i')).toBeNull();
-        expect(main.innerHTML).not.toMatch(/Instrument_Serif|italic/);
+        expect(main.innerHTML).not.toMatch(/font-serif|italic/);
     });
 });
 
