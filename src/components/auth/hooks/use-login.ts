@@ -12,6 +12,7 @@ export interface LoginBody {
 }
 
 export interface SignInResponse {
+    id: number;
     email: string;
     firstName: string;
     lastName: string;
