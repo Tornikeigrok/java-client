@@ -50,8 +50,13 @@ describe('headerBarClass', () => {
         }
     });
 
-    it('stays sticky above page content', () => {
-        expect(classesOf(headerBarClass(false))).toEqual(expect.arrayContaining(['sticky', 'top-0', 'z-50']));
+    // Sticky would let the bar move with the page when it bounces past its top or bottom.
+    it('stays fixed above page content, scrolled or not', () => {
+        for (const scrolled of [false, true]) {
+            const classes = classesOf(headerBarClass(scrolled));
+            expect(classes).toEqual(expect.arrayContaining(['fixed', 'top-0', 'z-50']));
+            expect(classes).not.toContain('sticky');
+        }
     });
 });
 

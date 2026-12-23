@@ -246,7 +246,7 @@ describe('DashboardHeader: scrolling', () => {
         scrollToY(600);
         scrollToY(2400);
 
-        expect(header).toHaveClass('sticky', 'top-0');
+        expect(header).toHaveClass('fixed', 'top-0');
         expect(header).not.toHaveClass('-translate-y-full');
     });
 });
