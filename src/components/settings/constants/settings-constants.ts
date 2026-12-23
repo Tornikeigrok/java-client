@@ -26,8 +26,10 @@ export const VERIFICATION_COPY = {
   pendingBody: 'Verify your email to start booking.',
 };
 
-export const SEND_CODE_ENDPOINT = '/api/auth/email-code';
-export const VERIFY_EMAIL_ENDPOINT = '/api/auth/verify-email';
+export const SEND_CODE_ENDPOINT = '/api/email/email-code';
+export const VERIFY_EMAIL_ENDPOINT = '/api/email/verify-email';
+export const VERIFY_EMAIL_RESEND_ENDPOINT = '/api/email/resend-verify-code';
+
 export const EMAIL_CODE_LENGTH = 6;
 export const EMAIL_CODE_RESEND_SECONDS = 30;
 // Matches the server's attempt limit window.
@@ -44,6 +46,7 @@ export const EMAIL_CODE_COPY = {
   verifying: 'Checking your code…',
   resend: 'Send a new code',
   resendIn: 'New code in',
+  codeResent: 'New code resent',
   doneTitle: 'You’re all set.',
   doneBody: 'Your email is verified. You can book visits now.',
   done: 'Done',
