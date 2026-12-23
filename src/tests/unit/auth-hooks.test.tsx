@@ -3,6 +3,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigationType } from 'react-router';
 import {
     ME_QUERY_KEY,
+    signedInRoute,
     useLogin,
     useLogout,
     useMe,
@@ -162,5 +163,28 @@ describe('useLogout', () => {
         await waitFor(() => expect(result.current.hook.isError).toBe(true));
         expect(result.current.path).toBe('/dashboard');
         expect(client.getQueryData(ME_QUERY_KEY)).toEqual(testUser);
+    });
+});
+
+describe('signedInRoute', () => {
+    it('opens the quote for a valid id', () => {
+        expect(signedInRoute(5)).toBe('/dashboard/quotes/5');
+    });
+
+    // A missing ?next= arrives as Number(null), which is 0; ?next=abc arrives as NaN.
+    it.each([undefined, 0, NaN, -5, 1.5, Infinity])('falls back to the dashboard for %s', (quoteId) => {
+        expect(signedInRoute(quoteId)).toBe('/dashboard');
+    });
+});
+
+describe('useLogin from a quote email', () => {
+    it('opens the quote, and Back does not return to the form', async () => {
+        stubFetch({ '/api/auth/login': [200, testUser] });
+        const { result } = renderAuthHook(() => useLogin(5));
+
+        act(() => result.current.hook.mutate(loginBody));
+
+        await waitFor(() => expect(result.current.path).toBe('/dashboard/quotes/5'));
+        expect(result.current.navigation).toBe('REPLACE');
     });
 });

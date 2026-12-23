@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react';
-import { Route, Routes } from 'react-router';
+import { Route, Routes, useLocation } from 'react-router';
 import { QueryClient } from '@tanstack/react-query';
 import { RequireAuth } from '@/components/auth/require-auth';
 import { ME_QUERY_KEY } from '@/components/auth/hooks/use-login';
@@ -7,7 +7,10 @@ import { createTestClient, renderWithProviders } from '../utils/render';
 import { stubFetch, type Reply } from '../utils/fetch';
 import { testUser } from '../utils/user';
 
-const renderGuarded = ({ validate, cached, client = createTestClient() }: { validate: Reply | undefined; cached?: unknown; client?: QueryClient }) => {
+// Shows the query string too, so tests can see what was passed on.
+const SignIn = () => <p>{`Sign-in page${useLocation().search}`}</p>;
+
+const renderGuarded = ({ validate, cached, client = createTestClient(), route = '/dashboard' }: { validate: Reply | undefined; cached?: unknown; client?: QueryClient; route?: string }) => {
     stubFetch(validate ? { '/api/auth/validate': validate } : {});
     if (cached !== undefined) client.setQueryData(ME_QUERY_KEY, cached);
 
@@ -15,10 +18,11 @@ const renderGuarded = ({ validate, cached, client = createTestClient() }: { vali
         <Routes>
             <Route element={<RequireAuth />}>
                 <Route path='/dashboard' element={<p>Dashboard content</p>} />
+                <Route path='/dashboard/quotes/:quoteId' element={<p>Quote content</p>} />
             </Route>
-            <Route path='/signin' element={<p>Sign-in page</p>} />
+            <Route path='/signin' element={<SignIn />} />
         </Routes>,
-        { route: '/dashboard', client },
+        { route, client },
     );
 };
 
@@ -72,5 +76,17 @@ describe('RequireAuth', () => {
         renderGuarded({ validate: 'never', cached: null });
 
         expect(screen.getByText('Sign-in page')).toBeInTheDocument();
+    });
+});
+
+describe('RequireAuth: quote links from an email', () => {
+    it('remembers which quote a signed-out customer was opening', async () => {
+        renderGuarded({ validate: [401, {}], route: '/dashboard/quotes/5' });
+        expect(await screen.findByText('Sign-in page?next=5')).toBeInTheDocument();
+    });
+
+    it('opens the quote directly for a signed-in customer', async () => {
+        renderGuarded({ validate: [200, testUser], route: '/dashboard/quotes/5' });
+        expect(await screen.findByText('Quote content')).toBeInTheDocument();
     });
 });

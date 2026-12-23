@@ -9,11 +9,14 @@ const ForgotPassword = lazy(() => import('./components/auth/forgot-password').th
 const Dashboard = lazy(() => import('./components/dashboard/dashboard').then((m) => ({ default: m.Dashboard })));
 const Settings = lazy(() => import('./components/settings/settings').then((m) => ({ default: m.Settings })));
 const DashboardHeader = lazy(() => import('./components/dashboard/components/dashboard-header').then((m) => ({ default: m.DashboardHeader })));
+const Quotes = lazy(() => import('./components/quotes/quotes').then((m) => ({ default: m.Quotes })));
+
 
 // Have a security component wrapped around endpoints that shouldnt be accessed
 function App() {
   return (
     <Routes>
+      {/* ?next= at signin will decide where the user goes. it will be used when they clikc on the email */}
        <Route path="/" element={<LandingPage />} />
        <Route path="/signin" element={<Login />} />
        <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -23,6 +26,7 @@ function App() {
         <Route element={<DashboardHeader />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/dashboard/settings" element={<Settings />} />
+          <Route path="/dashboard/quotes/:quoteId" element={<Quotes />}/>
         </Route>
 
        </Route>

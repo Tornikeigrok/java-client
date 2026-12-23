@@ -6,6 +6,7 @@ import { FORGOT_PASSWORD_ROUTE, LOGIN_RIGHT, REGISTER_RIGHT, type AuthMode } fro
 import { useAuthForm } from './hooks/use-auth-form';
 import { useLogin, useRegister } from './hooks/use-login';
 import { FIELD, INPUT, LABEL, SWITCH_LINK, authErrorMessage, enter, errorProps } from './utils/auth-form-utils';
+import { useSearchParams } from 'react-router';
 
 function SwitchPrompt({ text, action, onClick, step }: 
     { text: string; action: string; onClick: () => void; step: number }) {
@@ -21,7 +22,8 @@ function SwitchPrompt({ text, action, onClick, step }:
 
 // ---- Forms ----
 function LoginForm({ onSwitch }: { onSwitch: () => void }) {
-  const { mutate, isPending, error } = useLogin();
+  const [params] = useSearchParams();
+  const { mutate, isPending, error } = useLogin(Number(params.get('next')));
   const { register, onSubmit, errors } = useAuthForm(loginValidation, mutate);
 
   return (

@@ -33,6 +33,9 @@ const serverUser = (user: SignInResponse) => {
     routes['/api/auth/login'] = [200, user];
 };
 
+// Without a session the server rejects the check, so /signin shows its form instead of skipping ahead.
+const endSession = () => { routes['/api/auth/validate'] = [401, { message: 'Unauthorized' }]; };
+
 // Each call is a fresh page load: new router, new query cache. sessionStorage survives, as in a browser tab.
 const loadApp = (route = '/dashboard/settings') =>
     renderWithProviders(
@@ -60,14 +63,15 @@ const lockOut = async () => {
 };
 
 const logOut = async () => {
+    endSession();
     await userEvent.click(await screen.findByRole('button', { name: SESSION_COPY.logout }));
     await screen.findByRole('button', { name: LOGIN_RIGHT.submit });
 };
 
 const logInAndOpenSettings = async (user: SignInResponse) => {
-    serverUser(user);
     await userEvent.type(await screen.findByLabelText('Email'), user.email);
     await userEvent.type(screen.getByLabelText('Password'), 'correct-horse');
+    serverUser(user);
     await userEvent.click(screen.getByRole('button', { name: LOGIN_RIGHT.submit }));
     await screen.findByText('Dashboard home');
     await userEvent.click(screen.getByRole('link', { name: 'Settings' }));
@@ -95,6 +99,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('Email verification in the app: success', () => {
     it('goes from login to a verified account', async () => {
+        endSession();
         loadApp('/signin');
         await logInAndOpenSettings(jane);
         expect((await verificationRow()).getByText(VERIFICATION_COPY.pending)).toBeInTheDocument();

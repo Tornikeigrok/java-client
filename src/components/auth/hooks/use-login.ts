@@ -19,14 +19,18 @@ export interface SignInResponse {
     verified: boolean;
 }
 
-export function useLogin() {
+export function signedInRoute(quoteId = 0) {
+  return Number.isInteger(quoteId) && quoteId > 0 ? `/dashboard/quotes/${quoteId}` : '/dashboard';
+}
+
+export function useLogin(quoteId: number = 0) {
     const queryClient = useQueryClient();
     const navigate = useNavigate();
     return useMutation({
         mutationFn: (body: LoginBody) => apiRequest<SignInResponse>(`/api/auth/login`, 'POST', body),
         onSuccess: (user) => {
             queryClient.setQueryData(ME_QUERY_KEY, user);
-            navigate('/dashboard', { replace: true });
+            navigate(signedInRoute(quoteId), { replace: true });
         },
     });
 }
