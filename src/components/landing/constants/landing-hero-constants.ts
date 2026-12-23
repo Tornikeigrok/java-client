@@ -17,7 +17,7 @@ export type HouseLayer = {
   left: number;
   top: number;
   width: number;
-  // Entrance: where the layer starts (the house opens slightly spread apart) and when it starts closing (ms).
+  // Entrance: how far above its place the layer starts, and when it starts coming down (ms).
   from: string;
   delay: number;
   hit: [number, number];
@@ -29,10 +29,10 @@ export const HERO_HOUSE = {
   width: 1632,
   height: 1389,
   layers: [
-    { name: 'floor-1', widths: [898, 1632], pxWidth: 1632, pxHeight: 541, left: 0, top: 61.051, width: 100, from: '2%', delay: 0, hit: [70, 100], step: { x: '-3%', y: '1.5%' } },
-    { name: 'floor-2', widths: [868, 1579], pxWidth: 1579, pxHeight: 535, left: 0.98, top: 36.141, width: 96.752, from: '-1.5%', delay: 70, hit: [42, 70], step: { x: '-3%', y: '1.5%' } },
-    { name: 'floor-3', widths: [832, 1513], pxWidth: 1513, pxHeight: 636, left: 5.025, top: 3.6, width: 92.708, from: '-5%', delay: 140, hit: [14, 42], step: { x: '-3%', y: '1.5%' } },
-    { name: 'roof', widths: [837, 1521], pxWidth: 1521, pxHeight: 441, left: 6.556, top: 0, width: 93.199, from: '-10%', delay: 210, hit: [0, 14], step: { x: '0%', y: '-5%' } },
+    { name: 'floor-1', widths: [898, 1632], pxWidth: 1632, pxHeight: 541, left: 0, top: 61.051, width: 100, from: '0%', delay: 0, hit: [70, 100], step: { x: '-3%', y: '1.5%' } },
+    { name: 'floor-2', widths: [868, 1579], pxWidth: 1579, pxHeight: 535, left: 0.98, top: 36.141, width: 96.752, from: '-4.5%', delay: 150, hit: [42, 70], step: { x: '-3%', y: '1.5%' } },
+    { name: 'floor-3', widths: [832, 1513], pxWidth: 1513, pxHeight: 636, left: 5.025, top: 3.6, width: 92.708, from: '-9%', delay: 300, hit: [14, 42], step: { x: '-3%', y: '1.5%' } },
+    { name: 'roof', widths: [837, 1521], pxWidth: 1521, pxHeight: 441, left: 6.556, top: 0, width: 93.199, from: '-14%', delay: 450, hit: [0, 14], step: { x: '0%', y: '-5%' } },
   ] satisfies HouseLayer[],
 };
 
@@ -62,9 +62,8 @@ export const HERO_IMAGES = {
 export const HERO_NEXT_SLOT = '[Thu · 10:00 am]';
 export const HERO_RATING = '[4.9]';
 
-// Lights come up floor by floor (bottom to top) while the house closes.
-export const HERO_LIGHTS_IN_MS = 350;
-export const HERO_LIGHTS_STAGGER_MS = 190;
+// Each floor's lights start this long after it starts coming down, so they come on as it lands.
+export const HERO_LIGHTS_AFTER_MS = 450;
 
 export const HERO_CALLOUTS_IN_MS = 1600;
 export const HERO_CALLOUT_STAGGER_MS = 150;

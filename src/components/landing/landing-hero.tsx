@@ -7,8 +7,7 @@ import {
   HERO_HOTSPOTS,
   HERO_CTA,
   HERO_HOUSE,
-  HERO_LIGHTS_IN_MS,
-  HERO_LIGHTS_STAGGER_MS,
+  HERO_LIGHTS_AFTER_MS,
   HERO_SERVICES,
   HERO_SNOW_ENABLED,
   HERO_SNOW_IN_MS,
@@ -69,7 +68,28 @@ const STEP_MOTION =
   'motion-safe:transition-[translate] motion-safe:duration-[500ms] motion-safe:ease-[cubic-bezier(0.45,0,0.2,1)]';
 const stepVars = (layer: HouseLayerData) => ({ '--step-x': layer.step.x, '--step-y': layer.step.y }) as CSSProperties;
 
-function HouseLayer({ layer, index, active }: { layer: HouseLayerData; index: number; active: boolean }) {
+// The night copy reuses the same file, so it costs no extra download.
+function LayerImage({ layer, className = '', style }: { layer: HouseLayerData; className?: string; style?: CSSProperties }) {
+  return (
+    <picture>
+      <source type='image/avif' srcSet={srcSet(layer.name, layer.widths, 'avif')} sizes={layerSizes(layer.width)} />
+      <source type='image/webp' srcSet={srcSet(layer.name, layer.widths, 'webp')} sizes={layerSizes(layer.width)} />
+      {/* Above the fold: eager + high priority. */}
+      <img
+        src={`/hero/${layer.name}-${layer.widths[1]}.webp`}
+        alt=''
+        width={layer.pxWidth}
+        height={layer.pxHeight}
+        fetchPriority='high'
+        draggable={false}
+        className={`absolute h-auto select-none ${className}`}
+        style={{ left: `${layer.left}%`, top: `${layer.top}%`, width: `${layer.width}%`, ...style }}
+      />
+    </picture>
+  );
+}
+
+function HouseLayer({ layer, active }: { layer: HouseLayerData; active: boolean }) {
   const style = { ...stepVars(layer), '--floor-from': layer.from, animationDelay: `${layer.delay}ms` } as CSSProperties;
 
   // Bottom edge of this layer, in % of the stacked box: where its shadow falls.
@@ -92,26 +112,13 @@ function HouseLayer({ layer, index, active }: { layer: HouseLayerData; index: nu
         style={{ left: `${layer.left + 4}%`, width: `${layer.width - 8}%`, top: `${bottom - 5}%`, height: '9%' }}
         aria-hidden='true'
       />
-      <picture>
-        <source type='image/avif' srcSet={srcSet(layer.name, layer.widths, 'avif')} sizes={layerSizes(layer.width)} />
-        <source type='image/webp' srcSet={srcSet(layer.name, layer.widths, 'webp')} sizes={layerSizes(layer.width)} />
-        {/* Above the fold: eager + high priority. */}
-        <img
-          src={`/hero/${layer.name}-${layer.widths[1]}.webp`}
-          alt=''
-          width={layer.pxWidth}
-          height={layer.pxHeight}
-          fetchPriority='high'
-          draggable={false}
-          className='absolute h-auto select-none motion-safe:animate-lights-in'
-          style={{
-            left: `${layer.left}%`,
-            top: `${layer.top}%`,
-            width: `${layer.width}%`,
-            animationDelay: `${HERO_LIGHTS_IN_MS + index * HERO_LIGHTS_STAGGER_MS}ms`,
-          }}
-        />
-      </picture>
+      {/* Own graphics layer: without it the browser redraws the image, slightly shifted, when the night copy goes away. */}
+      <LayerImage layer={layer} className='motion-safe:will-change-transform' />
+      <LayerImage
+        layer={layer}
+        className='hidden brightness-[0.3] saturate-[0.65] motion-safe:block motion-safe:animate-lights-in'
+        style={{ animationDelay: `${layer.delay + HERO_LIGHTS_AFTER_MS}ms` }}
+      />
       <div className='hidden lg:block'>
         {HERO_CALLOUTS.map((c, i) =>
           c.layer === layer.name ? (
@@ -202,7 +209,7 @@ function HouseSnow({ depth }: { depth: SnowSheet['depth'] }) {
   );
 }
 
-// Opens slightly spread apart at dusk, then glides shut while the lights come up floor by floor. Hovering a floor slides just that floor out toward the viewer.
+// Starts at night with the floors held apart, then each is set down from above and its lights come on as it lands. Hovering a floor slides just that floor out toward the viewer.
 function HeroHouse() {
   const [active, setActive] = useState<HouseLayerData['name'] | null>(null);
 
@@ -220,9 +227,9 @@ function HeroHouse() {
         aria-hidden='true'
       />
       {HERO_SNOW_ENABLED && <HouseSnow depth='back' />}
-      {HERO_HOUSE.layers.map((layer, i) => (
+      {HERO_HOUSE.layers.map((layer) => (
         // The roof lifts with the top floor too, so that floor has room to slide out from under it.
-        <HouseLayer key={layer.name} layer={layer} index={i} active={active === layer.name || (layer.name === 'roof' && active === 'floor-3')} />
+        <HouseLayer key={layer.name} layer={layer} active={active === layer.name || (layer.name === 'roof' && active === 'floor-3')} />
       ))}
       {HERO_SNOW_ENABLED && <HouseSnow depth='front' />}
       {/* Hover zones: one fixed band per floor, on top of the images (which overlap as full-size boxes). */}
