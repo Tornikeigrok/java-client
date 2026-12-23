@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/ui/radix-dialog';
 import type { ApiError } from '@/lib/utils/api-request';
-import { useSendEmailCode, useVerifyEmail } from '../hooks/use-email-verification';
+import { useSendEmailCode, useVerifyEmail, useResendVerifyCode } from '../hooks/use-email-verification';
 import { 
     EMAIL_CODE_LENGTH, 
     EMAIL_CODE_LOCK_MS, 
     EMAIL_CODE_RESEND_SECONDS, 
     LOCK_KEY, 
-    EMAIL_CODE_COPY as COPY 
+    EMAIL_CODE_COPY as COPY,
 } from '../constants/settings-constants';
 
 
@@ -104,6 +104,7 @@ export const EmailVerificationWindow = ({ id, email, verified }: { id: number, e
   const [cooldown, setCooldown] = useState(0);
   const send = useSendEmailCode();
   const verify = useVerifyEmail();
+  const resendCode = useResendVerifyCode();
   const { reset: resetVerify } = verify;
   const lockKey = `${LOCK_KEY}:${id}`;
   const [lockedUntil, setLockedUntil] = useState(() => Number(sessionStorage.getItem(lockKey)));
@@ -132,12 +133,19 @@ export const EmailVerificationWindow = ({ id, email, verified }: { id: number, e
     send.mutate(undefined, { onSuccess: () => setCooldown(EMAIL_CODE_RESEND_SECONDS) });
   };
 
+  const handleResend = () => {
+    setCode('');
+    verify.reset();
+    send.reset();
+    resendCode.mutate(undefined, { onSuccess: () => setCooldown(EMAIL_CODE_RESEND_SECONDS) });
+  };
+
   const handleOpenChange = (next: boolean) => {
     setOpen(next);
     if (!next) {
       setCode('');
       if (!disabled) verify.reset();
-    } else if (!disabled && !send.isSuccess && !send.isPending) {
+    } else if (!disabled && !send.isSuccess && !send.isPending && !resendCode.isSuccess && !resendCode.isPending) {
       // Reopening keeps the code already in their inbox valid; a new one would replace it.
       sendCode();
     }
@@ -161,13 +169,15 @@ export const EmailVerificationWindow = ({ id, email, verified }: { id: number, e
     }
   };
 
+  const sendError = resendCode.error ?? send.error;
   // Checked first: after a refresh the lock is restored from storage, but the request error is gone.
   const error = disabled
     ? COPY.errors.tooManyAttempts
     : verify.error
       ? errorMessage(verify.error, 'verify')
-      : send.error && errorMessage(send.error, 'send');
-  const status = verify.isPending ? COPY.verifying : send.isPending ? COPY.sending : COPY.hint;
+      : sendError && errorMessage(sendError, 'send');
+  const codeResent = resendCode.isSuccess && cooldown > 0 && !error;
+  const status = verify.isPending ? COPY.verifying : send.isPending || resendCode.isPending ? COPY.sending : COPY.hint;
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -218,13 +228,14 @@ export const EmailVerificationWindow = ({ id, email, verified }: { id: number, e
               </div>
               <button
                 type='button'
-                onClick={sendCode}
+                onClick={handleResend}
                 hidden={disabled}
-                disabled={cooldown > 0 || send.isPending || verify.isPending}
+                disabled={cooldown > 0 || send.isPending || resendCode.isPending || verify.isPending}
                 className='shrink-0 font-medium text-[#1C1A17] tabular-nums underline decoration-[#1C1A17]/30 underline-offset-4 transition-colors hover:decoration-[#1C1A17] disabled:cursor-not-allowed disabled:text-[#6B655B] disabled:no-underline'
               >
                 {cooldown > 0 ? `${COPY.resendIn} ${cooldown}s` : COPY.resend}
               </button>
+              {codeResent && <p role='status' className='basis-full text-right text-[#5E6E4F]'>{COPY.codeResent}</p>}
             </>
           )}
         </div>

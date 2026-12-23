@@ -9,6 +9,7 @@ import {
     EMAIL_CODE_RESEND_SECONDS,
     LOCK_KEY,
     SEND_CODE_ENDPOINT,
+    VERIFY_EMAIL_RESEND_ENDPOINT,
     VERIFY_EMAIL_ENDPOINT,
 } from '@/components/settings/constants/settings-constants';
 import { createTestClient, renderWithProviders } from '../utils/render';
@@ -38,6 +39,7 @@ const trigger = () => screen.getByRole('button', { name: COPY.open });
 const codeInput = () => screen.getByLabelText(COPY.inputLabel);
 const resendButton = () => screen.getByRole('button', { name: COPY.resend });
 const sends = () => callsTo(fetchMock, SEND_CODE_ENDPOINT);
+const resends = () => callsTo(fetchMock, VERIFY_EMAIL_RESEND_ENDPOINT);
 const verifies = () => callsTo(fetchMock, VERIFY_EMAIL_ENDPOINT);
 // The digits drawn in the cupboards.
 const drawnDigits = () => within(screen.getByRole('dialog')).queryAllByText(/^\d$/).map((el) => el.textContent).join('');
@@ -49,7 +51,7 @@ const openWindow = async () => {
 };
 
 beforeEach(() => {
-    routes = { [SEND_CODE_ENDPOINT]: [200], [VERIFY_EMAIL_ENDPOINT]: [200] };
+    routes = { [SEND_CODE_ENDPOINT]: [200], [VERIFY_EMAIL_RESEND_ENDPOINT]: [200], [VERIFY_EMAIL_ENDPOINT]: [200] };
     fetchMock = stubFetch(routes);
 });
 
@@ -444,7 +446,9 @@ describe('EmailVerificationWindow: timers', () => {
         fireEvent.click(resendButton());
         await settle();
 
-        expect(sends()).toHaveLength(2);
+        expect(sends()).toHaveLength(1);
+        expect(resends()).toHaveLength(1);
+        expect(screen.getByText(COPY.codeResent)).toBeInTheDocument();
         expect(codeInput()).toHaveValue('');
         expect(countdown(EMAIL_CODE_RESEND_SECONDS)).toBeDisabled();
     });
@@ -454,7 +458,7 @@ describe('EmailVerificationWindow: timers', () => {
         await open();
         await tickSeconds(EMAIL_CODE_RESEND_SECONDS);
 
-        routes[SEND_CODE_ENDPOINT] = [500];
+        routes[VERIFY_EMAIL_RESEND_ENDPOINT] = [500];
         fireEvent.click(resendButton());
         await settle();
 
