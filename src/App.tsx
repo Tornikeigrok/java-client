@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route } from "react-router";
 import { LandingPage } from "./pages/landing-page";
 import React, { lazy } from "react";
 import { RequireAuth } from "./components/auth/require-auth";
@@ -10,6 +10,10 @@ const Dashboard = lazy(() => import('./components/dashboard/dashboard').then((m)
 const Settings = lazy(() => import('./components/settings/settings').then((m) => ({ default: m.Settings })));
 const DashboardHeader = lazy(() => import('./components/dashboard/components/dashboard-header').then((m) => ({ default: m.DashboardHeader })));
 const Quotes = lazy(() => import('./components/quotes/quotes').then((m) => ({ default: m.Quotes })));
+const DashboardRoomSelection = 
+     lazy(() => import('./components/dashboard/components/dashboard-room-selection')
+     .then((m) => ({ default: m.DashboardRoomSelection })));
+
 
 
 // Have a security component wrapped around endpoints that shouldnt be accessed
@@ -27,6 +31,7 @@ function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/dashboard/settings" element={<Settings />} />
           <Route path="/dashboard/quotes/:quoteId" element={<Quotes />}/>
+          <Route path="/dashboard/room-selection" element={<DashboardRoomSelection />} />
         </Route>
 
        </Route>
