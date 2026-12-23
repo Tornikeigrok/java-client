@@ -24,8 +24,10 @@ export function getGreeting(hour = new Date().getHours()) {
 }
 
 // Edge-to-edge bar pinned to the top: clear at first, frosted glass once scrolled.
+// Fixed, not sticky: a sticky bar gets dragged along when the page bounces past its top or bottom.
+// The right offset stands in for the scrollbar that open menus hide, so the bar doesn't jump sideways.
 export function headerBarClass(scrolled: boolean) {
-  return `sticky top-0 z-50 transition-[background-color,backdrop-filter] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]
+  return `fixed top-0 left-0 right-[var(--removed-body-scroll-bar-size,0px)] z-50 transition-[background-color,backdrop-filter] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]
     after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-linear-to-r after:from-transparent after:via-[#E6E1D8] after:to-transparent
     ${scrolled ? 'bg-[#FBFAF7]/75 backdrop-blur-xl backdrop-saturate-150' : 'bg-transparent'}`;
 }

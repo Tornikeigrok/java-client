@@ -27,6 +27,8 @@ export const DashboardHeader = () => {
   return (
     <>
       {isMobile ? <DashboardHeaderMobile {...headerProps} /> : <DashboardHeaderDesktop {...headerProps} />}
+      {/* Holds the fixed bar's place, so pages start below it. Same heights as the bars. */}
+      <div aria-hidden='true' className={isMobile ? 'h-14' : 'h-16'} />
       <Outlet />
     </>
   );
