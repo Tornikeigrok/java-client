@@ -1,4 +1,5 @@
 // Copy + assets for the auth page (sign in + register). Bracketed values are placeholders to replace with real details.
+import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
 import { HERO_RATING } from '@/components/landing/constants/landing-hero-constants';
 
 export const AUTH_LEFT = {
@@ -75,6 +76,59 @@ export const AUTH_ERRORS = {
   tooManyAttempts: 'Too many attempts. Please wait a moment and try again.',
   network: "We couldn't reach the server. Check your connection and try again.",
   generic: 'Something went wrong on our end. Please try again.',
+};
+
+export const FORGOT_PASSWORD_ROUTE = '/forgot-password';
+export const FORGOT_PASSWORD_ENDPOINT = '/api/auth/forgot-password';
+export const RESET_PASSWORD_ENDPOINT = '/api/auth/reset-password';
+
+export const FORGOT_PASSWORD_META = {
+  title: `Reset your password · ${BRAND_NAME}`,
+  description: `Get back into your ${BRAND_NAME} account.`,
+};
+
+export const FORGOT_PASSWORD_REQUEST = {
+  heading: {
+    eyebrow: 'Forgot password',
+    title: 'Reset',
+    accent: 'password',
+    body: "Enter your account email and we'll send you a 6-digit code.",
+  },
+  submit: 'Send code',
+  submitting: 'Sending code…',
+  remembered: 'Remembered it?',
+  signIn: 'Sign in',
+};
+
+export const FORGOT_PASSWORD_RESET = {
+  heading: { eyebrow: 'Check your email', title: 'New', accent: 'password' },
+  // Conditional on purpose: the server never says whether the email has an account.
+  body: (email: string) => `If ${email} has an account, a 6-digit code is on its way. It's good for 15 minutes.`,
+  codeLabel: 'Code',
+  passwordLabel: 'New password',
+  submit: 'Save password',
+  submitting: 'Saving password…',
+  resend: 'Send a new code',
+  resending: 'Sending code…',
+  resendIn: 'New code in',
+  resent: 'New code sent. Only the latest one works.',
+  changeEmail: 'Use a different email',
+};
+
+export const FORGOT_PASSWORD_DONE = {
+  heading: {
+    eyebrow: 'All set',
+    title: 'Password',
+    accent: 'updated',
+    body: 'You can sign in with your new password now.',
+  },
+  signIn: 'Go to sign in',
+};
+
+export const RESET_ERRORS = {
+  invalidCode: 'That code is wrong or has expired. Try again or send a new one.',
+  tooManyCodes: "You've requested too many codes. Use the latest one we sent, or wait 15 minutes.",
+  tooManyAttempts: 'Too many attempts. Please wait 15 minutes and try again.',
 };
 
 // Delay (ms) between each form element's entrance.
