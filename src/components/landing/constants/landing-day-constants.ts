@@ -2,7 +2,7 @@
 import type { HouseLayer } from './landing-hero-constants';
 
 export const DAY_HEADING = {
-  eyebrow: 'Life after a visit',
+  eyebrow: 'Back inside the house',
   title: 'An ordinary day,',
   accent: 'in order.',
   aside: 'You won’t think about being organized. You’ll notice what stops happening.',
@@ -17,8 +17,8 @@ type Moment = {
   // How dark the house is outside the lit rooms, 0 to 1.
   dark: number;
   lit: HouseLayer['name'][];
-  // Where the camera sits: 1 is closest. y moves the house, in % of its own height.
-  camera: { scale: number; y: number };
+  // What the camera looks at, in % of the house, and how close: 1 is closest. Only the last moment shows the whole house.
+  camera: { scale: number; x: number; y: number };
 };
 
 export const DAY_MOMENTS: Moment[] = [
@@ -29,7 +29,7 @@ export const DAY_MOMENTS: Moment[] = [
     sky: 'dawn',
     dark: 0.62,
     lit: ['floor-3'],
-    camera: { scale: 1, y: 17 },
+    camera: { scale: 1, x: 33, y: 29 },
   },
   {
     minutes: 7 * 60 + 30,
@@ -38,7 +38,7 @@ export const DAY_MOMENTS: Moment[] = [
     sky: 'day',
     dark: 0.22,
     lit: ['floor-2'],
-    camera: { scale: 1, y: -4 },
+    camera: { scale: 1, x: 40, y: 52 },
   },
   {
     minutes: 13 * 60,
@@ -47,7 +47,7 @@ export const DAY_MOMENTS: Moment[] = [
     sky: 'day',
     dark: 0,
     lit: [],
-    camera: { scale: 0.72, y: 0 },
+    camera: { scale: 1, x: 74, y: 50 },
   },
   {
     minutes: 18 * 60 + 40,
@@ -56,7 +56,7 @@ export const DAY_MOMENTS: Moment[] = [
     sky: 'dusk',
     dark: 0.6,
     lit: ['floor-1', 'floor-2'],
-    camera: { scale: 1, y: -21 },
+    camera: { scale: 1, x: 47, y: 76 },
   },
   {
     minutes: 22 * 60 + 15,
@@ -65,7 +65,7 @@ export const DAY_MOMENTS: Moment[] = [
     sky: 'night',
     dark: 1,
     lit: ['floor-3'],
-    camera: { scale: 0.72, y: 0 },
+    camera: { scale: 0.49, x: 44, y: 50 },
   },
 ];
 

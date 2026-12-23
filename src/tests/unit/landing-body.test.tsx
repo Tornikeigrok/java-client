@@ -8,8 +8,7 @@ import {
     BEFORE_AFTER_STATS,
     BEFORE_AFTER_VISIT,
     FAQS,
-    PRICING_PLANS,
-    RECURRING_DISCOUNT_LABEL,
+    PRICING_EXTRAS,
     REVIEWS,
     REVIEW_AUTOPLAY_MS,
     ROOMS,
@@ -18,6 +17,7 @@ import {
     SERVICES,
     STEPS,
 } from '@/components/landing/constants/landing-body-constants';
+import { DAY_HEADING } from '@/components/landing/constants/landing-day-constants';
 import { navLinks } from '@/components/landing/constants/landing-header-constants';
 
 const renderBody = () => {
@@ -208,68 +208,32 @@ describe('LandingBody: room checklist', () => {
 });
 
 describe('LandingBody: pricing', () => {
-    const pricing = () => section('pricing');
-    const card = (name: string) => within(pricing().getByRole('heading', { name }).closest('li')!);
-
-    it('defaults to recurring billing with its discount badge', () => {
-        const recurring = pricing().getByRole('radio', { name: /^Recurring/ });
-        expect(recurring).toHaveAttribute('aria-checked', 'true');
-        expect(recurring).toHaveTextContent(RECURRING_DISCOUNT_LABEL);
-        expect(pricing().getByRole('radio', { name: 'One-time' })).toHaveAttribute('aria-checked', 'false');
+    it('sends the Pricing links to the services, where every price is listed', () => {
+        const target = section('pricing');
+        for (const service of SERVICES) {
+            const card = target.getByRole('heading', { name: service.name }).closest('li')!;
+            expect(within(card).getByText(service.price)).toBeInTheDocument();
+        }
+        expect(screen.getByRole('link', { name: /see pricing/i })).toHaveAttribute('href', '#pricing');
     });
 
-    it('shows recurring prices, falling back to one-time for plans without one', () => {
-        for (const plan of PRICING_PLANS) {
-            expect(card(plan.name).getByText(plan.recurring ?? plan.oneTime)).toBeInTheDocument();
-            expect(card(plan.name).getByText(plan.recurring ? '/ visit' : 'one visit')).toBeInTheDocument();
+    it('lists the prices the services do not cover under them', () => {
+        for (const extra of PRICING_EXTRAS) {
+            const item = section('services').getByText(extra.label).closest('li')!;
+            expect(item).toHaveTextContent(`${extra.label} ${extra.text}`);
         }
     });
+});
 
-    it('switches every plan to one-time prices', async () => {
-        const user = userEvent.setup();
-        await user.click(pricing().getByRole('radio', { name: 'One-time' }));
+describe('LandingBody: ordinary day', () => {
+    // Its behaviour is covered in day-in-order.test.tsx; this checks it is on the page, in its place.
+    it('sits between the room checklist and the reviews', () => {
+        const day = screen.getByRole('region', { name: `${DAY_HEADING.title} ${DAY_HEADING.accent}` });
+        const checklist = screen.getByRole('tablist', { name: 'Rooms' });
+        const reviews = document.getElementById('reviews')!;
 
-        expect(pricing().getByRole('radio', { name: 'One-time' })).toHaveAttribute('aria-checked', 'true');
-        for (const plan of PRICING_PLANS) {
-            // Old price animates out first (AnimatePresence mode='wait'), so wait for the new one.
-            expect(await card(plan.name).findByText(plan.oneTime)).toBeInTheDocument();
-            expect(card(plan.name).getByText('one visit')).toBeInTheDocument();
-        }
-    });
-
-    it('lists every feature of every plan', () => {
-        for (const plan of PRICING_PLANS) {
-            for (const feature of plan.features) {
-                expect(card(plan.name).getByText(feature)).toBeInTheDocument();
-            }
-        }
-    });
-
-    it('strikes through the one-time price under a recurring price, and drops it for one-time billing', async () => {
-        const user = userEvent.setup();
-        const strike = (name: string) => card(name).queryByText((_, el) => el?.tagName === 'S');
-
-        for (const plan of PRICING_PLANS) {
-            if (plan.recurring) expect(strike(plan.name)).toHaveTextContent(plan.oneTime);
-            else expect(strike(plan.name)).not.toBeInTheDocument();
-        }
-
-        await user.click(pricing().getByRole('radio', { name: 'One-time' }));
-        for (const plan of PRICING_PLANS) expect(strike(plan.name)).not.toBeInTheDocument();
-    });
-
-    it('marks only the featured plan as most booked', () => {
-        for (const plan of PRICING_PLANS) {
-            const badge = card(plan.name).queryByText('Most booked');
-            if (plan.featured) expect(badge).toBeInTheDocument();
-            else expect(badge).not.toBeInTheDocument();
-        }
-    });
-
-    it('gives every plan a booking link to /book', () => {
-        for (const plan of PRICING_PLANS) {
-            expect(card(plan.name).getByRole('link', { name: `Book ${plan.name}` })).toHaveAttribute('href', '/book');
-        }
+        expect(checklist.compareDocumentPosition(day) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(day.compareDocumentPosition(reviews) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 });
 

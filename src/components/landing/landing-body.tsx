@@ -90,7 +90,7 @@ function PhotoImg({ photo, className }: { photo: Photo; className: string }) {
 }
 
 // Tiny floor plan: the rooms a service covers light up one after another when its column is active.
-function ScopePlan({ cells, active, dark = false }: { cells: number[]; active: boolean; dark?: boolean }) {
+function ScopePlan({ cells, active }: { cells: number[]; active: boolean }) {
   return (
     <div className='grid grid-cols-4 gap-[3px]' aria-hidden='true'>
       {Array.from({ length: SCOPE_PLAN_CELLS }, (_, c) => {
@@ -100,15 +100,7 @@ function ScopePlan({ cells, active, dark = false }: { cells: number[]; active: b
           <span
             key={c}
             className={`h-3.5 w-5 rounded-[3px] transition-colors duration-500 ${
-              !filled
-                ? dark
-                  ? 'border border-[#FBFAF7]/20'
-                  : 'border border-[#1C1A17]/15'
-                : active
-                  ? dark
-                    ? 'bg-[#C9D3BC]'
-                    : 'bg-[#5E6E4F]'
-                  : 'bg-[#1C1A17]/20 max-lg:bg-[#5E6E4F]'
+              !filled ? 'border border-[#1C1A17]/15' : active ? 'bg-[#5E6E4F]' : 'bg-[#1C1A17]/20 max-lg:bg-[#5E6E4F]'
             }`}
             style={{ transitionDelay: active && filled ? `${order * 60}ms` : '0ms' }}
           />

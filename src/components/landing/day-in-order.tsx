@@ -22,8 +22,11 @@ const label = (minutes: number) => `${clock(minutes).time} ${clock(minutes).half
 
 const SLOW = 'duration-[1400ms] ease-[cubic-bezier(0.45,0,0.2,1)]';
 
-// Same files as the hero's house, so they usually come straight from the browser's cache.
-const srcSet = (layer: HouseLayer, ext: 'avif' | 'webp') => layer.widths.map((w) => `/hero/${layer.name}-${w}.${ext} ${w}w`).join(', ');
+// The hero's house rendered at twice the size, with everyday things around the rooms. Same crops as the hero's files, so
+// its layer geometry applies as is. The widths follow from it: full size, and 60% for phones and standard screens.
+const FULL = 2;
+const widths = (layer: HouseLayer) => [Math.round(layer.pxWidth * FULL * 0.6), layer.pxWidth * FULL];
+const srcSet = (layer: HouseLayer, ext: 'avif' | 'webp') => widths(layer).map((w) => `/day-house/${layer.name}-${w}.${ext} ${w}w`).join(', ');
 
 // Sun or moon on an oval path (--rx, --ry) around the house: 24 hours a lap, the sun on top at noon and the moon opposite.
 function Orb({ minutes, moon = false, className }: { minutes: MotionValue<number>; moon?: boolean; className: string }) {
@@ -31,17 +34,17 @@ function Orb({ minutes, moon = false, className }: { minutes: MotionValue<number
     const angle = (v / 1440) * 2 * Math.PI + (moon ? 0 : Math.PI);
     return `translate(calc(${Math.sin(angle).toFixed(4)} * var(--rx) - 50%), calc(${(-Math.cos(angle)).toFixed(4)} * var(--ry) - 50%))`;
   });
-  return <m.span className={`absolute top-[80%] left-1/2 rounded-full lg:top-[78%] lg:left-[71%] ${className}`} style={{ transform }} />;
+  return <m.span data-moon={moon || undefined} className={`absolute top-[80%] left-1/2 rounded-full lg:top-[78%] lg:left-[71%] ${className}`} style={{ transform }} />;
 }
 
 function Floor({ layer }: { layer: HouseLayer }) {
-  const sizes = `(min-width: 1024px) ${(0.72 * layer.width).toFixed(0)}vw, ${(1.32 * layer.width).toFixed(0)}vw`;
+  const sizes = `(min-width: 1024px) ${(1.04 * layer.width).toFixed(0)}vw, ${(1.65 * layer.width).toFixed(0)}vw`;
   return (
     <picture>
       <source type='image/avif' srcSet={srcSet(layer, 'avif')} sizes={sizes} />
       <source type='image/webp' srcSet={srcSet(layer, 'webp')} sizes={sizes} />
       <img
-        src={`/hero/${layer.name}-${layer.widths[1]}.webp`}
+        src={`/day-house/${layer.name}-${widths(layer)[0]}.webp`}
         alt=''
         width={layer.pxWidth}
         height={layer.pxHeight}
@@ -61,22 +64,23 @@ function House({ index }: { index: number }) {
   const { dark, lit, camera } = DAY_MOMENTS[index];
   // Phones: the house plays in its own window under the copy, so a close-up never runs over the text.
   return (
-    <div className='absolute inset-x-0 top-[max(45%,23rem)] bottom-0 overflow-hidden mask-[linear-gradient(transparent,black_14%)] lg:top-0 lg:mask-none' aria-hidden='true'>
+    <div className='absolute inset-x-0 top-[max(45%,23rem)] bottom-0 overflow-hidden mask-[linear-gradient(transparent,black_14%)] lg:top-0 lg:left-[37%] lg:mask-[linear-gradient(to_right,transparent,black_16%)]' aria-hidden='true'>
       <div
-        className={`absolute top-1/2 left-[3%] w-[118vw] origin-left will-change-transform motion-safe:transition-transform lg:top-[54%] lg:left-[42%] lg:w-[min(74vw,118svh)] ${SLOW}`}
-        style={{ aspectRatio: `${HERO_HOUSE.width} / ${HERO_HOUSE.height}`, transform: `translateY(${camera.y - 50}%) scale(${camera.scale})` }}
+        data-camera
+        className={`absolute top-1/2 left-1/2 w-[165vw] origin-top-left will-change-transform motion-safe:transition-transform lg:top-[54%] lg:w-[min(104vw,165svh)] ${SLOW}`}
+        style={{ aspectRatio: `${HERO_HOUSE.width} / ${HERO_HOUSE.height}`, transform: `scale(${camera.scale}) translate(${-camera.x}%, ${-camera.y}%)` }}
       >
         <div className='absolute inset-x-[6%] bottom-[-3%] h-[8%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(20,18,15,0.4),transparent)]' />
         {HERO_HOUSE.layers.map((layer) => (
           <Floor key={layer.name} layer={layer} />
         ))}
-        <div className={`absolute inset-0 brightness-[0.26] saturate-[0.6] transition-opacity ${SLOW}`} style={{ opacity: dark }}>
+        <div data-night-copy className={`absolute inset-0 brightness-[0.26] saturate-[0.6] transition-opacity ${SLOW}`} style={{ opacity: dark }}>
           {HERO_HOUSE.layers.map((layer) => (
             <Floor key={layer.name} layer={layer} />
           ))}
         </div>
         {DAY_ROOMS.map((room) => (
-          <div key={room.layer} className={`absolute inset-0 transition-opacity ${SLOW}`} style={{ clipPath: room.clip, opacity: lit.includes(room.layer) ? 1 : 0 }}>
+          <div key={room.layer} data-room={room.layer} className={`absolute inset-0 transition-opacity ${SLOW}`} style={{ clipPath: room.clip, opacity: lit.includes(room.layer) ? 1 : 0 }}>
             <Floor layer={HERO_HOUSE.layers.find((l) => l.name === room.layer)!} />
           </div>
         ))}
@@ -117,12 +121,16 @@ export function DayInOrder() {
         </m.p>
       </m.div>
 
-      {/* The tall track is the day; the panel stays pinned while it plays. */}
-      <div ref={trackRef} className='mt-12 h-[420svh] px-4 lg:mt-16'>
+      {/* The tall track is the day; the panel stays pinned while it plays. Each moment gets one full screen of scrolling. */}
+      <div ref={trackRef} className='relative mt-12 px-4 lg:mt-16' style={{ height: `${(LAST + 2) * 100}svh` }}>
+        {/* Where a flick comes to rest: the middle of each moment, never skipping one (snapping is switched on in index.css). */}
+        {DAY_MOMENTS.map((moment, i) => (
+          <div key={moment.minutes} data-stop className='pointer-events-none absolute left-0 h-px w-px snap-start snap-always' style={{ top: `${i * 100 + 50}svh` }} aria-hidden='true' />
+        ))}
         <div className={`sticky top-4 h-[calc(100svh-2rem)] overflow-hidden rounded-[28px] transition-colors ${SLOW} ${night ? 'text-[#FBFAF7]' : 'text-[#1C1A17]'}`}>
           <div className='absolute inset-0' aria-hidden='true'>
             {SKIES.map(([name, background]) => (
-              <div key={name} className={`absolute inset-0 transition-opacity ${SLOW}`} style={{ background, opacity: name === sky ? 1 : 0 }} />
+              <div key={name} data-sky={name} className={`absolute inset-0 transition-opacity ${SLOW}`} style={{ background, opacity: name === sky ? 1 : 0 }} />
             ))}
             <Orb
               minutes={minutes}
@@ -138,7 +146,7 @@ export function DayInOrder() {
           <House index={index} />
 
           <div className='relative flex h-full flex-col px-6 pt-24 pb-7 lg:w-[43%] lg:justify-center lg:px-12 lg:pt-20 lg:pb-24'>
-            <p className='flex items-baseline gap-2 font-medium tracking-[-0.055em] tabular-nums' aria-hidden='true'>
+            <p data-clock className='flex items-baseline gap-2 font-medium tracking-[-0.055em] tabular-nums' aria-hidden='true'>
               <m.span className='text-[76px] leading-none lg:text-[clamp(96px,10vw,152px)]'>{time}</m.span>
               <m.span className='text-[24px] tracking-[-0.03em] lg:text-[34px]'>{half}</m.span>
             </p>
@@ -148,6 +156,7 @@ export function DayInOrder() {
               {DAY_MOMENTS.map((moment, i) => (
                 <li
                   key={moment.minutes}
+                  data-active={i === index}
                   className={`motion-safe:transition-[opacity,translate] motion-safe:duration-700 motion-safe:ease-[cubic-bezier(0.16,1,0.3,1)] ${
                     i === index ? 'motion-safe:delay-200' : `opacity-0 ${i < index ? '-translate-y-4' : 'translate-y-4'}`
                   }`}

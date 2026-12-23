@@ -129,47 +129,6 @@ export const ROOMS = [
 ];
 export const ROOMS_START = 2;
 
-export const PRICING_HEADING = { eyebrow: 'Pricing', title: 'Simple packages,', accent: 'no surprises.' };
-export const PRICING_NOTE = { text: 'Not sure which fits? Your free walkthrough will tell you.', link: 'How it works', href: '#how-it-works' };
-export const RECURRING_DISCOUNT_LABEL = 'Save 15%';
-export const PRICING_PLANS = [
-  {
-    name: 'Single space',
-    blurb: 'One closet, pantry or set of drawers, done properly.',
-    oneTime: '$189',
-    recurring: '$160',
-    features: ['One space, up to 4 hours', 'Editing done with you', 'Labels and dividers included'],
-    scope: { cells: [5], label: 'One space' },
-    featured: false,
-  },
-  {
-    name: 'Reset',
-    blurb: 'Two or three spaces, plus a follow-up to fine-tune.',
-    oneTime: '$449',
-    recurring: '$382',
-    features: ['Up to 3 spaces', 'Follow-up visit included', 'Same organizer every time', 'Labels and dividers included'],
-    scope: { cells: [4, 5, 6], label: 'Up to three spaces' },
-    featured: true,
-  },
-  {
-    name: 'Whole home',
-    blurb: 'Every room and storage space, set up as one system.',
-    oneTime: '$1,249',
-    recurring: null,
-    features: ['All rooms and storage', 'Donation drop-off', 'Container shopping on request'],
-    scope: { cells: [4, 0, 5, 1, 6, 2, 7, 3], label: 'Every room' },
-    featured: false,
-  },
-] satisfies {
-  name: string;
-  blurb: string;
-  oneTime: string;
-  recurring: string | null;
-  features: string[];
-  scope: { cells: number[]; label: string };
-  featured: boolean;
-}[];
-
 export const REVIEWS_HEADING = { eyebrow: 'Reviews', title: 'Words', accent: 'from home.' };
 // highlight = the closing words of the quote that get the sage underline (must end the quote).
 export const REVIEWS = [
@@ -239,13 +198,6 @@ export const LINE_DRAW = {
   hidden: { scaleX: 0 },
   show: { scaleX: 1, transition: { duration: 0.9, ease: EASE_OUT } },
 } satisfies Variants;
-
-export const PRICE_SWAP = {
-  initial: { opacity: 0, y: 10 },
-  animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -10 },
-  transition: { duration: 0.18, ease: EASE_OUT },
-} as const;
 
 // One-time sweep of the before/after handle so visitors see it's draggable.
 export const BEFORE_AFTER_HINT = { keyframes: [BEFORE_AFTER_START, 32, 68, BEFORE_AFTER_START], duration: 1.8, delay: 0.3 };
