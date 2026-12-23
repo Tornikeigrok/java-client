@@ -1,0 +1,183 @@
+import { useRef, useState } from 'react';
+import { m, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react';
+import { FADE_UP, IN_VIEW, STAGGER } from './constants/landing-body-constants';
+import { DAY_HEADING, DAY_MOMENTS, DAY_ROOMS, DAY_SKIES, type Sky } from './constants/landing-day-constants';
+import { HERO_CTA, HERO_HOUSE, type HouseLayer } from './constants/landing-hero-constants';
+import { ArrowPillLink } from './utils/arrow-pill-link';
+
+const LAST = DAY_MOMENTS.length - 1;
+const SKIES = Object.entries(DAY_SKIES) as [Sky, string][];
+
+// Scroll to time of day: the clock runs between moments and rests for a stretch on each one.
+const REST = 0.3;
+const SCROLL_STOPS = DAY_MOMENTS.flatMap((_, i) => [i === 0 ? 0 : (i + REST) / (LAST + 1), i === LAST ? 1 : (i + 1 - REST) / (LAST + 1)]);
+const TIME_STOPS = DAY_MOMENTS.flatMap(({ minutes }) => [minutes, minutes]);
+
+const clock = (value: number) => {
+  const minutes = Math.round(value);
+  const h = Math.floor(minutes / 60);
+  return { time: `${((h + 11) % 12) + 1}:${String(minutes % 60).padStart(2, '0')}`, half: h < 12 ? 'am' : 'pm' };
+};
+const label = (minutes: number) => `${clock(minutes).time} ${clock(minutes).half}`;
+
+const SLOW = 'duration-[1400ms] ease-[cubic-bezier(0.45,0,0.2,1)]';
+
+// Same files as the hero's house, so they usually come straight from the browser's cache.
+const srcSet = (layer: HouseLayer, ext: 'avif' | 'webp') => layer.widths.map((w) => `/hero/${layer.name}-${w}.${ext} ${w}w`).join(', ');
+
+// Sun or moon on an oval path (--rx, --ry) around the house: 24 hours a lap, the sun on top at noon and the moon opposite.
+function Orb({ minutes, moon = false, className }: { minutes: MotionValue<number>; moon?: boolean; className: string }) {
+  const transform = useTransform(minutes, (v) => {
+    const angle = (v / 1440) * 2 * Math.PI + (moon ? 0 : Math.PI);
+    return `translate(calc(${Math.sin(angle).toFixed(4)} * var(--rx) - 50%), calc(${(-Math.cos(angle)).toFixed(4)} * var(--ry) - 50%))`;
+  });
+  return <m.span className={`absolute top-[80%] left-1/2 rounded-full lg:top-[78%] lg:left-[71%] ${className}`} style={{ transform }} />;
+}
+
+function Floor({ layer }: { layer: HouseLayer }) {
+  const sizes = `(min-width: 1024px) ${(0.72 * layer.width).toFixed(0)}vw, ${(1.32 * layer.width).toFixed(0)}vw`;
+  return (
+    <picture>
+      <source type='image/avif' srcSet={srcSet(layer, 'avif')} sizes={sizes} />
+      <source type='image/webp' srcSet={srcSet(layer, 'webp')} sizes={sizes} />
+      <img
+        src={`/hero/${layer.name}-${layer.widths[1]}.webp`}
+        alt=''
+        width={layer.pxWidth}
+        height={layer.pxHeight}
+        loading='lazy'
+        decoding='async'
+        draggable={false}
+        className='absolute h-auto select-none'
+        style={{ left: `${layer.left}%`, top: `${layer.top}%`, width: `${layer.width}%` }}
+      />
+    </picture>
+  );
+}
+
+// The house by day, a night copy faded over it, then each floor's rooms lit on top. Only opacity and transform change.
+// It is laid out at its closest size and scaled down from there, so it stays sharp wherever the camera is.
+function House({ index }: { index: number }) {
+  const { dark, lit, camera } = DAY_MOMENTS[index];
+  // Phones: the house plays in its own window under the copy, so a close-up never runs over the text.
+  return (
+    <div className='absolute inset-x-0 top-[max(45%,23rem)] bottom-0 overflow-hidden mask-[linear-gradient(transparent,black_14%)] lg:top-0 lg:mask-none' aria-hidden='true'>
+      <div
+        className={`absolute top-1/2 left-[3%] w-[118vw] origin-left will-change-transform motion-safe:transition-transform lg:top-[54%] lg:left-[42%] lg:w-[min(74vw,118svh)] ${SLOW}`}
+        style={{ aspectRatio: `${HERO_HOUSE.width} / ${HERO_HOUSE.height}`, transform: `translateY(${camera.y - 50}%) scale(${camera.scale})` }}
+      >
+        <div className='absolute inset-x-[6%] bottom-[-3%] h-[8%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(20,18,15,0.4),transparent)]' />
+        {HERO_HOUSE.layers.map((layer) => (
+          <Floor key={layer.name} layer={layer} />
+        ))}
+        <div className={`absolute inset-0 brightness-[0.26] saturate-[0.6] transition-opacity ${SLOW}`} style={{ opacity: dark }}>
+          {HERO_HOUSE.layers.map((layer) => (
+            <Floor key={layer.name} layer={layer} />
+          ))}
+        </div>
+        {DAY_ROOMS.map((room) => (
+          <div key={room.layer} className={`absolute inset-0 transition-opacity ${SLOW}`} style={{ clipPath: room.clip, opacity: lit.includes(room.layer) ? 1 : 0 }}>
+            <Floor layer={HERO_HOUSE.layers.find((l) => l.name === room.layer)!} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function DayInOrder() {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  const { scrollYProgress } = useScroll({ target: trackRef, offset: ['start start', 'end end'] });
+
+  // Re-renders only when the day reaches a new moment; the clock and the sun follow the scroll without React.
+  useMotionValueEvent(scrollYProgress, 'change', (p) => setIndex(Math.min(LAST, Math.floor(p * (LAST + 1)))));
+  const minutes = useTransform(scrollYProgress, SCROLL_STOPS, TIME_STOPS);
+  const time = useTransform(minutes, (v) => clock(v).time);
+  const half = useTransform(minutes, (v) => clock(v).half);
+
+  const { sky } = DAY_MOMENTS[index];
+  const night = sky === 'night';
+
+  return (
+    <section id='ordinary-day' aria-labelledby='ordinary-day-title' className='pt-28 pb-28 lg:pt-36 lg:pb-36'>
+      <m.div {...IN_VIEW} variants={STAGGER} className='mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-6 px-6 lg:px-10'>
+        <div>
+          <m.p variants={FADE_UP} className='text-[13px] font-semibold tracking-[0.18em] text-[#5E6E4F] uppercase'>
+            {DAY_HEADING.eyebrow}
+          </m.p>
+          <m.h2 id='ordinary-day-title' variants={FADE_UP} className='mt-4 text-[44px] leading-[0.95] font-medium tracking-[-0.045em] text-[#1C1A17] sm:text-[52px] lg:text-[56px]'>
+            {DAY_HEADING.title}{' '}
+            <br />
+            <em className='font-serif font-normal tracking-[-0.01em] text-[#5E6E4F]'>{DAY_HEADING.accent}</em>
+          </m.h2>
+        </div>
+        <m.p variants={FADE_UP} className='max-w-xs text-[17px] leading-relaxed text-[#2E2B26]'>
+          {DAY_HEADING.aside}
+        </m.p>
+      </m.div>
+
+      {/* The tall track is the day; the panel stays pinned while it plays. */}
+      <div ref={trackRef} className='mt-12 h-[420svh] px-4 lg:mt-16'>
+        <div className={`sticky top-4 h-[calc(100svh-2rem)] overflow-hidden rounded-[28px] transition-colors ${SLOW} ${night ? 'text-[#FBFAF7]' : 'text-[#1C1A17]'}`}>
+          <div className='absolute inset-0' aria-hidden='true'>
+            {SKIES.map(([name, background]) => (
+              <div key={name} className={`absolute inset-0 transition-opacity ${SLOW}`} style={{ background, opacity: name === sky ? 1 : 0 }} />
+            ))}
+            <Orb
+              minutes={minutes}
+              className='size-16 bg-[#FFF6DF] shadow-[0_0_90px_40px_rgba(255,232,186,0.75)] [--rx:20svh] [--ry:33svh] lg:size-28 lg:[--rx:44svh] lg:[--ry:64svh]'
+            />
+            <Orb
+              minutes={minutes}
+              moon
+              className={`size-10 bg-[#EEF0E8] shadow-[0_0_70px_18px_rgba(226,232,224,0.28)] transition-opacity [--rx:20svh] [--ry:33svh] lg:size-[72px] lg:[--rx:62svh] lg:[--ry:62svh] ${SLOW} ${night ? '' : 'opacity-0'}`}
+            />
+          </div>
+
+          <House index={index} />
+
+          <div className='relative flex h-full flex-col px-6 pt-24 pb-7 lg:w-[43%] lg:justify-center lg:px-12 lg:pt-20 lg:pb-24'>
+            <p className='flex items-baseline gap-2 font-medium tracking-[-0.055em] tabular-nums' aria-hidden='true'>
+              <m.span className='text-[76px] leading-none lg:text-[clamp(96px,10vw,152px)]'>{time}</m.span>
+              <m.span className='text-[24px] tracking-[-0.03em] lg:text-[34px]'>{half}</m.span>
+            </p>
+
+            {/* Every moment shares one grid cell: all the copy stays in the page and nothing changes height. */}
+            <ol className='mt-4 grid lg:mt-8 [&>*]:col-start-1 [&>*]:row-start-1'>
+              {DAY_MOMENTS.map((moment, i) => (
+                <li
+                  key={moment.minutes}
+                  className={`motion-safe:transition-[opacity,translate] motion-safe:duration-700 motion-safe:ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    i === index ? 'motion-safe:delay-200' : `opacity-0 ${i < index ? '-translate-y-4' : 'translate-y-4'}`
+                  }`}
+                >
+                  <time className='sr-only'>{label(moment.minutes)}</time>
+                  <h3 className='font-serif text-[34px] leading-[1.02] tracking-[-0.015em] text-balance lg:text-[clamp(40px,3.9vw,58px)]'>{moment.title}</h3>
+                  <p className='mt-3 max-w-sm text-[16px] leading-relaxed opacity-80 lg:mt-5 lg:text-[17px]'>{moment.body}</p>
+                  {i === LAST && (
+                    <div className='mt-5 lg:mt-8' inert={i !== index}>
+                      <ArrowPillLink to={HERO_CTA.to} tone='light'>
+                        {HERO_CTA.label}
+                      </ArrowPillLink>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+
+            <div className='absolute bottom-10 left-12 hidden w-72 lg:block' aria-hidden='true'>
+              <div className='relative h-px bg-current/25'>
+                <m.div className='absolute inset-0 origin-left bg-current' style={{ scaleX: scrollYProgress }} />
+              </div>
+              <p className='mt-3 flex justify-between text-[12px] tabular-nums opacity-70'>
+                <span>{label(DAY_MOMENTS[0].minutes)}</span>
+                <span>{label(DAY_MOMENTS[LAST].minutes)}</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

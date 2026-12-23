@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  AnimatePresence,
   LazyMotion,
   MotionConfig,
   m,
@@ -26,11 +25,7 @@ import {
   FADE_UP,
   IN_VIEW,
   LINE_DRAW,
-  PRICE_SWAP,
-  PRICING_HEADING,
-  PRICING_NOTE,
-  PRICING_PLANS,
-  RECURRING_DISCOUNT_LABEL,
+  PRICING_EXTRAS,
   REVIEWS,
   REVIEWS_HEADING,
   REVIEW_AUTOPLAY_MS,
@@ -45,8 +40,8 @@ import {
   type Photo,
 } from './constants/landing-body-constants';
 import { HERO_CTA } from './constants/landing-hero-constants';
+import { DayInOrder } from './day-in-order';
 import { HowItWorks } from './how-it-works';
-import { ArrowPillLink } from './utils/arrow-pill-link';
 
 const loadMotionFeatures = () => import('./utils/motion-features').then((mod) => mod.default);
 
@@ -145,7 +140,7 @@ function Services() {
         <m.div variants={LINE_DRAW} className='mt-12 h-px origin-left bg-[#1C1A17]/15' aria-hidden='true' />
       </m.div>
 
-      <m.div {...IN_VIEW} variants={STAGGER} className='relative mt-6' onPointerLeave={() => setActive(featured)}>
+      <m.div id='pricing' {...IN_VIEW} variants={STAGGER} className='relative mt-6 scroll-mt-28' onPointerLeave={() => setActive(featured)}>
         <m.div
           variants={FADE_IN}
           className='pointer-events-none absolute inset-y-0 left-0 hidden w-1/3 rounded-[24px] bg-[#E6E7D7] motion-safe:transition-[translate] motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.16,1,0.3,1)] lg:block'
@@ -199,6 +194,14 @@ function Services() {
           })}
         </ul>
       </m.div>
+
+      <ul className='mt-6 flex flex-wrap gap-x-12 gap-y-3 border-t border-[#1C1A17]/12 pt-6 text-[15px] text-[#4A463F] lg:px-8'>
+        {PRICING_EXTRAS.map((extra) => (
+          <li key={extra.label}>
+            <span className='font-medium text-[#1C1A17]'>{extra.label}</span> {extra.text}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -508,127 +511,6 @@ function RoomChecklist() {
   );
 }
 
-const BILLING = [
-  { label: 'Recurring', value: true },
-  { label: 'One-time', value: false },
-];
-
-function Pricing() {
-  const [recurring, setRecurring] = useState(true);
-
-  return (
-    <section id='pricing' aria-labelledby='pricing-title' className={`${SECTION} py-28 lg:py-36`}>
-      <m.div {...IN_VIEW} variants={STAGGER} className='flex flex-wrap items-end justify-between gap-8'>
-        <div>
-          <m.p variants={FADE_UP} className='text-[13px] font-semibold tracking-[0.18em] text-[#5E6E4F] uppercase'>
-            {PRICING_HEADING.eyebrow}
-          </m.p>
-          <m.h2 id='pricing-title' variants={FADE_UP} className='mt-4 text-[44px] leading-[0.95] font-medium tracking-[-0.045em] text-[#1C1A17] sm:text-[52px] lg:text-[56px]'>
-            {PRICING_HEADING.title}{' '}
-            <br />
-            <em className={`${SERIF} font-normal tracking-[-0.01em] text-[#5E6E4F]`}>{PRICING_HEADING.accent}</em>
-          </m.h2>
-        </div>
-
-        <m.div variants={FADE_UP} role='radiogroup' aria-label='Billing' className='relative grid grid-cols-2 rounded-full bg-[#F1ECE3] p-1'>
-          <span
-            className='absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-[#FBFAF7] shadow-[0_2px_8px_rgba(28,26,23,0.1)] motion-safe:transition-[translate] motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.16,1,0.3,1)]'
-            style={{ translate: recurring ? '0 0' : '100% 0' }}
-            aria-hidden='true'
-          />
-          {BILLING.map((opt) => (
-            <button
-              key={opt.label}
-              type='button'
-              role='radio'
-              aria-checked={recurring === opt.value}
-              onClick={() => setRecurring(opt.value)}
-              className={`relative flex h-10 items-center justify-center gap-2 rounded-full px-5 text-[14px] transition-colors ${
-                recurring === opt.value ? 'text-[#1C1A17]' : 'text-[#7A7368] hover:text-[#1C1A17]'
-              }`}
-            >
-              {opt.label}
-              {opt.value && <span className='rounded-full bg-[#DDE3D3] px-2 py-0.5 text-[11px] font-medium text-[#3E4A34]'>{RECURRING_DISCOUNT_LABEL}</span>}
-            </button>
-          ))}
-        </m.div>
-      </m.div>
-
-      <m.ul
-        {...IN_VIEW}
-        variants={STAGGER}
-        className='-mx-6 mt-12 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 pb-2 [scrollbar-width:none] lg:mx-0 lg:grid lg:snap-none lg:grid-cols-3 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden'
-      >
-        {PRICING_PLANS.map((plan) => {
-          const discounted = recurring && plan.recurring;
-          const price = discounted ? plan.recurring : plan.oneTime;
-          const dark = plan.featured;
-          return (
-            <m.li
-              key={plan.name}
-              variants={FADE_UP}
-              className={`relative flex w-[85%] max-w-[380px] shrink-0 snap-start flex-col rounded-[24px] p-6 sm:p-8 lg:w-auto lg:max-w-none lg:p-8 ${
-                dark ? 'bg-[#1C1A17] text-[#FBFAF7] max-lg:order-first' : 'bg-[#F1ECE3] text-[#1C1A17]'
-              }`}
-            >
-              <div className='flex items-start justify-between gap-4'>
-                <div className='flex flex-col gap-2'>
-                  <ScopePlan cells={plan.scope.cells} active dark={dark} />
-                  <span className={`text-[12px] ${dark ? 'text-[#FBFAF7]/55' : 'text-[#7A7368]'}`}>{plan.scope.label}</span>
-                </div>
-                {dark && (
-                  <span className='rounded-full bg-[#C9D3BC] px-3 py-1 text-[11px] font-semibold tracking-wide text-[#1C1A17] uppercase'>Most booked</span>
-                )}
-              </div>
-
-              <h3 className='mt-8 text-[26px] leading-none font-medium tracking-[-0.04em] lg:text-[28px]'>{plan.name}</h3>
-              <p className={`mt-3 text-[14px] leading-relaxed ${dark ? 'text-[#FBFAF7]/70' : 'text-[#4A463F]'}`}>{plan.blurb}</p>
-
-              <div className='mt-6 flex items-baseline gap-2'>
-                <AnimatePresence mode='wait' initial={false}>
-                  <m.span key={price} {...PRICE_SWAP} className='inline-block text-[44px] leading-none font-medium tracking-[-0.045em] tabular-nums lg:text-[48px]'>
-                    {price}
-                  </m.span>
-                </AnimatePresence>
-                <span className={`text-[14px] ${dark ? 'text-[#FBFAF7]/55' : 'text-[#7A7368]'}`}>{discounted ? '/ visit' : 'one visit'}</span>
-              </div>
-              <p className={`mt-2 h-5 text-[13px] ${dark ? 'text-[#FBFAF7]/45' : 'text-[#7A7368]'}`}>
-                {discounted && (
-                  <>
-                    <s>{plan.oneTime}</s> one-time
-                  </>
-                )}
-              </p>
-
-              <ul className={`mt-5 flex flex-col gap-2.5 border-t pt-5 ${dark ? 'border-[#FBFAF7]/12' : 'border-[#1C1A17]/12'}`}>
-                {plan.features.map((f) => (
-                  <li key={f} className={`flex items-center gap-3 text-[14px] ${dark ? 'text-[#FBFAF7]/85' : 'text-[#2E2B26]'}`}>
-                    <CheckIcon className={`size-4 shrink-0 ${dark ? 'text-[#C9D3BC]' : 'text-[#5E6E4F]'}`} />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-
-              <div className='mt-8 lg:mt-auto lg:pt-8'>
-                <ArrowPillLink to='/book' tone={dark ? 'light' : 'dark'}>
-                  Book {plan.name}
-                </ArrowPillLink>
-              </div>
-            </m.li>
-          );
-        })}
-      </m.ul>
-
-      <p className='mt-10 text-[15px] text-[#4A463F]'>
-        {PRICING_NOTE.text}{' '}
-        <a href={PRICING_NOTE.href} className='text-[#1C1A17] underline underline-offset-4 hover:text-[#5E6E4F]'>
-          {PRICING_NOTE.link}
-        </a>
-      </p>
-    </section>
-  );
-}
-
 function Reviews() {
   const [active, setActive] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
@@ -819,7 +701,7 @@ export const LandingBody = () => {
         <BeforeAfter />
         <HowItWorks />
         <RoomChecklist />
-        <Pricing />
+        <DayInOrder />
         <Reviews />
         <Faq />
       </MotionConfig>

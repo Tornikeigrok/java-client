@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<defs>
+<linearGradient id="w" x1="0" x2="1"><stop offset="0" stop-color="#C79C70"/><stop offset=".45" stop-color="#E3C09A"/><stop offset="1" stop-color="#C2966A"/></linearGradient>
+<linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#4A2F17" stop-opacity=".28"/></linearGradient>
+</defs>
+<path d="M20 112h160v20H20z" fill="#7D5A3A"/>
+<g fill="none" stroke-linecap="round">
+<g stroke="#23211E" stroke-width="7"><path d="M36 128c-14-60 58-84 74-40s-46 60-52 22 60-64 92-28 18 48 6 48"/></g><path d="M38 122c-10-52 54-72 68-34" stroke="#5B5750" stroke-width="1.6"/>
+<g stroke="#CFC8BA" stroke-width="7.5"><path d="M70 130c-16-46 14-86 48-74s34 66 4 72-38-40-6-52"/></g><g stroke="#F6F2E9" stroke-width="4.5"><path d="M70 130c-16-46 14-86 48-74s34 66 4 72-38-40-6-52"/></g>
+<path d="M96 130c-6-34 30-58 54-40s22 40 10 42" stroke="#6F7F5E" stroke-width="6.5"/><path d="M96 126c-4-32 30-52 52-36" stroke="#A9B892" stroke-width="1.6"/>
+<path d="M54 130c-8-24 2-46 26-44s36 30 28 46" stroke="#5F6E77" stroke-width="6.5"/><path d="M53 122c-4-20 6-34 24-34" stroke="#A7B4BA" stroke-width="1.5"/>
+</g>
+<path d="M14 124h172l-5 76H19z" fill="url(#w)"/><path d="M14 124h172l-5 76H19z" fill="url(#d)"/><path d="M14 124h172l-.6 7H14.6z" fill="#EFD3B1"/>
+<path d="M22 150q80-5 158 1M24 178q60 5 152-1M60 164q40-4 78 1" stroke="#A97C50" stroke-width=".9" fill="none" opacity=".6"/>
+<rect x="72" y="150" width="56" height="26" rx="2" fill="#A5794D"/><rect x="74.5" y="152.5" width="51" height="21" rx="1" fill="#FBF6EC"/><path d="M93 158.5q1-4 6.5-4t6.5 4.2c0 4-6 3.6-6 7.3M100 169.6v.3" stroke="#3B3833" stroke-width="2" stroke-linecap="round" fill="none"/>
+<path d="M160 128c-8-14 4-20 6-6v34" stroke="#CFC8BA" stroke-width="7" fill="none"/><path d="M160 128c-8-14 4-20 6-6v34" stroke="#F6F2E9" stroke-width="4.3" fill="none"/>
+<path d="M159 154h14v17q0 3-3 3h-8q-3 0-3-3z" fill="#F6F2E9" stroke="#CFC8BA"/><path d="M161.5 174h9v9h-9z" fill="#A9ADAE"/><path d="M163.5 177h1.8v2.5h-1.8zM167 177h1.8v2.5H167z" fill="#55595A"/>
+</svg>

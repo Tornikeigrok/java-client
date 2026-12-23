@@ -45,6 +45,12 @@ export const SERVICES = [
   featured: boolean;
 }[];
 
+// The prices the three services don't cover, listed under them. The header's Pricing link lands on the services.
+export const PRICING_EXTRAS = [
+  { label: 'Reset, $449.', text: 'Two or three spaces, with a follow-up visit included.' },
+  { label: 'Save 15% on recurring visits.', text: 'Any service except whole home.' },
+];
+
 // The same photo at several widths; the browser downloads only the one that fits the screen.
 // sizes = how wide the whole image is drawn: twice the frame, since each side shows half of it.
 const PANTRY_PHOTO = {

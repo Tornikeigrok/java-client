@@ -1,0 +1,84 @@
+// Copy + data for "An ordinary day, in order.": one day in the hero's house, played by scrolling.
+import type { HouseLayer } from './landing-hero-constants';
+
+export const DAY_HEADING = {
+  eyebrow: 'Life after a visit',
+  title: 'An ordinary day,',
+  accent: 'in order.',
+  aside: 'You won’t think about being organized. You’ll notice what stops happening.',
+};
+
+export type Sky = 'dawn' | 'day' | 'dusk' | 'night';
+type Moment = {
+  minutes: number;
+  title: string;
+  body: string;
+  sky: Sky;
+  // How dark the house is outside the lit rooms, 0 to 1.
+  dark: number;
+  lit: HouseLayer['name'][];
+  // Where the camera sits: 1 is closest. y moves the house, in % of its own height.
+  camera: { scale: number; y: number };
+};
+
+export const DAY_MOMENTS: Moment[] = [
+  {
+    minutes: 6 * 60 + 45,
+    title: 'You’re dressed before the coffee’s ready.',
+    body: 'Everything in the closet fits, and you can see all of it at once.',
+    sky: 'dawn',
+    dark: 0.62,
+    lit: ['floor-3'],
+    camera: { scale: 1, y: 17 },
+  },
+  {
+    minutes: 7 * 60 + 30,
+    title: 'Every lunchbox has its lid.',
+    body: 'Boxes and lids share one drawer, and the pantry shows you what’s running low.',
+    sky: 'day',
+    dark: 0.22,
+    lit: ['floor-2'],
+    camera: { scale: 1, y: -4 },
+  },
+  {
+    minutes: 13 * 60,
+    title: 'Someone drops by. You just open the door.',
+    body: 'No five-minute panic. The surfaces are clear because everything on them has somewhere else to be.',
+    sky: 'day',
+    dark: 0,
+    lit: [],
+    camera: { scale: 0.72, y: 0 },
+  },
+  {
+    minutes: 18 * 60 + 40,
+    title: 'Ten minutes, and the day is put away.',
+    body: 'Toys, mail and remotes each have a basket. Everyone in the house knows which.',
+    sky: 'dusk',
+    dark: 0.6,
+    lit: ['floor-1', 'floor-2'],
+    camera: { scale: 1, y: -21 },
+  },
+  {
+    minutes: 22 * 60 + 15,
+    title: 'Nothing left on the list.',
+    body: 'Lights out downstairs. Tomorrow already knows where everything is.',
+    sky: 'night',
+    dark: 1,
+    lit: ['floor-3'],
+    camera: { scale: 0.72, y: 0 },
+  },
+];
+
+// The inside of each floor, in % of the whole house: only this part lights up, never the outer walls.
+export const DAY_ROOMS: { layer: HouseLayer['name']; clip: string }[] = [
+  { layer: 'floor-1', clip: 'polygon(2% 60%, 83% 60%, 83% 100%, 2% 100%)' },
+  { layer: 'floor-2', clip: 'polygon(4.8% 30%, 83% 30%, 83% 75%, 4.8% 75%)' },
+  { layer: 'floor-3', clip: 'polygon(6.4% 0, 83% 0, 83% 50%, 6.4% 50%)' },
+];
+
+export const DAY_SKIES: Record<Sky, string> = {
+  dawn: 'linear-gradient(#CBD3D8, #E9DCD0 45%, #F5DFC6)',
+  day: 'linear-gradient(#DFE5DC, #EDEEE2 50%, #F4F0E5)',
+  dusk: 'linear-gradient(#B7A5A6, #DDB197 48%, #F0CFA6)',
+  night: 'linear-gradient(#10161C, #1C252B 55%, #2F3936)',
+};

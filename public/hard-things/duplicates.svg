@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<defs>
+<linearGradient id="c" x1="0" x2="1"><stop offset="0" stop-color="#BFB39E"/><stop offset=".3" stop-color="#FBF7EE"/><stop offset=".65" stop-color="#EBE2D2"/><stop offset="1" stop-color="#AFA28B"/></linearGradient>
+<linearGradient id="w" x1="0" x2="1"><stop offset="0" stop-color="#B98757"/><stop offset=".45" stop-color="#E5BF94"/><stop offset="1" stop-color="#B98757"/></linearGradient>
+<linearGradient id="k" x1="0" x2="1"><stop offset="0" stop-color="#8D613A"/><stop offset=".45" stop-color="#C5966A"/><stop offset="1" stop-color="#8D613A"/></linearGradient>
+<g id="s"><path d="M-3.5 120L-3 58h6l.5 62z"/><path d="M-3 60C-5 50-14 48-14 36L-12 6q0-4 4-4H8q4 0 4 4l2 30c0 12-9 14-11 24z"/></g>
+<g id="h" fill="none" stroke="#7A5230" stroke-width="2.4" stroke-linecap="round"><path d="M-5 13v21M0 13v23M5 13v21"/></g>
+</defs>
+<ellipse cx="100" cy="112" rx="46" ry="8" fill="#6B5F4C"/>
+<g transform="translate(74 6) rotate(-16 0 120)" fill="url(#k)"><use href="#s"/></g>
+<g transform="translate(126 4) rotate(17 0 120)" fill="url(#k)"><use href="#s"/><use href="#h"/></g>
+<g transform="translate(100 -1)" fill="url(#k)"><use href="#s"/></g>
+<g transform="translate(86 16) rotate(-7 0 120)" fill="url(#w)"><use href="#s"/><use href="#h"/></g>
+<g transform="translate(115 17) rotate(8 0 120)" fill="url(#w)"><use href="#s"/></g>
+<path d="M54 112a46 8 0 0 0 92 0l-4 78q-.6 10-10 10H68q-9.4 0-10-10z" fill="url(#c)"/><path d="M54 112a46 8 0 0 0 92 0" fill="none" stroke="#FFFDF8" stroke-width="3"/>
+<path d="M56.5 152q43.5 9 87 0l-.6 11q-43 9-85.8 0z" fill="#A9B892" opacity=".85"/>
+</svg>
