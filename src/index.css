@@ -36,6 +36,9 @@
   line-gap-override: 0%;
 }
 
+/* A desktop layout on a short screen, such as a laptop: for tightening columns that must fit without scrolling. */
+@custom-variant short (@media (min-width: 64rem) and (max-height: 860px));
+
 @theme {
   --font-serif: 'Instrument Serif', 'Instrument Serif Fallback', serif;
 
@@ -94,6 +97,12 @@
   }
   @keyframes rule-y {
     from { transform: scaleY(0); }
+  }
+
+  /* Room selection: a line of type rises into view from behind its own bottom edge (the parent clips it). Transform only. */
+  --animate-rise-in: rise-in 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  @keyframes rise-in {
+    from { transform: translateY(115%); }
   }
 
   /* Reviews: the active segment fills over the autoplay time (set inline); its animationend shows the next review. */
