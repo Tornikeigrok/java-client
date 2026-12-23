@@ -110,10 +110,12 @@ describe('DayInOrder: scrolling through the day', () => {
         expect(stops.map((stop) => parseFloat(stop.style.top) / distance)).toEqual(DAY_MOMENTS.map((_, i) => at(i)));
     });
 
-    it('shows the moon only at night', () => {
+    it('shows the moon and clouds only at night', () => {
         DAY_MOMENTS.forEach((moment, i) => {
             scrollTo(at(i));
-            expect(query('[data-moon]').classList.contains('opacity-0')).toBe(moment.sky !== 'night');
+            for (const part of ['[data-moon]', '[data-clouds]']) {
+                expect(query(part).classList.contains('opacity-0')).toBe(moment.sky !== 'night');
+            }
         });
     });
 });
@@ -174,7 +176,7 @@ describe('DayInOrder: house images', () => {
     it('draw every layer of the house by day and by night', () => {
         const night = query('[data-night-copy]').querySelectorAll('img');
         expect(night).toHaveLength(HERO_HOUSE.layers.length);
-        expect(images()).toHaveLength(HERO_HOUSE.layers.length * 2 + DAY_ROOMS.length);
+        expect(query('[data-camera]').querySelectorAll('img')).toHaveLength(HERO_HOUSE.layers.length * 2 + DAY_ROOMS.length);
     });
 
     it('all point to files that exist in /public', () => {

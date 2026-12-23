@@ -82,3 +82,21 @@ export const DAY_SKIES: Record<Sky, string> = {
   dusk: 'linear-gradient(#B7A5A6, #DDB197 48%, #F0CFA6)',
   night: 'linear-gradient(#10161C, #1C252B 55%, #2F3936)',
 };
+
+// One soft night cloud, as overlapping puffs: [cx, cy, rx, ry] in a 400 x 120 box.
+export const CLOUD_PUFFS = [
+  [120, 72, 120, 13],
+  [168, 56, 84, 22],
+  [205, 66, 110, 19],
+  [246, 48, 70, 15],
+  [290, 60, 108, 12],
+  [232, 84, 92, 8],
+  [70, 58, 58, 7],
+];
+
+// Where that cloud sits, how big and how faint. Phones keep to the sky under the copy.
+export const CLOUD_SPOTS = [
+  'top-[49%] left-[17%] w-44 opacity-70 lg:top-[21%] lg:left-[43.5%] lg:w-[17vw]',
+  'top-[45%] left-[58%] w-32 -scale-x-100 opacity-40 lg:top-[12%] lg:left-[57%] lg:w-[12vw]',
+  'hidden opacity-35 lg:top-[14%] lg:left-[82%] lg:block lg:w-[13vw]',
+];

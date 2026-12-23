@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { m, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react';
 import { FADE_UP, IN_VIEW, STAGGER } from './constants/landing-body-constants';
-import { DAY_HEADING, DAY_MOMENTS, DAY_ROOMS, DAY_SKIES, type Sky } from './constants/landing-day-constants';
+import { CLOUD_PUFFS, CLOUD_SPOTS, DAY_HEADING, DAY_MOMENTS, DAY_ROOMS, DAY_SKIES, type Sky } from './constants/landing-day-constants';
 import { HERO_CTA, HERO_HOUSE, type HouseLayer } from './constants/landing-hero-constants';
 import { ArrowPillLink } from './utils/arrow-pill-link';
 
@@ -35,6 +35,31 @@ function Orb({ minutes, moon = false, className }: { minutes: MotionValue<number
     return `translate(calc(${Math.sin(angle).toFixed(4)} * var(--rx) - 50%), calc(${(-Math.cos(angle)).toFixed(4)} * var(--ry) - 50%))`;
   });
   return <m.span data-moon={moon || undefined} className={`absolute top-[80%] left-1/2 rounded-full lg:top-[78%] lg:left-[71%] ${className}`} style={{ transform }} />;
+}
+
+// A few small, faint clouds near the moon. Soft gradients rather than blur filters, so they cost next to nothing to paint.
+function Clouds({ night }: { night: boolean }) {
+  return (
+    <div data-clouds className={`absolute inset-0 text-[#C9D3D6] transition-opacity ${SLOW} ${night ? '' : 'opacity-0'}`}>
+      <svg className='absolute size-0'>
+        <radialGradient id='cloud-puff'>
+          <stop stopColor='currentColor' stopOpacity='0.5' />
+          <stop offset='0.5' stopColor='currentColor' stopOpacity='0.2' />
+          <stop offset='1' stopColor='currentColor' stopOpacity='0' />
+        </radialGradient>
+        <symbol id='cloud' viewBox='0 0 400 120'>
+          {CLOUD_PUFFS.map(([cx, cy, rx, ry]) => (
+            <ellipse key={cx} cx={cx} cy={cy} rx={rx} ry={ry} fill='url(#cloud-puff)' />
+          ))}
+        </symbol>
+      </svg>
+      {CLOUD_SPOTS.map((spot) => (
+        <svg key={spot} viewBox='0 0 400 120' className={`absolute ${spot}`}>
+          <use href='#cloud' />
+        </svg>
+      ))}
+    </div>
+  );
 }
 
 function Floor({ layer }: { layer: HouseLayer }) {
@@ -141,6 +166,7 @@ export function DayInOrder() {
               moon
               className={`size-10 bg-[#EEF0E8] shadow-[0_0_70px_18px_rgba(226,232,224,0.28)] transition-opacity [--rx:20svh] [--ry:33svh] lg:size-[72px] lg:[--rx:62svh] lg:[--ry:62svh] ${SLOW} ${night ? '' : 'opacity-0'}`}
             />
+            <Clouds night={night} />
           </div>
 
           <House index={index} />
