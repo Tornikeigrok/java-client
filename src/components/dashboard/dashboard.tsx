@@ -1,9 +1,9 @@
-import { DashboardHeader } from './components/dashboard-header';
+import { DashboardWelcome } from './components/dashboard-welcome';
 
 export const Dashboard = () => {
   return (
-    <div className='min-h-screen bg-[#FBFAF7]'>
-      
-    </div>
+    <main className='min-h-screen bg-[#FBFAF7]'>
+      <DashboardWelcome />
+    </main>
   );
 };
