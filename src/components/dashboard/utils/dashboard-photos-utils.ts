@@ -1,5 +1,14 @@
 import { z } from 'zod';
-import { MAX_PHOTO_MB, MAX_ROOM_PHOTOS, MAX_TOTAL_MB, PHOTO_ERRORS, PHOTO_TYPES, PREVIEW_MAX_SIDE } from '../constants/dashboard-photos-constants';
+import {
+  MAX_PHOTO_MB,
+  MAX_ROOM_PHOTOS,
+  MAX_TOTAL_MB,
+  PHOTO_ERRORS,
+  PHOTO_TYPES,
+  PREVIEW_MAX_SIDE,
+  UPLOAD_MAX_SIDE,
+  UPLOAD_QUALITY,
+} from '../constants/dashboard-photos-constants';
 
 const MB = 1024 * 1024;
 
@@ -21,7 +30,7 @@ export const roomPhotosSchema = z
 
 export interface Photo {
   id: string;
-  /** The original, for uploading. */
+  /** What gets uploaded: the original, until its smaller copy is ready. */
   file: File;
   /** Width / height. A guess until the preview is ready. */
   ratio: number;
@@ -52,22 +61,36 @@ export function pickPhotos(files: File[], current: Photo[]) {
   return { added, message: [...problems].join(' ') };
 }
 
-/** Draws a small copy of a photo, or gives null if it can't be opened. A data URL, so there's nothing to clean up. */
-export async function makePreview(file: File): Promise<Required<Pick<Photo, 'preview' | 'ratio'>> | null> {
+function drawCopy(bitmap: ImageBitmap, maxSide: number) {
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const pen = canvas.getContext('2d')!;
+  pen.fillStyle = '#FFFFFF'; // JPEG has no transparency: without this, see-through PNGs turn black
+  pen.fillRect(0, 0, canvas.width, canvas.height);
+  pen.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+/** A smaller JPEG to upload, or the original if that's already the lighter one. */
+async function shrink(file: File, bitmap: ImageBitmap) {
+  const canvas = drawCopy(bitmap, UPLOAD_MAX_SIDE);
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', UPLOAD_QUALITY));
+  if (!blob || blob.size >= file.size) return file;
+  return new File([blob], file.name.replace(/\.\w+$/, '.jpg'), { type: blob.type, lastModified: file.lastModified });
+}
+
+/** Makes the copy to show (a data URL, so there's nothing to clean up) and the one to upload. Null if the photo can't be opened. */
+export async function makePreview(file: File): Promise<Required<Omit<Photo, 'id'>> | null> {
   try {
     const bitmap = await createImageBitmap(file);
     const ratio = bitmap.width / bitmap.height;
-    const scale = Math.min(1, PREVIEW_MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-    const pen = canvas.getContext('2d')!;
-    pen.fillStyle = '#FFFFFF'; // JPEG has no transparency: without this, see-through PNGs turn black
-    pen.fillRect(0, 0, canvas.width, canvas.height);
-    pen.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const preview = drawCopy(bitmap, PREVIEW_MAX_SIDE).toDataURL('image/jpeg', 0.82);
+    const upload = await shrink(file, bitmap);
     bitmap.close();
     // Very long or tall photos are cropped a little, so they don't take over the row.
-    return { preview: canvas.toDataURL('image/jpeg', 0.82), ratio: Math.min(2, Math.max(0.7, ratio)) };
+    return { file: upload, preview, ratio: Math.min(2, Math.max(0.7, ratio)) };
   } catch {
     return null;
   }
