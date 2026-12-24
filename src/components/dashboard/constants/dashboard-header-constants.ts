@@ -1,5 +1,6 @@
 export const DASHBOARD_HOME_ROUTE = '/dashboard';
 export const BOOK_VISIT_ROUTE = '/dashboard/room-selection';
+export const PHOTOS_ROUTE = '/dashboard/upload-pictures';
 export const SIGNIN_ROUTE = '/signin';
 export const LOGOUT_ENDPOINT = '/api/auth/logout';
 
