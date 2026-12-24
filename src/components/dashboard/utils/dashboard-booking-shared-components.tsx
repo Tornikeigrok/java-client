@@ -139,16 +139,25 @@ export function BookingRail({ titleId, title, accent, body, progress, current }:
 }
 
 // The page's last line: hovering floods it like a picked room.
-export function BookingSubmit({ children }: { children: ReactNode }) {
+export function BookingSubmit({ pending = false, children }: { pending?: boolean; children: ReactNode }) {
   return (
     <button
       type='submit'
-      className='group relative mt-14 flex min-h-14 w-full cursor-pointer items-center justify-between gap-5 overflow-hidden rounded-xl bg-[#1C1A17] px-4 text-left text-[#FBFAF7] outline-none focus-visible:ring-2 focus-visible:ring-[#5E6E4F] focus-visible:ring-offset-3 focus-visible:ring-offset-[#FBFAF7] sm:min-h-16 sm:px-6'
+      aria-disabled={pending}
+      aria-busy={pending}
+      className='group relative mt-14 flex min-h-14 w-full cursor-pointer items-center justify-between gap-5 overflow-hidden rounded-xl bg-[#1C1A17] px-4 text-left text-[#FBFAF7] outline-none focus-visible:ring-2 focus-visible:ring-[#5E6E4F] focus-visible:ring-offset-3 focus-visible:ring-offset-[#FBFAF7] aria-disabled:cursor-wait sm:min-h-16 sm:px-6'
     >
-      <span aria-hidden='true' className={`absolute inset-0 origin-left scale-x-0 bg-[#5E6E4F] motion-safe:transition-[scale] ${EASE} pointer-fine:group-hover:scale-x-100`} />
+      <span aria-hidden='true' className={`absolute inset-0 origin-left scale-x-0 bg-[#5E6E4F] motion-safe:transition-[scale] ${EASE} pointer-fine:group-hover:scale-x-100 group-aria-busy:scale-x-100`} />
       <span className={`relative text-[17px] font-medium tracking-[-0.015em] motion-safe:transition-[translate] ${EASE} pointer-fine:group-hover:translate-x-1.5 sm:text-[18px]`}>{children}</span>
       <span className='relative grid size-8 shrink-0 place-items-center rounded-full bg-[#FBFAF7] text-[#1C1A17]'>
-        <ArrowIcon className='size-4 transition-transform duration-300 group-hover:translate-x-0.5' />
+        {pending ? (
+          <svg viewBox='0 0 24 24' className='size-[18px] motion-safe:animate-spin motion-safe:[animation-duration:800ms]' fill='none' stroke='currentColor' strokeWidth='2.5' strokeLinecap='round' aria-hidden='true'>
+            <circle cx='12' cy='12' r='9' className='opacity-15' />
+            <path d='M12 3a9 9 0 0 1 9 9' />
+          </svg>
+        ) : (
+          <ArrowIcon className='size-4 transition-transform duration-300 group-hover:translate-x-0.5' />
+        )}
       </span>
     </button>
   );
