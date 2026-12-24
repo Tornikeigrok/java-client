@@ -33,8 +33,8 @@ export const BOOKING_STEPS = {
   title: 'Your booking',
   progress: 'Step 2 of 3',
   time: { label: 'Day and time' },
-  rooms: { label: 'Rooms and notes', hint: 'You’re here. Pick rooms and leave a note if you like.' },
-  photos: { label: 'Photos', hint: 'Add one or two of each room, then send your request.' },
+  rooms: { label: 'Rooms and notes', hint: 'You’re here. Pick rooms and leave a note if you like.', change: 'Change rooms' },
+  photos: { label: 'Photos', hint: 'Add one or two of each room, then send your request.', current: 'You’re here. One or two of each room is plenty.' },
 };
 
 // Entrance, in ms: when each part starts, and the gap between its lines.
