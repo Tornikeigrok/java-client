@@ -11,12 +11,14 @@ export function photoFile(name: string, { type = PHOTO_TYPES[0], mb }: { type?: 
 
 /**
  * What jsdom lacks for the photos page: decoding, drawing and scrolling. A file named "broken…" can't be decoded.
+ * `copy` is what the smaller JPEG to upload holds; without it none can be made, and the original is what gets uploaded.
  * Undo with vi.unstubAllGlobals() and vi.restoreAllMocks().
  */
-export function stubPhotoApis({ width = 1200, height = 800 } = {}) {
+export function stubPhotoApis({ width = 1200, height = 800, copy }: { width?: number; height?: number; copy?: string } = {}) {
     const bitmap = { width, height, close: vi.fn() };
     const pen = { fillStyle: '', fillRect: vi.fn(), drawImage: vi.fn() };
     const canvasSizes: number[][] = [];
+    const uploadSizes: number[][] = [];
     // Newer Chrome returns a promise here.
     const scrollTo = vi.fn(() => Promise.resolve());
     const scrollIntoView = vi.fn();
@@ -29,7 +31,11 @@ export function stubPhotoApis({ width = 1200, height = 800 } = {}) {
         canvasSizes.push([this.width, this.height]);
         return 'data:image/jpeg;base64,preview';
     });
+    const toBlob = vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (this: HTMLCanvasElement, done, type) {
+        uploadSizes.push([this.width, this.height]);
+        done(copy === undefined ? null : new Blob([copy], { type }));
+    });
     Element.prototype.scrollIntoView = scrollIntoView;
 
-    return { bitmap, pen, canvasSizes, scrollTo, scrollIntoView };
+    return { bitmap, pen, canvasSizes, uploadSizes, toBlob, scrollTo, scrollIntoView };
 }
