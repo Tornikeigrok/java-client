@@ -18,6 +18,9 @@ const DashboardRoomSelection =
 const DashboardPhotosUpload = 
   lazy(() => import('./components/dashboard/components/dashboard-photos-upload')
   .then((m) => ({ default: m.DashboardPhotosUpload })));
+const Visits = lazy(() => import('./components/visits/visits').then((m) => ({ default: m.Visits })));
+
+
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -50,6 +53,7 @@ function App() {
           <Route path="/dashboard/quotes/:quoteId" element={<Quotes />}/>
           <Route path="/dashboard/room-selection" element={<DashboardRoomSelection />} />
           <Route path="/dashboard/upload-pictures" element={<DashboardPhotosUpload />} />
+          <Route path="/dashboard/visits" element={<Visits />} />
         </Route>
        </Route>
     </Routes>
