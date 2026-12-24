@@ -12,6 +12,7 @@ import {
 } from '../constants/dashboard-room-selection-constants';
 import { draftFromForm, readDraft, type BookingDraft } from '../utils/dashboard-booking-draft-utils';
 import { BookingRail, BookingSubmit, CLIP, EASE, startAt } from '../utils/dashboard-booking-shared-components';
+import { useEffect } from 'react';
 
 // Plus that turns into a check: the plus spins away while the check is drawn.
 function PickMark() {
