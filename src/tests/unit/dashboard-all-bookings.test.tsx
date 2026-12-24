@@ -1,7 +1,8 @@
 import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DashboardAllBookings } from '@/components/dashboard/components/dashboard-all-bookings';
-import { BOOKING_STATUS, BOOKINGS_COPY, BOOKINGS_NOTES, MAX_ROOM_THUMBS } from '@/components/dashboard/constants/dashboard-all-bookings-constants';
+import { BOOKING_STATUS, BOOKINGS_COPY, BOOKINGS_NOTES, MAX_OVERVIEW_BOOKINGS, MAX_ROOM_THUMBS } from '@/components/dashboard/constants/dashboard-all-bookings-constants';
+import { VISITS_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import type { Booking, BookingRoom, BookingStatus } from '@/components/dashboard/hooks/use-book-visit';
 import { renderWithProviders } from '../utils/render';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
@@ -98,14 +99,40 @@ describe('DashboardAllBookings: loading, empty and failed', () => {
 });
 
 describe('DashboardAllBookings: visits', () => {
-    it('lists every visit, whatever its status, in the order the API sends them', async () => {
+    it('lists visits whatever their status, upcoming ones first', async () => {
         await renderLoaded(
-            booking({ id: 4, rooms: [room('Garage')], status: 'REQUESTED' }),
             booking({ id: 9, rooms: [room('Pantry')], status: 'CANCELLED' }),
+            booking({ id: 4, rooms: [room('Garage')], status: 'REQUESTED' }),
             booking({ id: 2, rooms: [room('Closet')], status: 'COMPLETED' }),
-            booking({ id: 7, rooms: [room('Bedroom')], status: 'CONFIRMED' }),
         );
-        expect(roomNames()).toEqual(['Garage', 'Pantry', 'Closet', 'Bedroom']);
+        expect(roomNames()).toEqual(['Garage', 'Pantry', 'Closet']);
+    });
+
+    // The API sends the furthest date first.
+    it('shows the soonest visits when there are more than fit', async () => {
+        await renderLoaded(
+            booking({ id: 1, date: '2027-01-30', rooms: [room('Attic')] }),
+            booking({ id: 2, date: '2027-01-25', rooms: [room('Office')] }),
+            booking({ id: 3, date: '2026-12-31', rooms: [room('Kitchen')] }),
+            booking({ id: 4, date: '2026-12-29', rooms: [room('Closet')] }),
+            booking({ id: 5, date: '2026-12-01', rooms: [room('Garage')], status: 'COMPLETED' }),
+        );
+        expect(roomNames()).toEqual(['Closet', 'Kitchen', 'Office']);
+    });
+
+    it('shows no link to the visits page when every visit fits', async () => {
+        await renderLoaded(...Array.from({ length: MAX_OVERVIEW_BOOKINGS }, (_, id) => booking({ id })));
+
+        expect(visits()).toHaveLength(MAX_OVERVIEW_BOOKINGS);
+        expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    });
+
+    it('stops at the limit and links to the visits page for the rest', async () => {
+        const total = MAX_OVERVIEW_BOOKINGS + 1;
+        await renderLoaded(...Array.from({ length: total }, (_, id) => booking({ id })));
+
+        expect(visits()).toHaveLength(MAX_OVERVIEW_BOOKINGS);
+        expect(screen.getByRole('link', { name: `${BOOKINGS_COPY.seeAll} ${total}` })).toHaveAttribute('href', VISITS_ROUTE);
     });
 
     // The year only matters when it isn't this one.
