@@ -9,7 +9,8 @@ import {
 } from '../utils/dashboard-header-shared-components';
 import type { DashboardHeaderProps } from './dashboard-header';
 
-export const DashboardHeaderDesktop = ({ user, scrolled, onLogout, isLoggingOut }: DashboardHeaderProps) => {
+export const DashboardHeaderDesktop = ({ 
+  user, scrolled, onLogout, isLoggingOut}: DashboardHeaderProps) => {
   return (
     <header className={headerBarClass(scrolled)}>
       <div className='mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-8 px-8'>
