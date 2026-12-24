@@ -1,8 +1,9 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
+import { useLocation } from 'react-router';
 import userEvent from '@testing-library/user-event';
 import { DashboardRoomSelection } from '@/components/dashboard/components/dashboard-room-selection';
 import { AVAILABILITY_ENDPOINT } from '@/components/dashboard/constants/dashboard-calendar-constants';
-import { BOOK_VISIT_ROUTE, DASHBOARD_HOME_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
+import { BOOK_VISIT_ROUTE, DASHBOARD_HOME_ROUTE, PHOTOS_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import {
     BOOKING_STEPS,
     NOTES_MAX_LENGTH,
@@ -226,7 +227,7 @@ describe('Room selection: another space and notes', () => {
     });
 });
 
-// The names here are what the submit handler will read once the page is wired up.
+// The names here are what the submit handler reads.
 describe('Room selection: form data', () => {
     it('is empty until something is chosen', async () => {
         await renderLoaded();
@@ -247,6 +248,50 @@ describe('Room selection: form data', () => {
         expect(formData().getAll('rooms')).toEqual(['Kitchen', 'Bathroom', OTHER_ROOM]);
         expect(formData().get('otherRoom')).toBe('Attic');
         expect(formData().get('customerNote')).toBe('Ring twice');
+    });
+});
+
+// Shows where the router is, and what was handed over.
+function LocationProbe() {
+    const { pathname, search, state } = useLocation();
+    return <p data-testid='location'>{JSON.stringify({ to: pathname + search, state })}</p>;
+}
+const currentLocation = () => JSON.parse(screen.getByTestId('location').textContent!);
+
+const renderWithState = (state: unknown, search = '?slot=5') => {
+    routes[AVAILABILITY_ENDPOINT] = [200, DAYS];
+    return renderWithProviders(<><DashboardRoomSelection /><LocationProbe /></>, { route: { pathname: BOOK_VISIT_ROUTE, search, state } });
+};
+
+describe('Room selection: on to photos', () => {
+    it('hands over the rooms, the other space and the note, and keeps the chosen time', async () => {
+        renderWithState(null);
+        await userEvent.click(room('Kitchen'));
+        await userEvent.click(room(OTHER_ROOM));
+        await userEvent.type(otherField(), 'Attic');
+        await userEvent.type(notesField(), 'Ring twice');
+        await userEvent.click(continueButton());
+
+        expect(currentLocation()).toEqual({
+            to: `${PHOTOS_ROUTE}?slot=5`,
+            state: { rooms: ['Kitchen', OTHER_ROOM], otherRoom: 'Attic', customerNote: 'Ring twice' },
+        });
+    });
+
+    it('brings back what was chosen before', () => {
+        renderWithState({ rooms: ['Kitchen', OTHER_ROOM], otherRoom: 'Attic', customerNote: 'Ring twice' });
+
+        const picked = screen.getAllByRole<HTMLInputElement>('checkbox').filter((box) => box.checked);
+        expect(picked.map(({ value }) => value)).toEqual(['Kitchen', OTHER_ROOM]);
+        expect(otherField()).toHaveValue('Attic');
+        expect(notesField()).toHaveValue('Ring twice');
+    });
+
+    it('starts empty when the saved state is not a draft', () => {
+        renderWithState({ rooms: 'Kitchen' });
+
+        screen.getAllByRole('checkbox').forEach((box) => expect(box).not.toBeChecked());
+        expect(notesField()).toHaveValue('');
     });
 });
 
