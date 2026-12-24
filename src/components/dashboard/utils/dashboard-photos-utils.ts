@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ApiError } from '@/lib/utils/api-request';
 import {
   MAX_PHOTO_MB,
   MAX_ROOM_PHOTOS,
@@ -6,8 +7,10 @@ import {
   PHOTO_ERRORS,
   PHOTO_TYPES,
   PREVIEW_MAX_SIDE,
+  SEND_ERRORS,
   UPLOAD_MAX_SIDE,
   UPLOAD_QUALITY,
+  type SendProblem,
 } from '../constants/dashboard-photos-constants';
 
 const MB = 1024 * 1024;
@@ -94,4 +97,19 @@ export async function makePreview(file: File): Promise<Required<Omit<Photo, 'id'
   } catch {
     return null;
   }
+}
+
+/** Why the chosen time can't be booked. `loaded` and `failed` describe the list of open times. */
+export function timeProblem({ slot, loaded, failed }: { slot: string | null; loaded: boolean; failed: boolean }): SendProblem {
+  if (!slot) return SEND_ERRORS.noTime;
+  if (loaded) return SEND_ERRORS.taken;
+  return failed ? SEND_ERRORS.unchecked : SEND_ERRORS.checking;
+}
+
+/** What to say when the API turned the request down. */
+export function sendProblem({ status, code }: ApiError): SendProblem {
+  if (status === 409) return SEND_ERRORS.taken;
+  // A 403 without this code comes from the login check, not from the unverified email.
+  if (status === 403 && code === 'FORBIDDEN') return SEND_ERRORS.unverified;
+  return SEND_ERRORS.failed;
 }
