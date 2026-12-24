@@ -1,5 +1,3 @@
-import { useSyncExternalStore } from "react";
-
 type methodTypes = 'POST' | 'GET' | 'DELETE' | 'PATCH' | 'PUT';
 
 export type ApiError = Error & { status?: number, error?: string, code?: string };
@@ -17,11 +15,13 @@ export async function apiRequest<T>(path: string, method: methodTypes, body?: un
             // throw error
         }
 
+        const isForm = body instanceof FormData;
+
         const res = await fetch(`${baseUrl}${path}`, {
            method,
            credentials: 'include',
-           headers: { "Content-Type": "application/json" },
-           body: body ? JSON.stringify(body) : null,
+           headers: isForm ? undefined : { 'Content-Type': 'application/json' },
+           body: isForm ? body : body ? JSON.stringify(body) : null,
         });
 
         const status = res.status;
