@@ -20,6 +20,11 @@ export const ROOM_SELECTION_COPY = {
   next: 'Continue to photos',
 };
 
+export const ROOM_ERRORS = {
+  none: 'Please choose at least one room.',
+  other: 'Please tell us which space.',
+};
+
 export const VISIT_COPY = {
   change: 'Change time',
   choose: 'Choose a time',
