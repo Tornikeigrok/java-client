@@ -1,6 +1,11 @@
 export const DASHBOARD_HOME_ROUTE = '/dashboard';
 export const BOOK_VISIT_ROUTE = '/dashboard/room-selection';
 export const PHOTOS_ROUTE = '/dashboard/upload-pictures';
+export const BOOKING_ROUTES = [BOOK_VISIT_ROUTE, PHOTOS_ROUTE];
+// Sections of the dashboard home. The ids are the part after the #.
+export const CALENDAR_ID = 'calendar';
+export const VISITS_ID = 'visits';
+
 export const SIGNIN_ROUTE = '/signin';
 export const LOGOUT_ENDPOINT = '/api/auth/logout';
 
@@ -12,6 +17,8 @@ export const dashboardNavLinks = [
 ];
 
 export const BOOK_VISIT_LINK = { label: 'Book a visit', to: BOOK_VISIT_ROUTE, description: 'Schedule your next organizing visit' };
+
+export const NEXT_VISIT_COPY = { label: 'Next visit', today: 'Today', none: 'Find a day' };
 
 export const accountMenuLinks = dashboardNavLinks.filter((link) => 
   link.label === 'Billing' || link.label === 'Settings');

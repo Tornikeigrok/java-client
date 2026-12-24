@@ -1,4 +1,5 @@
 import type { DayAvailability } from '../hooks/use-availability';
+import type { Booking } from '../hooks/use-book-visit';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -39,3 +40,7 @@ export function upcoming(days: DayAvailability[], now: Date) {
     .map((day) => (day.date === today ? { ...day, slots: day.slots.filter((slot) => minutesOf(slot.time) > minutes) } : day))
     .filter((day) => day.slots.length > 0);
 }
+
+// The soonest visit still to come, today's included. The API sends the latest first.
+export const nextVisit = (bookings: Booking[], today: string) =>
+  bookings.filter(({ date, status }) => date >= today && (status === 'REQUESTED' || status === 'CONFIRMED')).at(-1);

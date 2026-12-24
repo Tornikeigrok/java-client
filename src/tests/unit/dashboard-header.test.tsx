@@ -5,6 +5,7 @@ import { DashboardHeader } from '@/components/dashboard/components/dashboard-hea
 import { ME_QUERY_KEY, type SignInResponse } from '@/components/auth/hooks/use-login';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
 import {
+    BOOKING_ROUTES,
     BOOK_VISIT_ROUTE,
     LOGOUT_ENDPOINT,
     accountMenuLinks,
@@ -97,9 +98,38 @@ describe('DashboardHeader (desktop)', () => {
         expect(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');
     });
 
-    it('has a Book a visit link', () => {
+    // The API sends the latest visit first.
+    it('shows the soonest visit still to come, and links to the visits', async () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date(2026, 11, 23, 14, 0));
+        routes['/api/bookings'] = [200, [
+            { id: 1, date: '2027-01-05', time: '14:00:00', status: 'REQUESTED', customerNote: null, rooms: [] },
+            { id: 2, date: '2026-12-28', time: '09:00:00', status: 'CONFIRMED', customerNote: null, rooms: [] },
+            { id: 3, date: '2026-12-24', time: '09:00:00', status: 'CANCELLED', customerNote: null, rooms: [] },
+            { id: 4, date: '2026-12-01', time: '09:00:00', status: 'REQUESTED', customerNote: null, rooms: [] },
+        ]];
         renderHeader();
-        expect(screen.getByRole('link', { name: 'Book a visit' })).toHaveAttribute('href', BOOK_VISIT_ROUTE);
+
+        const link = await screen.findByRole('link', { name: /^Next visit/ });
+        expect(link).toHaveTextContent('Mon, Dec 28');
+        expect(link).toHaveAttribute('href', '/dashboard#visits');
+        vi.useRealTimers();
+    });
+
+    it('leads to the calendar when no visit is coming up', async () => {
+        routes['/api/bookings'] = [200, []];
+        renderHeader();
+        expect(await screen.findByRole('link', { name: 'Find a day' })).toHaveAttribute('href', '/dashboard#calendar');
+    });
+
+    // Following it halfway through a booking would throw away the chosen time, rooms and photos.
+    it.each(BOOKING_ROUTES)('leaves the next visit out while booking: %s', async (route) => {
+        routes['/api/bookings'] = [200, []];
+        const client = renderHeader({ route });
+        await act(() => client.fetchQuery({ queryKey: ['/api/bookings'], queryFn: () => [] }));
+
+        expect(screen.getByRole('banner')).toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: /^(Next visit|Find a day)/ })).not.toBeInTheDocument();
     });
 
     it("shows the user's first name and initials on the account button", () => {
@@ -254,11 +284,11 @@ describe('DashboardHeader: scrolling', () => {
 describe('DashboardHeader (mobile)', () => {
     beforeEach(() => setMobile(true));
 
-    it('drops the nav bar, the Book button and the name, keeping logo and avatar', () => {
+    it('drops the nav bar, the next visit and the name, keeping logo and avatar', () => {
         renderHeader();
 
         expect(screen.queryByRole('navigation', { name: 'Dashboard' })).not.toBeInTheDocument();
-        expect(screen.queryByRole('link', { name: 'Book a visit' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: /^(Next visit|Find a day)/ })).not.toBeInTheDocument();
         expect(screen.getByRole('link', { name: `${BRAND_NAME} dashboard` })).toBeInTheDocument();
 
         const trigger = screen.getByRole('button', { name: 'Account menu' });

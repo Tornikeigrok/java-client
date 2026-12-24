@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { BOOKING_STATUS, BOOKING_STEP_COUNT, BOOKINGS_COPY, BOOKINGS_NOTES, MAX_ROOM_THUMBS } from '../constants/dashboard-all-bookings-constants';
+import { VISITS_ID } from '../constants/dashboard-header-constants';
 import { useFetchAllBookings, type Booking, type BookingRoom, type BookingStatus } from '../hooks/use-book-visit';
 import { formatTime, fromDateKey } from '../utils/dashboard-calendar-utils';
 
@@ -82,7 +83,7 @@ export const DashboardAllBookings = () => {
   const note = BOOKINGS_NOTES.find(({ status }) => bookings?.some((booking) => booking.status === status));
 
   return (
-    <section aria-labelledby='bookings-title' className='mx-auto max-w-7xl px-4 pb-20 lg:px-8 lg:pb-28'>
+    <section id={VISITS_ID} aria-labelledby='bookings-title' className='scroll-mt-24 mx-auto max-w-7xl px-4 pb-20 lg:px-8 lg:pb-28'>
       <h2 id='bookings-title' className='text-[28px] leading-[1.05] font-medium tracking-[-0.04em] text-[#1C1A17] lg:text-[34px]'>
         {title} <em className='font-serif font-normal tracking-[-0.01em] text-[#5E6E4F]'>{accent}</em>
       </h2>

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useMe } from '@/components/auth/hooks/use-login';
 import { ArrowPillLink } from '@/components/landing/utils/arrow-pill-link';
 import { CALENDAR_COPY, DAY_PARTS, VERIFY_EMAIL_ROUTE, WEEKDAYS } from '../constants/dashboard-calendar-constants';
-import { BOOK_VISIT_ROUTE } from '../constants/dashboard-header-constants';
+import { BOOK_VISIT_ROUTE, CALENDAR_ID } from '../constants/dashboard-header-constants';
 import { useAvailability, type DayAvailability, type Slot } from '../hooks/use-availability';
 import { formatTime, fromDateKey, minutesOf, monthOf, monthStart, toDateKey, upcoming, weeksOf } from '../utils/dashboard-calendar-utils';
 import { ChevronIcon } from '../utils/dashboard-header-shared-components';
@@ -208,7 +208,7 @@ export const DashboardCalendar = () => {
   };
 
   return (
-    <section aria-labelledby='calendar-title' className='mx-auto max-w-7xl px-4 pt-14 pb-20 lg:px-8 lg:pt-20 lg:pb-28'>
+    <section id={CALENDAR_ID} aria-labelledby='calendar-title' className='scroll-mt-4 mx-auto max-w-7xl px-4 pt-14 pb-20 lg:px-8 lg:pt-20 lg:pb-28'>
       <h2 id='calendar-title' className='text-[28px] leading-[1.05] font-medium tracking-[-0.04em] text-[#1C1A17] lg:text-[34px]'>
         {CALENDAR_COPY.title} <em className='font-serif font-normal tracking-[-0.01em] text-[#5E6E4F]'>{CALENDAR_COPY.accent}</em>
       </h2>
