@@ -1,8 +1,11 @@
 import { useState, type ReactNode } from 'react';
-import { BOOKING_STATUS, BOOKING_STEP_COUNT, BOOKINGS_COPY, BOOKINGS_NOTES, MAX_ROOM_THUMBS } from '../constants/dashboard-all-bookings-constants';
-import { VISITS_ID } from '../constants/dashboard-header-constants';
+import { Link } from 'react-router';
+import { splitVisits } from '@/components/visits/utils/visits-utils';
+import { BOOKING_STATUS, BOOKING_STEP_COUNT, BOOKINGS_COPY, BOOKINGS_NOTES, MAX_OVERVIEW_BOOKINGS, MAX_ROOM_THUMBS } from '../constants/dashboard-all-bookings-constants';
+import { VISITS_ID, VISITS_ROUTE } from '../constants/dashboard-header-constants';
 import { useFetchAllBookings, type Booking, type BookingRoom, type BookingStatus } from '../hooks/use-book-visit';
-import { formatTime, fromDateKey } from '../utils/dashboard-calendar-utils';
+import { formatTime, fromDateKey, toDateKey } from '../utils/dashboard-calendar-utils';
+import { ArrowIcon } from '../utils/dashboard-header-shared-components';
 
 const roomList = new Intl.ListFormat('en-US');
 
@@ -78,8 +81,12 @@ function BookingsMessage({ title, body, children }: { title: string; body: strin
 
 export const DashboardAllBookings = () => {
   const { data: bookings, isPending, refetch } = useFetchAllBookings();
-  const [thisYear] = useState(() => new Date().getFullYear());
-  const { title, accent, loading, empty, error } = BOOKINGS_COPY;
+  const [today] = useState(() => toDateKey(new Date()));
+  const thisYear = Number(today.slice(0, 4));
+  const { title, accent, seeAll, loading, empty, error } = BOOKINGS_COPY;
+  const { upcoming, past } = splitVisits(bookings ?? [], today);
+  // Soonest first. Past visits only fill the places upcoming ones leave free.
+  const shown = [...upcoming, ...past].slice(0, MAX_OVERVIEW_BOOKINGS);
   const note = BOOKINGS_NOTES.find(({ status }) => bookings?.some((booking) => booking.status === status));
 
   return (
@@ -91,11 +98,23 @@ export const DashboardAllBookings = () => {
 
       <div className='mt-8 lg:mt-10'>
         {bookings?.length ? (
-          <ul>
-            {bookings.map((booking) => (
-              <BookingItem key={booking.id} booking={booking} thisYear={thisYear} />
-            ))}
-          </ul>
+          <>
+            <ul>
+              {shown.map((booking) => (
+                <BookingItem key={booking.id} booking={booking} thisYear={thisYear} />
+              ))}
+            </ul>
+            {bookings.length > MAX_OVERVIEW_BOOKINGS && (
+              <Link
+                to={VISITS_ROUTE}
+                className='group mt-8 inline-flex h-11 items-center gap-2.5 rounded-full bg-[#1C1A17] px-5 text-[15px] font-medium text-[#FBFAF7] outline-none transition-colors duration-300 hover:bg-[#5E6E4F] focus-visible:ring-2 focus-visible:ring-[#5E6E4F] focus-visible:ring-offset-3'
+              >
+                {seeAll}{' '}
+                <span className='text-[#FBFAF7]/70 tabular-nums'>{bookings.length}</span>
+                <ArrowIcon className='size-4 transition-transform duration-300 group-hover:translate-x-0.5' />
+              </Link>
+            )}
+          </>
         ) : bookings ? (
           <BookingsMessage {...empty} />
         ) : isPending ? (
