@@ -59,3 +59,7 @@ export const PHOTOS_MOTION = { rooms: 150, roomGap: 90 };
 
 // Previews are redrawn this wide at most (px), so twenty phone photos don't fill the memory.
 export const PREVIEW_MAX_SIDE = 900;
+
+// Uploads are redrawn this wide at most (px) and saved as JPEG, so a 10 MB phone photo goes out at around 1 MB.
+export const UPLOAD_MAX_SIDE = 2000;
+export const UPLOAD_QUALITY = 0.8;
