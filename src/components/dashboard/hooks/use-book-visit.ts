@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { apiRequest } from '@/lib/utils/api-request';
+import { apiRequest, type ApiError } from '@/lib/utils/api-request';
 
 interface BookVisitBody {
     date: string;
@@ -27,8 +27,8 @@ function Body(data: BookVisitBody) {
 }
 
 export function useBookVisit() {
-    return useMutation({
-        mutationFn: (data: BookVisitBody) => apiRequest("/api/bookings/schedule", "POST", Body(data)),
+    return useMutation<unknown, ApiError, BookVisitBody>({
+        mutationFn: (data) => apiRequest("/api/bookings/schedule", "POST", Body(data)),
     })
 }
 
