@@ -1,15 +1,13 @@
 import { DashboardWelcome } from './components/dashboard-welcome';
 import { DashboardCalendar } from './components/dashboard-calendar';
-import { useFetchAllBookings } from './hooks/use-book-visit';
+import { DashboardAllBookings } from './components/dashboard-all-bookings';
 
 export const Dashboard = () => {
-  const { data: bookings } = useFetchAllBookings();
-  console.log(bookings);
-
   return (
     <main className='min-h-screen bg-[#FBFAF7]'>
       <DashboardWelcome />
       <DashboardCalendar />
+      <DashboardAllBookings />
     </main>
   );
 };
