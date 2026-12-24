@@ -1,5 +1,4 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { LIGHTS_OUT_MS } from '../constants/landing-day-constants';
 import {
   DAWN_BEAMS,
   DAWN_BIRDS,
@@ -33,12 +32,14 @@ const STEAM = 'radial-gradient(closest-side, rgba(255,255,255,0.95), rgba(255,25
 const MOTE = 'radial-gradient(closest-side, #fffdf2 30%, rgba(255,214,130,0.7) 50%, transparent)';
 
 // Things that belong to one moment of the day. Fades with it and pauses everything inside once it has passed; content-visibility stops it off screen.
+// Hidden, not just transparent, once faded: otherwise the browser repaints every scene at each new size while the night camera zooms.
+// They leave quickly for the same reason.
 function SceneDetails({ active, delay = 0, children }: { active: boolean; delay?: number; children: ReactNode }) {
   return (
     <div
       data-scene={active}
-      className={`pointer-events-none absolute inset-x-0 -top-[15%] bottom-0 transition-opacity duration-[1400ms] ease-[cubic-bezier(0.45,0,0.2,1)] [content-visibility:auto] ${
-        active ? '' : 'opacity-0 [&_*]:[animation-play-state:paused]!'
+      className={`pointer-events-none absolute inset-x-0 -top-[15%] bottom-0 transition-[opacity,visibility] ease-[cubic-bezier(0.45,0,0.2,1)] [content-visibility:auto] ${
+        active ? 'duration-[1400ms]' : 'invisible opacity-0 duration-300 [&_*]:[animation-play-state:paused]!'
       }`}
       style={{ transitionDelay: `${delay}ms` }}
       aria-hidden='true'
@@ -117,11 +118,10 @@ const TREE_LIGHTS = HERO_LIGHTS.filter((string) => string.layer === 'floor-1' &&
 const CANDLE = 'radial-gradient(closest-side, rgba(255,232,170,0.95), rgba(255,176,80,0.4) 32%, rgba(255,160,70,0.14) 65%, transparent)';
 const FIRELIGHT = 'radial-gradient(closest-side, rgba(255,140,60,0.34), rgba(255,140,60,0.15) 50%, transparent)';
 
-// Evening: the hero's fire, its light moving over the room, candles on both floors and the tree. When night follows, it all
-// goes out together with the living room's lights.
-export function EveningDetails({ active, night }: { active: boolean; night: boolean }) {
+// Evening: the hero's fire, its light moving over the room, candles on both floors and the tree.
+export function EveningDetails({ active }: { active: boolean }) {
   return (
-    <SceneDetails active={active} delay={night ? LIGHTS_OUT_MS['floor-1'] : 0}>
+    <SceneDetails active={active}>
       <div className='motion-reduce:hidden'>
         <div className='absolute' style={LIVING_ROOM}>
           {/* Stops at the walls of the room. */}

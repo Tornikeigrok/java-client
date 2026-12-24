@@ -36,7 +36,7 @@ export const EVENING_CANDLES: { layer: HouseLayer['name']; flames: [number, numb
   { layer: 'floor-2', flames: [[54.4, 60.3], [54.95, 58.8], [55.5, 61.1]] },
 ];
 
-// Night (10:15 pm). Once the rooms downstairs have gone dark (LIGHTS_OUT_MS), the other lights and the stars come on.
+// Night (10:15 pm). Once the rooms downstairs have gone dark, the other lights and the stars come on.
 export const NIGHT_LIGHTS_MS = 2000;
 export const NIGHT_STARS_MS = 2400;
 

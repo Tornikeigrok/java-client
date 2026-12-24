@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { m, useInView, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react';
 import { FADE_UP, IN_VIEW, STAGGER } from './constants/landing-body-constants';
-import { CLOUD_PUFFS, CLOUD_SPOTS, DAY_HEADING, DAY_MOMENTS, DAY_ROOMS, DAY_SKIES, LIGHTS_OUT_MS, type Sky } from './constants/landing-day-constants';
+import { CLOUD_PUFFS, CLOUD_SPOTS, DAY_HEADING, DAY_MOMENTS, DAY_ROOMS, DAY_SKIES, type Sky } from './constants/landing-day-constants';
 import { HERO_CTA, HERO_HOUSE, type HouseLayer } from './constants/landing-hero-constants';
 import { ArrowPillLink } from './utils/arrow-pill-link';
 
@@ -109,20 +109,14 @@ function House({ index, scenes }: { index: number; scenes: Scenes | null }) {
           ))}
         </div>
         {DAY_ROOMS.map((room) => (
-          <div
-            key={room.layer}
-            data-room={room.layer}
-            className={`absolute inset-0 transition-opacity ${SLOW}`}
-            // At night the rooms downstairs switch off one after another, quicker than the usual fade.
-            style={{ clipPath: room.clip, opacity: lit.includes(room.layer) ? 1 : 0, ...(night && room.layer in LIGHTS_OUT_MS && { transitionDelay: `${LIGHTS_OUT_MS[room.layer]}ms`, transitionDuration: '500ms' }) }}
-          >
+          <div key={room.layer} data-room={room.layer} className={`absolute inset-0 transition-opacity ${SLOW}`} style={{ clipPath: room.clip, opacity: lit.includes(room.layer) ? 1 : 0 }}>
             <Floor layer={HERO_HOUSE.layers.find((l) => l.name === room.layer)!} />
           </div>
         ))}
         {scenes && (
           <>
             <scenes.DawnRoom active={index === 0} />
-            <scenes.EveningDetails active={sky === 'dusk'} night={night} />
+            <scenes.EveningDetails active={sky === 'dusk'} />
             <scenes.NightLights active={night} />
           </>
         )}
