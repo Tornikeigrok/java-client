@@ -10,9 +10,9 @@ import {
   ROOM_SELECTION_META,
   ROOM_SELECTION_MOTION as MOTION,
 } from '../constants/dashboard-room-selection-constants';
-import { draftFromForm, readDraft, type BookingDraft } from '../utils/dashboard-booking-draft-utils';
+import { draftFromForm, readDraft, roomSelectionErrors, type BookingDraft, type RoomSelectionErrors } from '../utils/dashboard-booking-draft-utils';
 import { BookingRail, BookingSubmit, CLIP, EASE, startAt } from '../utils/dashboard-booking-shared-components';
-import { useEffect } from 'react';
+import { useState } from 'react';
 
 // Plus that turns into a check: the plus spins away while the check is drawn.
 function PickMark() {
@@ -35,7 +35,14 @@ function PickMark() {
 function RoomRow({ name, covers, delay, picked }: (typeof ROOMS)[number] & { delay: number; picked: boolean }) {
   return (
     <label className='group relative flex min-h-[80px] cursor-pointer items-center gap-5 px-4 py-4 text-[#1C1A17] has-checked:text-[#FBFAF7] has-focus-visible:z-10 has-focus-visible:ring-2 has-focus-visible:ring-[#1C1A17] has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-[#FBFAF7] sm:min-h-[92px] sm:px-6 motion-safe:transition-colors motion-safe:duration-300'>
-      <input type='checkbox' name='rooms' value={name} defaultChecked={picked} data-other={name === OTHER_ROOM || undefined} className='sr-only checked:[counter-increment:picked]' />
+      <input 
+       type='checkbox' 
+       name='rooms' 
+       value={name} 
+       defaultChecked={picked} 
+       data-other={name === OTHER_ROOM || undefined} 
+       className='sr-only scroll-mt-48 checked:[counter-increment:picked]' />
+       
       <span aria-hidden='true' className='absolute inset-x-0 bottom-0 h-px origin-left bg-[#1C1A17]/15 motion-safe:animate-rule-x' style={startAt(delay)} />
       {/* The fill covers the row's own rule, so stacked picks show no seam. */}
       <span
@@ -72,10 +79,10 @@ function RoomRow({ name, covers, delay, picked }: (typeof ROOMS)[number] & { del
   );
 }
 
-function RoomPicker({ draft }: { draft: BookingDraft }) {
+function RoomPicker({ draft, errors }: { draft: BookingDraft; errors: RoomSelectionErrors }) {
   const { rooms, pickAny, other } = ROOM_SELECTION_COPY;
   return (
-    <fieldset className='group/rooms min-w-0'>
+    <fieldset aria-describedby='rooms-error' className='group/rooms min-w-0'>
       <legend className='sr-only'>{rooms}</legend>
       <div className='flex flex-col [counter-reset:picked]'>
         <div className='group/list relative pt-px'>
@@ -90,6 +97,7 @@ function RoomPicker({ draft }: { draft: BookingDraft }) {
           <span className='group-has-[:checked]/rooms:hidden'>{pickAny}</span>
           <span className="hidden font-medium text-[#4E5D41] tabular-nums group-has-[:checked]/rooms:block before:content-[counter(picked)_'_selected']" />
         </div>
+        <p id='rooms-error' role='alert' className='order-first pb-3 text-[15px] text-[#9B3D2E] empty:hidden'>{errors.rooms?.[0]}</p>
       </div>
 
       {/* The last row's block grows to ask which space. Hidden from the keyboard until then. */}
@@ -98,15 +106,20 @@ function RoomPicker({ draft }: { draft: BookingDraft }) {
       >
         <div className='overflow-hidden bg-[#5E6E4F] px-4 text-[#FBFAF7] sm:px-6'>
           <label htmlFor='other-room' className='block pt-2 text-[14px]'>{other.label}</label>
-          <input
-            id='other-room'
-            name='otherRoom'
-            type='text'
-            maxLength={OTHER_ROOM_MAX_LENGTH}
-            defaultValue={draft.otherRoom}
-            placeholder={other.placeholder}
-            className='mb-7 h-13 w-full rounded-none border-b border-[#FBFAF7]/50 bg-transparent text-[20px] outline-none transition-[border-color,box-shadow] placeholder:text-[#E9EBDD] focus:border-[#FBFAF7] focus:shadow-[0_1px_0_0_#FBFAF7] sm:text-[22px]'
-          />
+          <div className='mb-7'>
+            <input
+              id='other-room'
+              name='otherRoom'
+              type='text'
+              maxLength={OTHER_ROOM_MAX_LENGTH}
+              defaultValue={draft.otherRoom}
+              placeholder={other.placeholder}
+              aria-invalid={!!errors.otherRoom}
+              aria-describedby='other-room-error'
+              className='h-13 w-full scroll-my-40 rounded-none border-b border-[#FBFAF7]/50 bg-transparent text-[20px] outline-none transition-[border-color,box-shadow] placeholder:text-[#E9EBDD] focus:border-[#FBFAF7] focus:shadow-[0_1px_0_0_#FBFAF7] aria-invalid:border-[#FBFAF7] sm:text-[22px]'
+            />
+            <p id='other-room-error' role='alert' className='mt-2.5 text-[15px] font-medium empty:hidden'>{errors.otherRoom?.[0]}</p>
+          </div>
         </div>
       </div>
     </fieldset>
@@ -118,6 +131,7 @@ export const DashboardRoomSelection = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const draft = readDraft(useLocation().state);
+  const [errors, setErrors] = useState<RoomSelectionErrors>({});
   const { title, accent, body, notes, next } = ROOM_SELECTION_COPY;
 
   return (
@@ -131,15 +145,28 @@ export const DashboardRoomSelection = () => {
 
         {/* Hands everything to the photos page. Also kept on this page's own history entry, so the back button brings it back. */}
         <form
+          onChange={(e) => {
+            if (!errors.rooms && !errors.otherRoom) return;
+            const latest = roomSelectionErrors(draftFromForm(e.currentTarget));
+            setErrors({ rooms: errors.rooms && latest.rooms, otherRoom: errors.otherRoom && latest.otherRoom });
+          }}
           onSubmit={(e) => {
             e.preventDefault();
-            const state = draftFromForm(e.currentTarget);
+            const form = e.currentTarget;
+            const state = draftFromForm(form);
+            const found = roomSelectionErrors(state);
+            setErrors(found);
+            const [missing] = Object.keys(found);
+            if (missing) {
+              form.querySelector<HTMLInputElement>(`[name='${missing}']`)?.focus();
+              return;
+            }
             const search = params.toString();
             navigate({ search }, { replace: true, state });
             navigate({ pathname: PHOTOS_ROUTE, search }, { state });
           }}
           className='min-w-0 lg:pt-16 lg:pb-28 short:pt-8'>
-          <RoomPicker draft={draft} />
+          <RoomPicker draft={draft} errors={errors} />
 
           <div className='mt-14 px-4 motion-safe:animate-item-in sm:px-6 lg:mt-16' style={startAt(MOTION.notes)}>
             <label htmlFor='customer-note' className='text-[26px] font-medium tracking-[-0.035em] text-[#1C1A17]'>{notes.title}</label>
