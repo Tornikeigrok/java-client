@@ -1,7 +1,9 @@
-import { Routes, Route } from "react-router";
+import { Routes, Route, useLocation } from "react-router";
 import { LandingPage } from "./pages/landing-page";
 import React, { lazy } from "react";
 import { RequireAuth } from "./components/auth/require-auth";
+import { useLayoutEffect } from "react";
+import { useNavigationType } from "react-router";
 
 
 const Login = lazy(() => import('./components/auth/login').then((m) => ({ default: m.Login })));
@@ -17,11 +19,23 @@ const DashboardPhotosUpload =
   lazy(() => import('./components/dashboard/components/dashboard-photos-upload')
   .then((m) => ({ default: m.DashboardPhotosUpload })));
 
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+  const navigationType = useNavigationType();
 
+  useLayoutEffect(() => { // Runs before the browser paints
+    if (navigationType === 'POP' || hash) return;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [pathname]);
+
+  return null
+}
 
 // Have a security component wrapped around endpoints that shouldnt be accessed
 function App() {
   return (
+    <>
+    <ScrollToTop />
     <Routes>
       {/* ?next= at signin will decide where the user goes. it will be used when they clikc on the email */}
        <Route path="/" element={<LandingPage />} />
@@ -39,6 +53,7 @@ function App() {
         </Route>
        </Route>
     </Routes>
+    </>
   )
 }
 
