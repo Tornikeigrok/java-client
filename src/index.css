@@ -56,16 +56,22 @@
     from { opacity: 0; transform: translateY(6px); }
   }
 
-  /* Hero house entrance: each floor is set down from above (--floor-from, set per layer). The curve eases off late, so a
-     floor stops cleanly; a longer tail creeps over the last pixel and looks like the house is adjusting. Transform only. */
-  --animate-floor-in: floor-in 700ms cubic-bezier(0.45, 0, 0.35, 1) backwards;
+  /* Hero house entrance: each floor drops from above (--floor-from, set per layer), picking up speed, lands at 64%
+     (HERO_LAND_AFTER_MS) and gives one tiny rebound. Transform only. */
+  --animate-floor-in: floor-in 700ms backwards;
   @keyframes floor-in {
-    from { transform: translateY(var(--floor-from, 0)); }
+    from { transform: translateY(var(--floor-from, 0)); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+    64% { transform: translateY(0); animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1); }
+    80% { transform: translateY(var(--floor-rebound, 0)); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4); }
+    to { transform: translateY(0); }
   }
-  /* A floor's lights coming on: its night copy fades away, leaving the real image untouched. Opacity only. */
-  --animate-lights-in: lights-in 600ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  @keyframes lights-in {
-    to { opacity: 0; visibility: hidden; }
+  /* Snow dust knocked loose as a floor lands: bursts outward, then hangs and thins out. Plays once; the puff itself is
+     opacity 0, so nothing is left to draw afterwards. Transform and opacity only. */
+  --animate-dust: dust 1100ms cubic-bezier(0.12, 0.75, 0.3, 1);
+  @keyframes dust {
+    from { opacity: 0; transform: scale(0.25); }
+    14% { opacity: 1; }
+    to { opacity: 0; transform: translate(var(--dust-x), var(--dust-y)) scale(1.5); }
   }
   /* Snow: a repeating sheet falls exactly one tile per loop (each sheet sets its own duration). Transform only. */
   --animate-snow-fall: snow-fall 10s linear infinite;

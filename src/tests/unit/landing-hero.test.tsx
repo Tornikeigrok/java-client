@@ -53,9 +53,8 @@ describe('LandingHero', () => {
     it('renders the house as one labelled image built from every layer', () => {
         const house = screen.getByRole('img', { name: HERO_HOUSE.alt });
         HERO_HOUSE.layers.forEach((layer) => {
-            // The real image plus its night copy. Same file on purpose: a different one would be an extra download.
             const images = house.querySelectorAll(`[data-layer="${layer.name}"] img`);
-            expect(images).toHaveLength(2);
+            expect(images).toHaveLength(1);
             images.forEach((img) => {
                 expect(img).toHaveAttribute('src', `/hero/${layer.name}-${layer.widths[1]}.webp`);
                 // Decorative pieces of the one labelled image; above the fold, so never lazy.
@@ -63,9 +62,6 @@ describe('LandingHero', () => {
                 expect(img).toHaveAttribute('fetchpriority', 'high');
                 expect(img).not.toHaveAttribute('loading', 'lazy');
             });
-            // With reduced motion the lights never animate, so the night copy must stay hidden or the house stays dark.
-            expect(images[0]).not.toHaveClass('hidden');
-            expect(images[1]).toHaveClass('hidden', 'motion-safe:block');
         });
     });
 

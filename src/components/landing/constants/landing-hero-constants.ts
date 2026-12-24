@@ -30,9 +30,9 @@ export const HERO_HOUSE = {
   height: 1389,
   layers: [
     { name: 'floor-1', widths: [898, 1632], pxWidth: 1632, pxHeight: 541, left: 0, top: 61.051, width: 100, from: '0%', delay: 0, hit: [70, 100], step: { x: '-3%', y: '1.5%' } },
-    { name: 'floor-2', widths: [868, 1579], pxWidth: 1579, pxHeight: 535, left: 0.98, top: 36.141, width: 96.752, from: '-4.5%', delay: 150, hit: [42, 70], step: { x: '-3%', y: '1.5%' } },
-    { name: 'floor-3', widths: [832, 1513], pxWidth: 1513, pxHeight: 636, left: 5.025, top: 3.6, width: 92.708, from: '-9%', delay: 300, hit: [14, 42], step: { x: '-3%', y: '1.5%' } },
-    { name: 'roof', widths: [837, 1521], pxWidth: 1521, pxHeight: 441, left: 6.556, top: 0, width: 93.199, from: '-14%', delay: 450, hit: [0, 14], step: { x: '0%', y: '-5%' } },
+    { name: 'floor-2', widths: [868, 1579], pxWidth: 1579, pxHeight: 535, left: 0.98, top: 36.141, width: 96.752, from: '-4.5%', delay: 100, hit: [42, 70], step: { x: '-3%', y: '1.5%' } },
+    { name: 'floor-3', widths: [832, 1513], pxWidth: 1513, pxHeight: 636, left: 5.025, top: 3.6, width: 92.708, from: '-9%', delay: 330, hit: [14, 42], step: { x: '-3%', y: '1.5%' } },
+    { name: 'roof', widths: [837, 1521], pxWidth: 1521, pxHeight: 441, left: 6.556, top: 0, width: 93.199, from: '-14%', delay: 560, hit: [0, 14], step: { x: '0%', y: '-5%' } },
   ] satisfies HouseLayer[],
 };
 
@@ -62,8 +62,20 @@ export const HERO_IMAGES = {
 export const HERO_NEXT_SLOT = '[Thu · 10:00 am]';
 export const HERO_RATING = '[4.9]';
 
-// Each floor's lights start this long after it starts coming down, so they come on as it lands.
-export const HERO_LIGHTS_AFTER_MS = 450;
+// A floor touches down this long after it starts dropping: 64% of floor-in's 700ms (index.css). Its dust starts then.
+export const HERO_LAND_AFTER_MS = 450;
+
+// Snow dust along the edge a layer lands on: a floor's bottom front edge, or the roof's eaves (roofY). x/y = centre in % of
+// the layer image, size = % of its width (wide enough to overlap into one cloud), dx/dy = drift in % of the puff's own size.
+export const HERO_DUST = [
+  { x: 1, y: 85, roofY: 80, size: 24, dx: -45, dy: -25 },
+  { x: 15, y: 88, roofY: 60, size: 21, dx: -30, dy: 15 },
+  { x: 31, y: 90, roofY: 36, size: 25, dx: -15, dy: 25 },
+  { x: 48, y: 93, roofY: 42, size: 22, dx: 5, dy: 20 },
+  { x: 65, y: 95, roofY: 70, size: 25, dx: 12, dy: 25 },
+  { x: 83, y: 97, roofY: 95, size: 24, dx: 22, dy: 20 },
+  { x: 99, y: 80, roofY: 74, size: 24, dx: 45, dy: -25 },
+];
 
 export const HERO_CALLOUTS_IN_MS = 1600;
 export const HERO_CALLOUT_STAGGER_MS = 150;

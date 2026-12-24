@@ -6,8 +6,9 @@ import {
   HERO_CALLOUTS_IN_MS,
   HERO_HOTSPOTS,
   HERO_CTA,
+  HERO_DUST,
   HERO_HOUSE,
-  HERO_LIGHTS_AFTER_MS,
+  HERO_LAND_AFTER_MS,
   HERO_SERVICES,
   HERO_SNOW_ENABLED,
   HERO_SNOW_IN_MS,
@@ -68,8 +69,7 @@ const STEP_MOTION =
   'motion-safe:transition-[translate] motion-safe:duration-[500ms] motion-safe:ease-[cubic-bezier(0.45,0,0.2,1)]';
 const stepVars = (layer: HouseLayerData) => ({ '--step-x': layer.step.x, '--step-y': layer.step.y }) as CSSProperties;
 
-// The night copy reuses the same file, so it costs no extra download.
-function LayerImage({ layer, className = '', style }: { layer: HouseLayerData; className?: string; style?: CSSProperties }) {
+function LayerImage({ layer }: { layer: HouseLayerData }) {
   return (
     <picture>
       <source type='image/avif' srcSet={srcSet(layer.name, layer.widths, 'avif')} sizes={layerSizes(layer.width)} />
@@ -82,15 +82,15 @@ function LayerImage({ layer, className = '', style }: { layer: HouseLayerData; c
         height={layer.pxHeight}
         fetchPriority='high'
         draggable={false}
-        className={`absolute h-auto select-none ${className}`}
-        style={{ left: `${layer.left}%`, top: `${layer.top}%`, width: `${layer.width}%`, ...style }}
+        className='absolute h-auto select-none'
+        style={{ left: `${layer.left}%`, top: `${layer.top}%`, width: `${layer.width}%` }}
       />
     </picture>
   );
 }
 
 function HouseLayer({ layer, active }: { layer: HouseLayerData; active: boolean }) {
-  const style = { ...stepVars(layer), '--floor-from': layer.from, animationDelay: `${layer.delay}ms` } as CSSProperties;
+  const style = { ...stepVars(layer), '--floor-from': layer.from, '--floor-rebound': layer.delay ? '-0.5%' : '0%', animationDelay: `${layer.delay}ms` } as CSSProperties;
 
   // Bottom edge of this layer, in % of the stacked box: where its shadow falls.
   const bottom = layer.top + (layer.pxHeight / HERO_HOUSE.height) * 100;
@@ -112,13 +112,7 @@ function HouseLayer({ layer, active }: { layer: HouseLayerData; active: boolean 
         style={{ left: `${layer.left + 4}%`, width: `${layer.width - 8}%`, top: `${bottom - 5}%`, height: '9%' }}
         aria-hidden='true'
       />
-      {/* Own graphics layer: without it the browser redraws the image, slightly shifted, when the night copy goes away. */}
-      <LayerImage layer={layer} className='motion-safe:will-change-transform' />
-      <LayerImage
-        layer={layer}
-        className='hidden brightness-[0.3] saturate-[0.65] motion-safe:block motion-safe:animate-lights-in'
-        style={{ animationDelay: `${layer.delay + HERO_LIGHTS_AFTER_MS}ms` }}
-      />
+      <LayerImage layer={layer} />
       <div className='hidden lg:block'>
         {HERO_CALLOUTS.map((c, i) =>
           c.layer === layer.name ? (
@@ -209,7 +203,44 @@ function HouseSnow({ depth }: { depth: SnowSheet['depth'] }) {
   );
 }
 
-// Starts at night with the floors held apart, then each is set down from above and its lights come on as it lands. Hovering a floor slides just that floor out toward the viewer.
+// One puff: a few loose flakes, soft white powder, and a faint cool haze so it reads on the cream card as well as on the house.
+const DUST_PUFF = [
+  ...['14% 38%', '27% 74%', '44% 20%', '63% 80%', '74% 28%', '88% 60%'].map((at) => `radial-gradient(circle at ${at}, #fff 1px, rgba(150,166,190,0.35) 1.6px, transparent 2.4px)`),
+  'radial-gradient(28% 40% at 34% 56%, rgba(255,255,255,0.85), transparent)',
+  'radial-gradient(32% 44% at 62% 48%, rgba(255,255,255,0.8), transparent)',
+  'radial-gradient(closest-side, rgba(255,255,255,0.6), rgba(172,186,207,0.3) 55%, transparent)',
+].join(', ');
+
+// Snow dust kicked up along the seam as this layer lands. Stays put (outside the layer), so it doesn't follow a hovered floor.
+function LandingDust({ layer }: { layer: HouseLayerData }) {
+  return (
+    <div
+      className='pointer-events-none absolute motion-reduce:hidden'
+      style={{ left: `${layer.left}%`, top: `${layer.top}%`, width: `${layer.width}%`, aspectRatio: `${layer.pxWidth} / ${layer.pxHeight}` }}
+      aria-hidden='true'
+    >
+      {HERO_DUST.map(({ x, y, roofY, size, dx, dy }) => (
+        <div
+          key={x}
+          className='absolute aspect-[1.7] -translate-1/2 animate-dust opacity-0'
+          style={
+            {
+              left: `${x}%`,
+              top: `${layer.name === 'roof' ? roofY : y}%`,
+              width: `${size}%`,
+              backgroundImage: DUST_PUFF,
+              '--dust-x': `${dx}%`,
+              '--dust-y': `${dy}%`,
+              animationDelay: `${layer.delay + HERO_LAND_AFTER_MS}ms`,
+            } as CSSProperties
+          }
+        />
+      ))}
+    </div>
+  );
+}
+
+// Starts with the floors held apart, then each drops into place and knocks up a puff of snow dust. Hovering a floor slides just that floor out toward the viewer.
 function HeroHouse() {
   const [active, setActive] = useState<HouseLayerData['name'] | null>(null);
 
@@ -231,6 +262,8 @@ function HeroHouse() {
         // The roof lifts with the top floor too, so that floor has room to slide out from under it.
         <HouseLayer key={layer.name} layer={layer} active={active === layer.name || (layer.name === 'roof' && active === 'floor-3')} />
       ))}
+      {/* The ground floor is already standing, so only what lands on it raises dust. */}
+      {HERO_SNOW_ENABLED && HERO_HOUSE.layers.slice(1).map((layer) => <LandingDust key={layer.name} layer={layer} />)}
       {HERO_SNOW_ENABLED && <HouseSnow depth='front' />}
       {/* Hover zones: one fixed band per floor, on top of the images (which overlap as full-size boxes). */}
       {HERO_HOUSE.layers.map(({ name, hit: [top, bottom] }) => (
