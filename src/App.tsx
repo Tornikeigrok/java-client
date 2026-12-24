@@ -11,8 +11,11 @@ const Settings = lazy(() => import('./components/settings/settings').then((m) =>
 const DashboardHeader = lazy(() => import('./components/dashboard/components/dashboard-header').then((m) => ({ default: m.DashboardHeader })));
 const Quotes = lazy(() => import('./components/quotes/quotes').then((m) => ({ default: m.Quotes })));
 const DashboardRoomSelection = 
-     lazy(() => import('./components/dashboard/components/dashboard-room-selection')
-     .then((m) => ({ default: m.DashboardRoomSelection })));
+  lazy(() => import('./components/dashboard/components/dashboard-room-selection')
+  .then((m) => ({ default: m.DashboardRoomSelection })));
+const DashboardPhotosUpload = 
+  lazy(() => import('./components/dashboard/components/dashboard-photos-upload')
+  .then((m) => ({ default: m.DashboardPhotosUpload })));
 
 
 
@@ -32,8 +35,8 @@ function App() {
           <Route path="/dashboard/settings" element={<Settings />} />
           <Route path="/dashboard/quotes/:quoteId" element={<Quotes />}/>
           <Route path="/dashboard/room-selection" element={<DashboardRoomSelection />} />
+          <Route path="/dashboard/upload-pictures" element={<DashboardPhotosUpload />} />
         </Route>
-
        </Route>
     </Routes>
   )
