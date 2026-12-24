@@ -105,6 +105,12 @@
     from { transform: translateY(115%); }
   }
 
+  /* Photo upload: a blank print develops into its picture, washed out at first like an instant photo. */
+  --animate-develop: develop 1800ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  @keyframes develop {
+    from { opacity: 0; filter: sepia(0.9) brightness(1.6) contrast(0.5) blur(8px); }
+  }
+
   /* Reviews: the active segment fills over the autoplay time (set inline); its animationend shows the next review. */
   --animate-progress: progress 7s linear forwards;
   @keyframes progress {
@@ -117,4 +123,21 @@
   html { scroll-behavior: smooth; }
   /* Landing page only: the day section's stops catch the scroll when it ends near one. Everywhere else scrolls freely. */
   html:has([data-stop]) { scroll-snap-type: y proximity; }
+}
+
+/* Photo upload: prints glide to their new places as others are added or removed (React's <ViewTransition> sets the classes). */
+::view-transition-group(.photo-move) {
+  animation-duration: 550ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+::view-transition-new(.photo-in) { animation: photo-in 600ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+::view-transition-old(.photo-out) { animation: photo-out 220ms ease-in forwards; }
+@keyframes photo-in {
+  from { opacity: 0; transform: translateY(-28px) rotate(-3deg) scale(1.08); }
+}
+@keyframes photo-out {
+  to { opacity: 0; transform: scale(0.88); }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
