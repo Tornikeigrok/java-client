@@ -1,4 +1,4 @@
-import { act, createEvent, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { createEvent, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useLocation } from 'react-router';
 import { DashboardPhotosUpload } from '@/components/dashboard/components/dashboard-photos-upload';
@@ -323,8 +323,7 @@ describe('Photos: sending', () => {
         await fillEveryRoom();
         await send();
         // React Query tells the page it's sending on the next tick.
-        await act(() => new Promise<void>((resolve) => { setTimeout(resolve, 20); }));
-        await send();
+        await userEvent.click(await screen.findByRole('button', { name: COPY.sending }));
 
         expect(requests()).toHaveLength(1);
     });
