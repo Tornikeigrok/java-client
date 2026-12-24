@@ -1,4 +1,5 @@
 export const DASHBOARD_HOME_ROUTE = '/dashboard';
+export const VISITS_ROUTE = '/dashboard/visits';
 export const BOOK_VISIT_ROUTE = '/dashboard/room-selection';
 export const PHOTOS_ROUTE = '/dashboard/upload-pictures';
 export const BOOKING_ROUTES = [BOOK_VISIT_ROUTE, PHOTOS_ROUTE];
@@ -11,7 +12,7 @@ export const LOGOUT_ENDPOINT = '/api/auth/logout';
 
 export const dashboardNavLinks = [
   { label: 'Overview', to: DASHBOARD_HOME_ROUTE, description: 'Your home at a glance' },
-  { label: 'Visits', to: '/dashboard/visits', description: 'Upcoming and past visits' },
+  { label: 'Visits', to: VISITS_ROUTE, description: 'Upcoming and past visits' },
   { label: 'Billing', to: '/dashboard/billing', description: 'Invoices and payment methods' },
   { label: 'Settings', to: '/dashboard/settings', description: 'Profile, address, preferences' },
 ];
