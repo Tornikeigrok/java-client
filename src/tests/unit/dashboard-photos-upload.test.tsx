@@ -355,6 +355,61 @@ describe('Photos: sending', () => {
     });
 });
 
+describe('Photos: shrinking before sending', () => {
+    const bigPhoto = (name: string) => photoFile(name, { mb: MAX_PHOTO_MB });
+    const sentPhotos = () => [...requests()[0][1].values()].filter((value) => value instanceof File);
+
+    it('sends the smaller copies, not the originals', async () => {
+        apis = stubPhotoApis({ copy: 'copy' });
+        await renderLoaded({ ...DRAFT, rooms: ['Kitchen'] });
+        await userEvent.upload(input('Kitchen'), [bigPhoto('k1.jpg'), bigPhoto('k2.jpg')]);
+        await waitFor(() => expect(previews('Kitchen')).toEqual(['k1.jpg', 'k2.jpg']));
+        await send();
+
+        await waitFor(() => expect(requests()).toHaveLength(1));
+        expect(sentPhotos().map(({ name, type, size }) => [name, type, size])).toEqual([
+            ['k1.jpg', 'image/jpeg', 'copy'.length],
+            ['k2.jpg', 'image/jpeg', 'copy'.length],
+        ]);
+    });
+
+    it('counts the smaller copies towards the total, so photos that were too much together now fit', async () => {
+        apis = stubPhotoApis({ copy: 'copy' });
+        const rooms = ['Kitchen', 'Pantry', 'Closet', 'Bedroom', 'Garage'];
+        await renderLoaded({ ...DRAFT, rooms });
+        for (const room of rooms) {
+            await userEvent.upload(input(room), [bigPhoto('1.jpg'), bigPhoto('2.jpg')]);
+            await waitFor(() => expect(previews(room)).toHaveLength(2));
+        }
+        await send();
+
+        await waitFor(() => expect(requests()).toHaveLength(1));
+        expect(sentPhotos()).toHaveLength(10);
+    });
+
+    it('still knows a photo it has already shrunk', async () => {
+        apis = stubPhotoApis({ copy: 'copy' });
+        await renderLoaded();
+        for (let i = 0; i < 2; i++) {
+            await userEvent.upload(input('Kitchen'), bigPhoto('k1.jpg'));
+            await waitFor(() => expect(previews('Kitchen')).toEqual(['k1.jpg']));
+        }
+        expect(roomStatus('Kitchen')).toHaveTextContent(COPY.count(1));
+    });
+
+    it('sends the original when the customer is quicker than the shrinking', async () => {
+        vi.stubGlobal('createImageBitmap', () => new Promise(() => {}));
+        await renderLoaded({ ...DRAFT, rooms: ['Kitchen'] });
+        const original = photoFile('k1.png', { type: 'image/png' });
+        await userEvent.upload(input('Kitchen'), original);
+        await waitFor(() => expect(roomStatus('Kitchen')).toHaveTextContent(COPY.count(1)));
+        await send();
+
+        await waitFor(() => expect(requests()).toHaveLength(1));
+        expect(sentPhotos().map(({ name, type }) => [name, type])).toEqual([['k1.png', 'image/png']]);
+    });
+});
+
 describe('Photos: booking steps', () => {
     const steps = () => within(screen.getByRole('region', { name: BOOKING_STEPS.title })).getAllByRole('listitem');
 
