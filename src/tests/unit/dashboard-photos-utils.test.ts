@@ -5,6 +5,8 @@ import {
     PHOTO_ERRORS,
     PHOTO_SLOTS,
     PREVIEW_MAX_SIDE,
+    UPLOAD_MAX_SIDE,
+    UPLOAD_QUALITY,
 } from '@/components/dashboard/constants/dashboard-photos-constants';
 import { makePreview, pickPhotos, roomPhotosSchema } from '@/components/dashboard/utils/dashboard-photos-utils';
 import { photoFile, stubPhotoApis } from '../utils/photos';
@@ -151,5 +153,56 @@ describe('makePreview', () => {
     it('gives null for a file that cannot be opened', async () => {
         stubPhotoApis();
         await expect(makePreview(photoFile('broken.jpg'))).resolves.toBeNull();
+    });
+});
+
+describe('makePreview: the copy to upload', () => {
+    const big = (name = 'a.jpg', type = 'image/jpeg') => photoFile(name, { type, mb: 5 });
+
+    it.each([
+        ['a wide photo', 4000, 3000, [UPLOAD_MAX_SIDE, 1500]],
+        ['a tall photo', 3000, 4000, [1500, UPLOAD_MAX_SIDE]],
+        ['a small photo, which is not blown up', 300, 200, [300, 200]],
+    ])('is shrunk by the longest side: %s', async (_, width, height, size) => {
+        const { uploadSizes } = stubPhotoApis({ width, height, copy: 'copy' });
+        await makePreview(big());
+        expect(uploadSizes).toEqual([size]);
+    });
+
+    it('replaces the original with a lighter JPEG', async () => {
+        const { toBlob } = stubPhotoApis({ copy: 'copy' });
+        const upload = (await makePreview(big()))?.file;
+
+        expect(toBlob).toHaveBeenCalledExactlyOnceWith(expect.any(Function), 'image/jpeg', UPLOAD_QUALITY);
+        expect(upload?.type).toBe('image/jpeg');
+        expect(upload?.size).toBe('copy'.length);
+    });
+
+    it.each([
+        ['kitchen.png', 'image/png', 'kitchen.jpg'],
+        ['my.top.shelf.webp', 'image/webp', 'my.top.shelf.jpg'],
+        ['kitchen.jpg', 'image/jpeg', 'kitchen.jpg'],
+        ['kitchen', 'image/jpeg', 'kitchen'],
+    ])('names the copy of %s after what it now is', async (name, type, renamed) => {
+        stubPhotoApis({ copy: 'copy' });
+        expect((await makePreview(big(name, type)))?.file.name).toBe(renamed);
+    });
+
+    it.each([
+        ['the copy is heavier', 'a copy that takes more room than the original'],
+        ['the copy is just as heavy', '12345'],
+        ['the browser cannot make one', undefined],
+    ])('keeps the original when %s', async (_, copy) => {
+        stubPhotoApis({ copy });
+        const original = photoFile('a.jpg'); // 5 bytes
+        expect((await makePreview(original))?.file).toBe(original);
+    });
+
+    it('is drawn before the full-size photo is let go', async () => {
+        const { bitmap, pen } = stubPhotoApis({ copy: 'copy' });
+        await makePreview(big());
+
+        expect(pen.drawImage).toHaveBeenCalledTimes(2);
+        expect(pen.drawImage.mock.invocationCallOrder[1]).toBeLessThan(bitmap.close.mock.invocationCallOrder[0]);
     });
 });
