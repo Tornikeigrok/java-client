@@ -1,3 +1,4 @@
+import { DASHBOARD_HOME_ROUTE } from './dashboard-header-constants';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
 
 export const PHOTOS_META = {
@@ -25,6 +26,7 @@ export const PHOTOS_COPY = {
   inputLabel: (room: string) => `Add photos: ${room}`,
   remove: (file: string, room: string) => `Remove ${file} from ${room}`,
   next: 'Send request',
+  sending: 'Sending your request…',
 };
 
 // The two shots we ask for, one per slot. The first is required.
@@ -41,6 +43,17 @@ export const PHOTO_ERRORS = {
   unreadable: 'We couldn’t open that photo. Please try another.',
   total: `Your photos add up to more than ${MAX_TOTAL_MB}\u00A0MB. Swap a few for smaller ones.`,
 };
+
+// Why a request couldn't be sent, shown above the button.
+export type SendProblem = { text: string; link?: { label: string; to: string } };
+export const SEND_ERRORS = {
+  noTime: { text: 'Choose a day and time before you send your request.', link: { label: 'Choose a time', to: DASHBOARD_HOME_ROUTE } },
+  taken: { text: 'That time is no longer open. Please pick another.', link: { label: 'Choose a time', to: DASHBOARD_HOME_ROUTE } },
+  checking: { text: 'We’re still checking your time. Please try again in a moment.' },
+  unchecked: { text: 'We couldn’t check your time. Check your connection, then try again.' },
+  unverified: { text: 'Please verify your email before you book.', link: { label: 'Verify email', to: '/dashboard/settings' } },
+  failed: { text: 'We couldn’t send your request. Your photos are still here, so please try again.' },
+} satisfies Record<string, SendProblem>;
 
 // Shown when someone lands here without picking rooms.
 export const NO_ROOMS = {
