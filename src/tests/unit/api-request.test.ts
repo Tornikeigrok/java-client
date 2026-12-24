@@ -40,6 +40,20 @@ describe('apiRequest: request', () => {
 
         expect(fetchMock.mock.calls[0][1].body).toBeNull();
     });
+
+    // Turning a form into JSON gives "{}" and loses its files. Naming a content type leaves out the boundary the server needs.
+    it('sends a form untouched, and leaves its content type to the browser', async () => {
+        respond(201);
+        const form = new FormData();
+        form.append('photo', new File(['x'], 'kitchen.jpg', { type: 'image/jpeg' }));
+
+        await apiRequest('/api/bookings/schedule', 'POST', form);
+
+        const init = fetchMock.mock.calls[0][1];
+        expect(init.body).toBe(form);
+        expect(init.headers).toBeUndefined();
+        expect(init).toMatchObject({ method: 'POST', credentials: 'include' });
+    });
 });
 
 describe('apiRequest: success', () => {
