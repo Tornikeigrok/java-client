@@ -18,3 +18,6 @@ class IntersectionObserverMock {
   takeRecords() { return []; }
 }
 globalThis.IntersectionObserver = IntersectionObserverMock as unknown as typeof IntersectionObserver;
+
+// jsdom has no CSS.escape; React's <ViewTransition> needs it to name what it animates. The names in use need no escaping.
+globalThis.CSS ??= { escape: (value: string) => value } as typeof CSS;

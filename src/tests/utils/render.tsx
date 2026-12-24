@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { render } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, type MemoryRouterProps } from 'react-router';
 
 // A fresh client per render keeps query and mutation state from leaking between tests.
 export function createTestClient() {
@@ -11,8 +11,8 @@ export function createTestClient() {
 }
 
 interface ProviderOptions {
-    /** Starting URL for the in-memory router. */
-    route?: string;
+    /** Starting URL for the in-memory router, or a location object to give it `state` too. */
+    route?: NonNullable<MemoryRouterProps['initialEntries']>[number];
     /** Pass one in to seed or inspect the cache from the test. */
     client?: QueryClient;
 }

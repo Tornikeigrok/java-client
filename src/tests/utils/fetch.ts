@@ -23,11 +23,12 @@ export function stubFetch(routes: Record<string, Reply>) {
     return fetchMock;
 }
 
-// Every call made to `path`, as [method, parsed body].
+// Every call made to `path`, as [method, parsed body]. A FormData body comes back as it is.
 export const callsTo = (fetchMock: ReturnType<typeof stubFetch>, path: string) =>
     fetchMock.mock.calls
         .filter(([url]) => new URL(url).pathname === path)
         .map((call) => {
             const init = (call as unknown[])[1] as RequestInit;
-            return [init.method, init.body ? JSON.parse(init.body as string) : undefined];
+            const body = init.body instanceof FormData || !init.body ? init.body ?? undefined : JSON.parse(init.body as string);
+            return [init.method, body];
         });
