@@ -16,11 +16,10 @@ import {
 import { readDraft, roomNames } from '../utils/dashboard-booking-draft-utils';
 import { BookingRail, BookingSubmit, CLIP, EASE, startAt } from '../utils/dashboard-booking-shared-components';
 import { PlusIcon } from '../utils/dashboard-header-shared-components';
-import { makePreview, pickPhotos, roomPhotosSchema, type Photo } from '../utils/dashboard-photos-utils';
+import { makePreview, pickPhotos, roomPhotosSchema, sendProblem, timeProblem, type Photo } from '../utils/dashboard-photos-utils';
 import { useBookVisit } from '../hooks/use-book-visit';
 import { useAvailability } from '../hooks/use-availability';
 import { DASHBOARD_HOME_ROUTE } from '../constants/dashboard-header-constants';
-
 
 
 const inputId = (index: number) => `room-photos-${index}`;
@@ -214,14 +213,14 @@ function NoRooms({ search }: { search: string }) {
 // Last step of a booking: one or two photos of every room chosen on the page before.
 export const DashboardPhotosUpload = () => {
   const navigate = useNavigate();
-  const { mutate, isPending } = useBookVisit();
-  const { data: days } = useAvailability();
+  const { mutate, isPending, error: sendError } = useBookVisit();
+  const { data: days, isError: daysFailed, refetch: refetchDays } = useAvailability();
   const { state, search } = useLocation();
 
-  const slotId = Number(new URLSearchParams(search).get('slot'));
+  const slot = new URLSearchParams(search).get('slot');
   const visit = days
     ?.flatMap((day) => day.slots.map((slot) => ({ ...slot, date: day.date })))
-    .find((slot) => slot.id === slotId);
+    .find(({ id }) => id === Number(slot));
 
   const rooms = roomNames(readDraft(state));
   const [photos, setPhotos] = useState<Record<string, Photo[]>>({});
@@ -242,6 +241,9 @@ export const DashboardPhotosUpload = () => {
   // Issues point at [room index, 'images'], or at nothing when it's about the whole request.
   const request = roomPhotosSchema.safeParse(rooms.map((name) => ({ name, images: photosOf(name).map(({ file }) => file) })));
   const issues = (tried && request.error?.issues) || [];
+  // Only once the photos are fine: one thing to fix at a time.
+  const showProblem = tried && request.success && !isPending;
+  const problem = showProblem ? (visit ? sendError && sendProblem(sendError) : timeProblem({ slot, loaded: !!days, failed: daysFailed })) : null;
   const readyCount = rooms.filter((room) => photosOf(room).length > 0).length;
 
   const addPhotos = async (room: string, files: File[]) => {
@@ -271,7 +273,11 @@ export const DashboardPhotosUpload = () => {
     e.preventDefault();
     setTried(true);
     if (request.success) {
-      if (!visit || isPending) return;
+      if (isPending) return;
+      if (!visit) {
+        if (daysFailed) refetchDays();
+        return;
+      }
       mutate(
         {
             date: visit.date,
@@ -281,6 +287,10 @@ export const DashboardPhotosUpload = () => {
         },
         { 
             onSuccess: () => navigate(DASHBOARD_HOME_ROUTE),
+            // Someone else has it: load the open times again, so the booking steps say so too.
+            onError: ({ status }) => {
+              if (status === 409) refetchDays();
+            },
         }
       )
       return;
@@ -292,7 +302,7 @@ export const DashboardPhotosUpload = () => {
     input?.focus({ preventScroll: true });
   };
 
-  const { title, accent, body, progress, ready, limits, next } = PHOTOS_COPY;
+  const { title, accent, body, progress, ready, limits, next, sending } = PHOTOS_COPY;
 
   return (
     // A file dropped beside a room would otherwise open in the browser and lose the page.
@@ -339,8 +349,16 @@ export const DashboardPhotosUpload = () => {
                 ))}
               </ul>
 
-              <p role='alert' className='text-[15px] text-[#9B3D2E] empty:hidden'>{issues.find(({ path }) => !path.length)?.message}</p>
-              <BookingSubmit>{next}</BookingSubmit>
+              <p role='alert' className='-mb-8 text-[15px] leading-relaxed text-[#9B3D2E] empty:hidden'>
+                {issues.find(({ path }) => !path.length)?.message ?? problem?.text}
+                {problem?.link && (
+                  <>
+                    {' '}
+                    <Link to={problem.link.to} className='border-b border-[#9B3D2E]/50 pb-0.5 font-medium transition-colors hover:border-[#9B3D2E]'>{problem.link.label}</Link>
+                  </>
+                )}
+              </p>
+              <BookingSubmit pending={isPending}>{isPending ? sending : next}</BookingSubmit>
             </form>
           ) : (
             <NoRooms search={search} />
