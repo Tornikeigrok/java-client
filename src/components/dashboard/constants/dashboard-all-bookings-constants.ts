@@ -3,6 +3,7 @@ import type { BookingStatus } from '../hooks/use-book-visit';
 export const BOOKINGS_COPY = {
   title: 'Your visits,',
   accent: 'all in one place.',
+  seeAll: 'See all visits',
   loading: 'Getting your visits…',
   empty: { title: 'No visits yet.', body: 'Pick a day above, and your first one will show up here.' },
   error: { title: 'We couldn’t load your visits.', body: 'Something went wrong on the way. Please try again in a moment.', retry: 'Try again' },
@@ -22,6 +23,9 @@ export const BOOKING_STATUS: Record<BookingStatus, { label: string; done: number
   COMPLETED: { label: 'Completed', done: 3 },
   CANCELLED: { label: 'Cancelled', done: 0 },
 };
+
+// Visits shown on the overview. The rest are on the visits page.
+export const MAX_OVERVIEW_BOOKINGS = 3;
 
 // Photos shown per booking, one per room. The last one counts any rooms left over.
 export const MAX_ROOM_THUMBS = 3;
