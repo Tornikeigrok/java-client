@@ -100,3 +100,6 @@ export const CLOUD_SPOTS = [
   'top-[45%] left-[58%] w-32 -scale-x-100 opacity-40 lg:top-[12%] lg:left-[57%] lg:w-[12vw]',
   'hidden opacity-35 lg:top-[14%] lg:left-[82%] lg:block lg:w-[13vw]',
 ];
+
+// The house goes to sleep from the bottom up: how long after the night scene starts each floor's lights go out.
+export const LIGHTS_OUT_MS: Partial<Record<HouseLayer['name'], number>> = { 'floor-1': 500, 'floor-2': 1300 };

@@ -1,15 +1,23 @@
 import { useState, type CSSProperties } from 'react';
 import { ArrowPillLink } from './utils/arrow-pill-link';
+import { Fire } from './utils/fire';
+import { SantaSleigh } from './utils/santa-sleigh';
+import { stringLights } from './utils/string-lights';
 import {
   HERO_CALLOUT_STAGGER_MS,
   HERO_CALLOUTS,
   HERO_CALLOUTS_IN_MS,
   HERO_HOTSPOTS,
   HERO_CTA,
+  HERO_DETAILS_IN_MS,
   HERO_DUST,
+  HERO_FIRE,
   HERO_HOUSE,
   HERO_LAND_AFTER_MS,
+  HERO_LIGHTS,
   HERO_SERVICES,
+  HERO_SLEIGH_IN_MS,
+  HERO_SMOKE,
   HERO_SNOW_ENABLED,
   HERO_SNOW_IN_MS,
   HERO_SNOW_SHEETS,
@@ -89,6 +97,56 @@ function LayerImage({ layer }: { layer: HouseLayerData }) {
   );
 }
 
+// The box a layer's image fills, so children can be placed in % of that image.
+const imageBox = (layer: HouseLayerData): CSSProperties => ({
+  left: `${layer.left}%`,
+  top: `${layer.top}%`,
+  width: `${layer.width}%`,
+  aspectRatio: `${layer.pxWidth} / ${layer.pxHeight}`,
+});
+
+const SMOKE_PUFF = 'radial-gradient(closest-side, rgba(128,136,150,0.26), rgba(128,136,150,0.12) 55%, transparent)';
+
+// Each string is a little out of step with the next.
+const LIGHT_SETS = HERO_LIGHTS.flatMap(({ layer, bulbs }, group) =>
+  ([0, 1] as const).map((half) => ({ key: `${group}-${half}`, layer, style: stringLights(bulbs, half, 'min(1px, 0.17vw)', -0.7 * group) })),
+);
+
+// Fire, string lights and chimney smoke, riding with their layer. Decorative: off for reduced motion, and content-visibility
+// lets the browser stop it while it's scrolled off screen. The box starts 20% higher than the house to leave room for the smoke.
+function LivingDetails({ layer }: { layer: HouseLayerData }) {
+  return (
+    <div
+      className='absolute inset-x-0 -top-1/5 bottom-0 animate-callout-in [content-visibility:auto] motion-reduce:hidden'
+      style={{ animationDelay: `${HERO_DETAILS_IN_MS}ms` }}
+      aria-hidden='true'
+    >
+      <div className='absolute inset-x-0 top-1/6 bottom-0'>
+        <div className='absolute' style={imageBox(layer)}>
+          {LIGHT_SETS.filter((set) => set.layer === layer.name).map((set) => (
+            <div key={set.key} className='absolute animate-twinkle' style={set.style} />
+          ))}
+          {HERO_FIRE.layer === layer.name && <Fire />}
+          {HERO_SMOKE.layer === layer.name &&
+            Array.from({ length: HERO_SMOKE.puffs }, (_, i) => (
+              <div
+                key={i}
+                className='absolute aspect-square w-[6%] -translate-1/2 animate-smoke'
+                style={{
+                  left: `${HERO_SMOKE.x}%`,
+                  top: `${HERO_SMOKE.y}%`,
+                  backgroundImage: SMOKE_PUFF,
+                  animationDuration: `${HERO_SMOKE.seconds}s`,
+                  animationDelay: `${HERO_DETAILS_IN_MS + (i * HERO_SMOKE.seconds * 1000) / HERO_SMOKE.puffs}ms`,
+                }}
+              />
+            ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function HouseLayer({ layer, active }: { layer: HouseLayerData; active: boolean }) {
   const style = { ...stepVars(layer), '--floor-from': layer.from, '--floor-rebound': layer.delay ? '-0.5%' : '0%', animationDelay: `${layer.delay}ms` } as CSSProperties;
 
@@ -113,6 +171,7 @@ function HouseLayer({ layer, active }: { layer: HouseLayerData; active: boolean 
         aria-hidden='true'
       />
       <LayerImage layer={layer} />
+      <LivingDetails layer={layer} />
       <div className='hidden lg:block'>
         {HERO_CALLOUTS.map((c, i) =>
           c.layer === layer.name ? (
@@ -203,6 +262,21 @@ function HouseSnow({ depth }: { depth: SnowSheet['depth'] }) {
   );
 }
 
+// Santa flies past behind the house every so often. Decorative: ignores the pointer, off for reduced motion, and
+// content-visibility lets the browser stop it while it's scrolled off screen. The box reaches above the house, into the sky.
+function SantaFlight() {
+  const delay = { animationDelay: `${HERO_SLEIGH_IN_MS}ms` };
+  return (
+    <div className='pointer-events-none absolute inset-x-0 -top-1/5 bottom-0 [content-visibility:auto] motion-reduce:hidden' aria-hidden='true'>
+      <div className='absolute top-[25%] left-0 w-[18%] animate-sleigh-across' style={delay}>
+        <div className='animate-sleigh-climb' style={delay}>
+          <SantaSleigh className='block h-auto w-full' />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // One puff: a few loose flakes, soft white powder, and a faint cool haze so it reads on the cream card as well as on the house.
 const DUST_PUFF = [
   ...['14% 38%', '27% 74%', '44% 20%', '63% 80%', '74% 28%', '88% 60%'].map((at) => `radial-gradient(circle at ${at}, #fff 1px, rgba(150,166,190,0.35) 1.6px, transparent 2.4px)`),
@@ -216,7 +290,7 @@ function LandingDust({ layer }: { layer: HouseLayerData }) {
   return (
     <div
       className='pointer-events-none absolute motion-reduce:hidden'
-      style={{ left: `${layer.left}%`, top: `${layer.top}%`, width: `${layer.width}%`, aspectRatio: `${layer.pxWidth} / ${layer.pxHeight}` }}
+      style={imageBox(layer)}
       aria-hidden='true'
     >
       {HERO_DUST.map(({ x, y, roofY, size, dx, dy }) => (
@@ -257,6 +331,7 @@ function HeroHouse() {
         className='absolute inset-x-[8%] bottom-[-3%] h-[8%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(28,26,23,0.28),transparent)] blur-md motion-safe:animate-ground-in'
         aria-hidden='true'
       />
+      {HERO_SNOW_ENABLED && <SantaFlight />}
       {HERO_SNOW_ENABLED && <HouseSnow depth='back' />}
       {HERO_HOUSE.layers.map((layer) => (
         // The roof lifts with the top floor too, so that floor has room to slide out from under it.

@@ -87,6 +87,9 @@ export const HERO_STAGGER_MS = 80;
 export const HERO_SNOW_ENABLED: boolean = true;
 export const HERO_SNOW_IN_MS = 1500;
 
+// Santa's first flight starts this long after load. He's part of the season, so HERO_SNOW_ENABLED turns him off too.
+export const HERO_SLEIGH_IN_MS = 2600;
+
 export type SnowSheet = {
   depth: 'back' | 'front';
   tile: [number, number];
@@ -103,4 +106,22 @@ export const HERO_SNOW_SHEETS: SnowSheet[] = [
   { depth: 'back', tile: [239, 283], drift: -1, seconds: 10.5, desktopOnly: true, flakes: [[33, 58, 3.6], [121, 24, 3.1], [207, 97, 3.7], [74, 149, 3.2], [168, 193, 3.6], [22, 238, 3.1], [128, 262, 3.4]] },
   { depth: 'front', tile: [281, 337], drift: 0, seconds: 8.5, flakes: [[47, 41, 4.4], [193, 88, 3.9], [107, 157, 4.8], [251, 211, 4.1], [29, 263, 4.2], [163, 301, 4.6]] },
   { depth: 'front', tile: [397, 449], drift: -1, seconds: 9, desktopOnly: true, flakes: [[71, 92, 6.1], [289, 47, 5.4], [183, 231, 6.5], [351, 318, 5.6], [58, 389, 6]] },
+];
+
+// Living details start once the house is built, together with the snow. All positions are in % of their layer's image.
+export const HERO_DETAILS_IN_MS = 1500;
+export const HERO_FIRE = { layer: 'floor-1', x: 68.8, y: 64 } satisfies { layer: HouseLayer['name']; x: number; y: number };
+export const HERO_SMOKE = { layer: 'roof', x: 84.3, y: 16, puffs: 7, seconds: 7 } satisfies { layer: HouseLayer['name']; x: number; y: number; puffs: number; seconds: number };
+
+// Bulbs that glow on and off, measured from the renders. Neighbours in a list take turns.
+export const HERO_LIGHTS: { layer: HouseLayer['name']; outdoor?: boolean; bulbs: [x: number, y: number][] }[] = [
+  // Trees
+  { layer: 'floor-1', bulbs: [[18.3, 36.6], [19.1, 39.4], [17.8, 45.1], [19.7, 44.4], [17.3, 50.6], [19.5, 54.9], [17, 58], [20.5, 57.3], [18.8, 62.5], [16.7, 66.7], [21.2, 63], [14.1, 66]] },
+  { layer: 'floor-3', bulbs: [[42.6, 67.5], [43.6, 70.4], [42.4, 74.5], [43.5, 76.1], [40.9, 75]] },
+  // Side wall
+  { layer: 'floor-1', outdoor: true, bulbs: [[92.6, 26.8], [90.6, 29.6], [92.3, 38.4], [90.6, 37.9], [92.4, 46], [88.4, 52.5], [90.9, 46], [93.6, 52.7], [88.4, 61.6], [92.7, 61], [90.6, 58.4], [95.1, 66.4], [93, 72.3], [95.3, 54.7]] },
+  { layer: 'floor-2', outdoor: true, bulbs: [[92.7, 29.3], [97.2, 29.3], [95.1, 36.3], [92.7, 41.3], [97.2, 41.5], [90.4, 43.7], [94.7, 48.4], [92.6, 50.7], [97.4, 56.3], [90.2, 59.3], [94.4, 64.1], [92.7, 62.6], [97.7, 72], [94.7, 75.3]] },
+  { layer: 'floor-3', outdoor: true, bulbs: [[94.8, 56.9], [91.1, 57.5], [92.2, 62.9], [95.6, 65.7], [89.8, 63.4], [94.6, 70.1], [92.3, 70.4], [95.8, 75], [89.8, 70.4], [94.1, 83.3], [94.3, 76.4], [95.7, 81.6]] },
+  // Eaves
+  { layer: 'roof', outdoor: true, bulbs: [[2.2, 80.3], [5.1, 75.5], [20.2, 50.1], [23.8, 46.3], [27.3, 42.4], [30.8, 39.2], [34.3, 36.1], [38, 32.7], [41.4, 34.7], [45, 38.8], [48.6, 42.6], [52.2, 46.7], [55.8, 51], [59.2, 55.3], [62.8, 59.6], [66.4, 63.9], [69.9, 68.7], [73.2, 75.3], [76.5, 81.6], [79.9, 88.2], [83.2, 95]] },
 ];

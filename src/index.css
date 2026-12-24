@@ -78,6 +78,78 @@
   @keyframes snow-fall {
     to { transform: translate3d(var(--snow-x), var(--snow-y), 0); }
   }
+  /* Hero house, living details: fire glow, string lights and chimney smoke. Transform and opacity only. */
+  --animate-flicker: flicker 2.6s ease-in-out infinite;
+  @keyframes flicker {
+    0%, 100% { opacity: 0.55; transform: scale(0.96); }
+    14% { opacity: 0.95; transform: scale(1.04); }
+    27% { opacity: 0.6; transform: scale(0.98); }
+    45% { opacity: 1; transform: scale(1.07); }
+    58% { opacity: 0.7; transform: scale(1); }
+    78% { opacity: 0.9; transform: scale(1.03); }
+  }
+  --animate-twinkle: twinkle 3.2s ease-in-out infinite alternate;
+  @keyframes twinkle {
+    from, 15% { opacity: 0; }
+    85%, to { opacity: 1; }
+  }
+  --animate-smoke: smoke 6s linear infinite backwards;
+  @keyframes smoke {
+    from { opacity: 0; transform: scale(0.4); }
+    20% { opacity: 1; }
+    to { opacity: 0; transform: translate(75%, -210%) scale(1.9); }
+  }
+  /* Santa's sleigh: crosses the sky in the first third of each loop, then stays away (opacity 0). The outer element moves
+     across, the inner one climbs and levels out, which together make the arc. Percentages are of the sleigh's own size. */
+  --animate-sleigh-across: sleigh-across 27s linear infinite backwards;
+  @keyframes sleigh-across {
+    from { opacity: 0; transform: translateX(0); }
+    4%, 28% { opacity: 1; }
+    33%, to { opacity: 0; transform: translateX(480%); }
+  }
+  --animate-sleigh-climb: sleigh-climb 27s infinite backwards;
+  @keyframes sleigh-climb {
+    from { transform: translateY(0) rotate(-16deg); animation-timing-function: cubic-bezier(0.3, 0.6, 0.6, 1); }
+    33%, to { transform: translateY(-280%) rotate(3deg); }
+  }
+  /* The day section at 6:45 am: sunbeams breathe, dust drifts in them, cups steam, birds cross. Transform and opacity only. */
+  --animate-sunbeam: sunbeam 8s ease-in-out infinite alternate;
+  @keyframes sunbeam {
+    from { opacity: 0.55; }
+    to { opacity: 1; }
+  }
+  --animate-mote: mote 10s ease-in-out infinite;
+  @keyframes mote {
+    from { opacity: 0; transform: translate(0, 0); }
+    25%, 70% { opacity: 1; }
+    to { opacity: 0; transform: translate(900%, -1300%); }
+  }
+  --animate-steam: steam 4s linear infinite;
+  @keyframes steam {
+    from { opacity: 0; transform: scale(0.5); }
+    25% { opacity: 0.9; transform: translate(18%, -45%) scale(0.75); }
+    60% { opacity: 0.5; transform: translate(-14%, -120%) scale(1.05); }
+    to { opacity: 0; transform: translate(22%, -200%) scale(1.4); }
+  }
+  --animate-flock: flock 24s linear infinite;
+  @keyframes flock {
+    from { opacity: 1; transform: translate(0, 0); }
+    42% { opacity: 1; }
+    52%, to { opacity: 0; transform: translate(-440%, -190%); }
+  }
+  --animate-flap: flap 800ms ease-in-out infinite alternate;
+  @keyframes flap {
+    from { transform: scaleY(1.15); }
+    to { transform: scaleY(-0.35); }
+  }
+  /* The day section at night: a shooting star, in the first second of each loop. Its first one waits for the stars. */
+  --animate-shooting-star: shooting-star 13s linear 4.5s infinite backwards;
+  @keyframes shooting-star {
+    from { opacity: 0; transform: translateX(0) scaleX(0.2); }
+    1.5% { opacity: 1; }
+    4% { opacity: 1; transform: translateX(170%) scaleX(1); }
+    8%, to { opacity: 0; transform: translateX(330%) scaleX(0.6); }
+  }
   /* Floor labels: plain fade, after the house has finished building. */
   --animate-callout-in: callout-in 900ms ease-out backwards;
   @keyframes callout-in {

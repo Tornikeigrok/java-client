@@ -1,9 +1,11 @@
-import { useRef, useState } from 'react';
-import { m, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { m, useInView, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react';
 import { FADE_UP, IN_VIEW, STAGGER } from './constants/landing-body-constants';
-import { CLOUD_PUFFS, CLOUD_SPOTS, DAY_HEADING, DAY_MOMENTS, DAY_ROOMS, DAY_SKIES, type Sky } from './constants/landing-day-constants';
+import { CLOUD_PUFFS, CLOUD_SPOTS, DAY_HEADING, DAY_MOMENTS, DAY_ROOMS, DAY_SKIES, LIGHTS_OUT_MS, type Sky } from './constants/landing-day-constants';
 import { HERO_CTA, HERO_HOUSE, type HouseLayer } from './constants/landing-hero-constants';
 import { ArrowPillLink } from './utils/arrow-pill-link';
+
+type Scenes = typeof import('./utils/day-scenes');
 
 const LAST = DAY_MOMENTS.length - 1;
 const SKIES = Object.entries(DAY_SKIES) as [Sky, string][];
@@ -85,8 +87,9 @@ function Floor({ layer }: { layer: HouseLayer }) {
 
 // The house by day, a night copy faded over it, then each floor's rooms lit on top. Only opacity and transform change.
 // It is laid out at its closest size and scaled down from there, so it stays sharp wherever the camera is.
-function House({ index }: { index: number }) {
-  const { dark, lit, camera } = DAY_MOMENTS[index];
+function House({ index, scenes }: { index: number; scenes: Scenes | null }) {
+  const { dark, lit, camera, sky } = DAY_MOMENTS[index];
+  const night = sky === 'night';
   // Phones: the house plays in its own window under the copy, so a close-up never runs over the text.
   return (
     <div className='absolute inset-x-0 top-[max(45%,23rem)] bottom-0 overflow-hidden mask-[linear-gradient(transparent,black_14%)] lg:top-0 lg:left-[37%] lg:mask-[linear-gradient(to_right,transparent,black_16%)]' aria-hidden='true'>
@@ -95,6 +98,7 @@ function House({ index }: { index: number }) {
         className={`absolute top-1/2 left-1/2 w-[165vw] origin-top-left will-change-transform motion-safe:transition-transform lg:top-[54%] lg:w-[min(104vw,165svh)] ${SLOW}`}
         style={{ aspectRatio: `${HERO_HOUSE.width} / ${HERO_HOUSE.height}`, transform: `scale(${camera.scale}) translate(${-camera.x}%, ${-camera.y}%)` }}
       >
+        {scenes && <scenes.DawnBirds active={index === 0} />}
         <div className='absolute inset-x-[6%] bottom-[-3%] h-[8%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(20,18,15,0.4),transparent)]' />
         {HERO_HOUSE.layers.map((layer) => (
           <Floor key={layer.name} layer={layer} />
@@ -105,10 +109,23 @@ function House({ index }: { index: number }) {
           ))}
         </div>
         {DAY_ROOMS.map((room) => (
-          <div key={room.layer} data-room={room.layer} className={`absolute inset-0 transition-opacity ${SLOW}`} style={{ clipPath: room.clip, opacity: lit.includes(room.layer) ? 1 : 0 }}>
+          <div
+            key={room.layer}
+            data-room={room.layer}
+            className={`absolute inset-0 transition-opacity ${SLOW}`}
+            // At night the rooms downstairs switch off one after another, quicker than the usual fade.
+            style={{ clipPath: room.clip, opacity: lit.includes(room.layer) ? 1 : 0, ...(night && room.layer in LIGHTS_OUT_MS && { transitionDelay: `${LIGHTS_OUT_MS[room.layer]}ms`, transitionDuration: '500ms' }) }}
+          >
             <Floor layer={HERO_HOUSE.layers.find((l) => l.name === room.layer)!} />
           </div>
         ))}
+        {scenes && (
+          <>
+            <scenes.DawnRoom active={index === 0} />
+            <scenes.EveningDetails active={sky === 'dusk'} night={night} />
+            <scenes.NightLights active={night} />
+          </>
+        )}
       </div>
     </div>
   );
@@ -124,6 +141,15 @@ export function DayInOrder() {
   const minutes = useTransform(scrollYProgress, SCROLL_STOPS, TIME_STOPS);
   const time = useTransform(minutes, (v) => clock(v).time);
   const half = useTransform(minutes, (v) => clock(v).half);
+
+  // The animated details are far below the fold, so their code is fetched only once the section is a screen away.
+  const near = useInView(trackRef, { once: true, margin: '100% 0px' });
+  const [scenes, setScenes] = useState<Scenes | null>(null);
+  useEffect(() => {
+    if (!near) return;
+    // Decoration only: if it can't be fetched, the day plays without it.
+    import('./utils/day-scenes').then(setScenes, () => {});
+  }, [near]);
 
   const { sky } = DAY_MOMENTS[index];
   const night = sky === 'night';
@@ -166,10 +192,14 @@ export function DayInOrder() {
               moon
               className={`size-10 bg-[#EEF0E8] shadow-[0_0_70px_18px_rgba(226,232,224,0.28)] transition-opacity [--rx:20svh] [--ry:33svh] lg:size-[72px] lg:[--rx:62svh] lg:[--ry:62svh] ${SLOW} ${night ? '' : 'opacity-0'}`}
             />
+            {/* Phones: only the sky under the copy, so no star lands on the text. */}
+            <div className='absolute inset-x-0 top-[44%] bottom-0 lg:top-0'>
+              {scenes && <scenes.NightSky active={night} />}
+            </div>
             <Clouds night={night} />
           </div>
 
-          <House index={index} />
+          <House index={index} scenes={scenes} />
 
           <div className='relative flex h-full flex-col px-6 pt-24 pb-7 lg:w-[43%] lg:justify-center lg:px-12 lg:pt-20 lg:pb-24'>
             <p data-clock className='flex items-baseline gap-2 font-medium tracking-[-0.055em] tabular-nums' aria-hidden='true'>
