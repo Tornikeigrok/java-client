@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest';   // adds toBeInTheDocument() etc.
+import { toast } from 'sonner';
 import { installMatchMedia, resetViewport } from './tests/utils/viewport';
 import { resetScroll } from './tests/utils/scroll';
 
@@ -8,6 +9,8 @@ afterEach(() => {
   resetViewport();
   resetScroll();
   sessionStorage.clear();
+  // Sonner keeps toasts outside React and shows the open ones again in the next <Toaster />.
+  toast.dismiss();
 });
 
 // jsdom has no IntersectionObserver; motion's whileInView/useInView need it.
