@@ -1,4 +1,5 @@
 import {
+    daysBetween,
     formatTime,
     fromDateKey,
     minutesOf,
@@ -23,6 +24,18 @@ describe('date keys', () => {
 
     it.each([[0, 1], [23, 59]])('gives the local day at %i:%i', (hour, minute) => {
         expect(toDateKey(new Date(2026, 11, 23, hour, minute))).toBe('2026-12-23');
+    });
+});
+
+describe('daysBetween', () => {
+    it.each([
+        ['2026-12-23', '2026-12-23', 0],
+        ['2026-12-23', '2026-12-24', 1],
+        ['2026-12-31', '2027-01-01', 1],
+        ['2026-03-01', '2026-04-01', 31],
+        ['2026-10-15', '2026-11-15', 31],
+    ])('from %s to %s is %i, clock changes included', (from, to, days) => {
+        expect(daysBetween(from, to)).toBe(days);
     });
 });
 

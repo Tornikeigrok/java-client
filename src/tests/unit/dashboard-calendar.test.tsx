@@ -1,9 +1,10 @@
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DashboardCalendar } from '@/components/dashboard/components/dashboard-calendar';
-import { AVAILABILITY_ENDPOINT, CALENDAR_COPY, VERIFY_EMAIL_ROUTE } from '@/components/dashboard/constants/dashboard-calendar-constants';
+import { AVAILABILITY_ENDPOINT, CALENDAR_COPY, MAX_DAY_DOTS, VERIFY_EMAIL_ROUTE } from '@/components/dashboard/constants/dashboard-calendar-constants';
 import { BOOK_VISIT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import type { DayAvailability } from '@/components/dashboard/hooks/use-availability';
+import type { Booking, BookingStatus } from '@/components/dashboard/hooks/use-book-visit';
 import { ME_QUERY_KEY, type SignInResponse } from '@/components/auth/hooks/use-login';
 import { createTestClient, renderWithProviders } from '../utils/render';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
@@ -46,7 +47,6 @@ const timeButton = (name: string) => screen.getByRole('button', { name });
 const bookLink = () => screen.queryByRole('link', { name: /^Book/ });
 const next = () => screen.getByRole('button', { name: 'Next month' });
 const previous = () => screen.getByRole('button', { name: 'Previous month' });
-// The line break sits between weekday and date.
 const expectPanelDay = (weekday: string, date: string) =>
     expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(new RegExp(`^${weekday},\\s*${date}$`));
 
@@ -153,20 +153,42 @@ describe('DashboardCalendar: month grid', () => {
         expect(current[0]).toHaveTextContent('23');
     });
 
-    it('marks each open time along the line of the day, earliest left and latest right', async () => {
+    it('shows a dot for each open time, up to the limit', async () => {
+        const slotsOf = (count: number) => Array.from({ length: count }, (_, i) => ({ id: i + 1, time: `${String(i + 9).padStart(2, '0')}:00` }));
         await renderLoaded([
-            { date: '2026-12-24', slots: [{ id: 1, time: '08:00' }, { id: 2, time: '13:00' }] },
-            { date: '2026-12-28', slots: [{ id: 3, time: '18:00' }] },
+            { date: '2026-12-24', slots: slotsOf(1) },
+            { date: '2026-12-28', slots: slotsOf(MAX_DAY_DOTS) },
+            { date: '2026-12-29', slots: slotsOf(MAX_DAY_DOTS + 2) },
         ]);
-        const marks = (name: string) => Array.from(dayButton(name).querySelectorAll<HTMLElement>('[style]'), (mark) => mark.style.left);
+        const dots = (name: string) => dayButton(name).querySelectorAll('[aria-hidden="true"] > span').length;
 
-        expect(marks('December 24')).toEqual(['0%', '50%']);
-        expect(marks('December 28')).toEqual(['100%']);
+        expect(dots('December 24')).toBe(1);
+        expect(dots('December 28')).toBe(MAX_DAY_DOTS);
+        expect(dots('December 29')).toBe(MAX_DAY_DOTS);
+        expect(screen.getByText(CALENDAR_COPY.legend)).toBeInTheDocument();
+    });
+});
+
+describe('DashboardCalendar: visits already booked', () => {
+    const visit = (date: string, status: BookingStatus = 'CONFIRMED'): Booking => ({ id: 1, date, time: '09:00:00', status, customerNote: null, rooms: [] });
+    const cell = (day: string) => grid().getByText(day).closest('td');
+
+    it('marks a day with a visit, open or not, and explains the mark', async () => {
+        routes['/api/bookings'] = [200, [visit('2026-12-30'), visit('2026-12-28', 'REQUESTED')]];
+        await renderLoaded();
+
+        expect(await grid().findByRole('button', { name: `Monday, December 28, 2 open times, ${CALENDAR_COPY.legendVisit}` })).toBeInTheDocument();
+        expect(cell('30')).toHaveTextContent(CALENDAR_COPY.legendVisit);
+        expect(cell('29')).not.toHaveTextContent(CALENDAR_COPY.legendVisit);
+        expect(screen.getAllByText(CALENDAR_COPY.legendVisit)).toHaveLength(2);
     });
 
-    it('centres the mark when every opening is at the same time', async () => {
-        await renderLoaded([THURSDAY]);
-        expect(dayButton('December 24').querySelector<HTMLElement>('[style]')!.style.left).toBe('50%');
+    it('leaves out past and cancelled visits', async () => {
+        routes['/api/bookings'] = [200, [visit('2026-12-30', 'CANCELLED'), visit('2026-12-01', 'COMPLETED')]];
+        const { client } = await renderLoaded();
+        await waitFor(() => expect(client.getQueryState(['/api/bookings'])?.status).toBe('success'));
+
+        expect(screen.queryByText(CALENDAR_COPY.legendVisit)).not.toBeInTheDocument();
     });
 });
 
