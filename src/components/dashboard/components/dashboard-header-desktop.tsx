@@ -1,5 +1,5 @@
 import { useLocation } from 'react-router';
-import { BOOKING_ROUTES } from '../constants/dashboard-header-constants';
+import { BOOKING_ROUTES, DASHBOARD_HOME_ROUTE } from '../constants/dashboard-header-constants';
 import {
   AccountMenu,
   BrandLogo,
@@ -21,7 +21,7 @@ export const DashboardHeaderDesktop = ({
         <GlideNav />
 
         <div className='flex items-center justify-end gap-3'>
-          {!BOOKING_ROUTES.includes(pathname) && <DashboardNextVisit />}
+          {pathname !== DASHBOARD_HOME_ROUTE && !BOOKING_ROUTES.includes(pathname) && <DashboardNextVisit />}
           <AccountMenu user={user} onLogout={onLogout} isLoggingOut={isLoggingOut} />
         </div>
       </div>
