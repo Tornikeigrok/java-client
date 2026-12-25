@@ -1,5 +1,6 @@
 export const DASHBOARD_HOME_ROUTE = '/dashboard';
 export const VISITS_ROUTE = '/dashboard/visits';
+export const QUOTES_ROUTE = '/dashboard/quotes';
 export const BOOK_VISIT_ROUTE = '/dashboard/room-selection';
 export const PHOTOS_ROUTE = '/dashboard/upload-pictures';
 export const BOOKING_ROUTES = [BOOK_VISIT_ROUTE, PHOTOS_ROUTE];
