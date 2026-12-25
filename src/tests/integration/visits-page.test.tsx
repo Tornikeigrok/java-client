@@ -1,10 +1,10 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Route, Routes } from 'react-router';
+import { Route, Routes, useLocation } from 'react-router';
 import { RequireAuth } from '@/components/auth/require-auth';
 import { DashboardHeader } from '@/components/dashboard/components/dashboard-header';
 import type { Booking } from '@/components/dashboard/hooks/use-book-visit';
-import { UPCOMING_COPY, VISITS_HEADING } from '@/components/visits/constants/visits-constants';
+import { BOOK_LINK, INDEX_COPY, VISITS_HEADING } from '@/components/visits/constants/visits-constants';
 import { Visits } from '@/components/visits/visits';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
 import { renderWithProviders } from '../utils/render';
@@ -18,18 +18,26 @@ const bookings: Booking[] = [
     { id: 2, date: '2026-12-28', time: '09:00:00', status: 'CONFIRMED', customerNote: null, rooms: [{ name: 'Kitchen', imageUrls: [] }] },
 ];
 
+const CurrentUrl = () => {
+    const { pathname, search } = useLocation();
+    return <output data-testid='url'>{pathname + search}</output>;
+};
+
 const renderApp = ({ validate = [200, testUser], route = '/dashboard/visits' }: { validate?: Reply; route?: string } = {}) => {
     const fetchMock = stubFetch({ '/api/auth/validate': validate, [BOOKINGS]: [200, bookings] });
     renderWithProviders(
-        <Routes>
-            <Route element={<RequireAuth />}>
-                <Route element={<DashboardHeader />}>
-                    <Route path='/dashboard' element={<p>Dashboard home</p>} />
-                    <Route path='/dashboard/visits' element={<Visits />} />
+        <>
+            <CurrentUrl />
+            <Routes>
+                <Route element={<RequireAuth />}>
+                    <Route element={<DashboardHeader />}>
+                        <Route path='/dashboard' element={<p>Dashboard home</p>} />
+                        <Route path='/dashboard/visits' element={<Visits />} />
+                    </Route>
                 </Route>
-            </Route>
-            <Route path='/signin' element={<p>Sign-in page</p>} />
-        </Routes>,
+                <Route path='/signin' element={<p>Sign-in page</p>} />
+            </Routes>
+        </>,
         { route },
     );
     return fetchMock;
@@ -63,15 +71,25 @@ describe('Visits page in the app', () => {
         const page = within(await screen.findByRole('main'));
         const [next] = await page.findAllByRole('article');
 
-        expect(within(next).getByText('Monday, December 28')).toBeInTheDocument();
+        expect(next.querySelector('time')).toHaveAttribute('datetime', '2026-12-28T09:00:00');
         expect(await screen.findByRole('link', { name: /^Next visit/ })).toHaveTextContent('Mon, Dec 28');
+        expect(callsTo(fetchMock, BOOKINGS)).toHaveLength(1);
+    });
+
+    it('keeps the chosen visit in the address, on the same page and from the same request', async () => {
+        const fetchMock = renderApp();
+        const index = within(await screen.findByRole('navigation', { name: INDEX_COPY.label }));
+        await userEvent.click(index.getByRole('link', { name: /Pantry/ }));
+
+        expect(screen.getByTestId('url')).toHaveTextContent('/dashboard/visits?visit=1');
+        expect(screen.getByRole('article', { name: 'Tuesday, January 5' })).toBeInTheDocument();
+        expect(nav().getByRole('link', { name: 'Visits' })).toHaveAttribute('aria-current', 'page');
         expect(callsTo(fetchMock, BOOKINGS)).toHaveLength(1);
     });
 
     it('goes back to the dashboard to find another day', async () => {
         renderApp();
-        const upcoming = within(await screen.findByRole('region', { name: UPCOMING_COPY.title }));
-        await userEvent.click(upcoming.getByRole('link', { name: UPCOMING_COPY.book.label }));
+        await userEvent.click(await screen.findByRole('link', { name: BOOK_LINK.label }));
 
         expect(await screen.findByText('Dashboard home')).toBeInTheDocument();
     });

@@ -1,17 +1,17 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { BOOKING_STATUS, BOOKINGS_COPY, MAX_ROOM_THUMBS } from '@/components/dashboard/constants/dashboard-all-bookings-constants';
+import { BOOKING_STATUS, BOOKINGS_COPY } from '@/components/dashboard/constants/dashboard-all-bookings-constants';
 import type { Booking, BookingRoom, BookingStatus } from '@/components/dashboard/hooks/use-book-visit';
-import { PAST_COPY, QUOTE_LINK_LABEL, ROOMS_BEFORE_SCROLL, UPCOMING_COPY, VISITS_HEADING, VISITS_META } from '@/components/visits/constants/visits-constants';
+import { BOOK_LINK, DETAILS_COPY, EMPTY_COPY, INDEX_COPY, QUOTE_LINK_LABEL, VISIT_STEPS, VISITS_HEADING, VISITS_META, WEEK_COPY } from '@/components/visits/constants/visits-constants';
 import { Visits } from '@/components/visits/visits';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
 import { renderWithProviders } from '../utils/render';
 
 const BOOKINGS = '/api/bookings';
+const VISITS = '/dashboard/visits';
 const PAGE_TITLE = `${VISITS_HEADING.title} ${VISITS_HEADING.accent}`;
 
 const room = (name: string, photos = 2): BookingRoom => ({ name, imageUrls: Array.from({ length: photos }, (_, i) => `https://photos.test/${name}-${i + 1}`) });
-const roomsOf = (count: number) => Array.from({ length: count }, (_, i) => room(`Room${i + 1}`));
 const booking = (changes: Partial<Booking> = {}): Booking => ({
     id: 1,
     date: '2026-12-28',
@@ -26,25 +26,36 @@ const pastBooking = (changes: Partial<Booking> = {}) => booking({ date: '2026-12
 let routes: Record<string, Reply>;
 let fetchMock: ReturnType<typeof stubFetch>;
 
-const renderVisits = (reply: Reply) => {
+const renderVisits = (reply: Reply, route = VISITS) => {
     routes[BOOKINGS] = reply;
-    return renderWithProviders(<Visits />, { route: '/dashboard/visits' });
+    return renderWithProviders(<Visits />, { route });
 };
 
-const renderLoaded = async (...bookings: Booking[]) => {
-    const view = renderVisits([200, bookings]);
-    await screen.findByRole('region', { name: UPCOMING_COPY.title });
+const renderAt = async (search: string, ...bookings: Booking[]) => {
+    const view = renderVisits([200, bookings], VISITS + search);
+    await screen.findByRole('article');
     return view;
 };
+const renderLoaded = (...bookings: Booking[]) => renderAt('', ...bookings);
 
-const upcoming = () => screen.getByRole('region', { name: UPCOMING_COPY.title });
-const past = () => screen.getByRole('region', { name: PAST_COPY.title });
-const visitsIn = (section: HTMLElement) => within(section).queryAllByRole('article');
-const nextVisit = () => visitsIn(upcoming())[0];
-const laterVisits = () => visitsIn(upcoming()).slice(1);
-const datesIn = (section: HTMLElement) => visitsIn(section).map((visit) => visit.querySelector('time')!.getAttribute('datetime')!.slice(0, 10));
-const photoUrls = (visit: HTMLElement) => [...visit.querySelectorAll('img')].map(({ src }) => src);
-const steps = () => within(screen.getByRole('region', { name: UPCOMING_COPY.progress })).getAllByRole('listitem');
+const refreshWith = async (client: Awaited<ReturnType<typeof renderLoaded>>['client'], reply: Reply) => {
+    routes[BOOKINGS] = reply;
+    await act(() => client.invalidateQueries({ queryKey: [BOOKINGS] }));
+};
+
+const index = () => screen.getByRole('navigation', { name: INDEX_COPY.label });
+const upcoming = () => within(index()).getByRole('region', { name: INDEX_COPY.upcoming.title });
+const past = () => within(index()).getByRole('region', { name: INDEX_COPY.past.title });
+const linksIn = (group: HTMLElement) => within(group).queryAllByRole('link');
+const datesIn = (group: HTMLElement) => linksIn(group).map((link) => link.querySelector('time')?.getAttribute('datetime'));
+const currentLinks = () => linksIn(index()).filter((link) => link.getAttribute('aria-current') === 'true');
+
+const details = () => screen.getByRole('article');
+const openDate = () => details().querySelector('time')?.getAttribute('datetime');
+const steps = () => within(screen.getByRole('list', { name: DETAILS_COPY.progress })).getAllByRole('listitem');
+const quoteLink = () => within(details()).queryByRole('link', { name: new RegExp(`^${QUOTE_LINK_LABEL}`) });
+const weekDays = () => [...document.querySelectorAll<HTMLElement>('ol[aria-hidden="true"] > li')];
+const weekText = () => weekDays().map((day) => [...day.children].map(({ textContent }) => textContent).join(' '));
 
 beforeEach(() => {
     routes = {};
@@ -67,7 +78,7 @@ describe('Visits: page', () => {
     });
 
     it('has its own title and stays out of search results', async () => {
-        await renderLoaded();
+        await renderLoaded(booking());
 
         expect(document.title).toBe(VISITS_META.title);
         expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
@@ -78,22 +89,23 @@ describe('Visits: page', () => {
         ['with no visits', [200, []]],
         ['with visits', [200, [booking()]]],
         ['after a failure', [500, {}]],
-    ])('explains how a visit gets confirmed %s', async (_, reply) => {
+    ])('keeps its heading and the way to the calendar %s', async (_, reply) => {
         renderVisits(reply);
         if (reply !== 'never') await waitFor(() => expect(screen.queryByText(BOOKINGS_COPY.loading)).not.toBeInTheDocument());
 
         expect(screen.getByRole('heading', { level: 1, name: PAGE_TITLE })).toBeInTheDocument();
         expect(screen.getByText(VISITS_HEADING.body)).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: BOOK_LINK.label })).toHaveAttribute('href', '/dashboard#calendar');
     });
 });
 
 describe('Visits: loading, empty and failed', () => {
-    it('shows a short message while loading, and no empty state yet', () => {
+    it('shows only a loading message at first', () => {
         renderVisits('never');
 
         expect(screen.getByRole('status')).toHaveTextContent(BOOKINGS_COPY.loading);
-        expect(screen.queryByText(UPCOMING_COPY.empty.title)).not.toBeInTheDocument();
-        expect(screen.queryByText(PAST_COPY.empty.title)).not.toBeInTheDocument();
+        expect(screen.queryByText(EMPTY_COPY.title)).not.toBeInTheDocument();
+        expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
     });
 
     it('asks the bookings endpoint once', async () => {
@@ -101,44 +113,37 @@ describe('Visits: loading, empty and failed', () => {
         expect(callsTo(fetchMock, BOOKINGS)).toEqual([['GET', undefined]]);
     });
 
-    it('says so in both sections when there are no visits', async () => {
-        await renderLoaded();
+    it('invites a first booking when there are no visits, over the current week', async () => {
+        renderVisits([200, []]);
+        const invitation = within(await screen.findByRole('region', { name: EMPTY_COPY.title }));
 
-        expect(within(upcoming()).getByText(UPCOMING_COPY.empty.title)).toBeInTheDocument();
-        expect(within(past()).getByText(PAST_COPY.empty.title)).toBeInTheDocument();
+        expect(invitation.getByText(EMPTY_COPY.body)).toBeInTheDocument();
+        expect(invitation.queryByText(WEEK_COPY.arrival)).not.toBeInTheDocument();
+        expect(weekText()).toEqual(['Sun 20', 'Mon 21', 'Tue 22', 'Today 23', 'Thu 24', 'Fri 25', 'Sat 26']);
+        expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
         expect(screen.queryByRole('article')).not.toBeInTheDocument();
         expect(screen.queryByRole('status')).not.toBeInTheDocument();
     });
 
-    it('says only Past is empty for a first booking', async () => {
+    it('says only the past is empty for a first booking', async () => {
         await renderLoaded(booking());
 
-        expect(screen.queryByText(UPCOMING_COPY.empty.title)).not.toBeInTheDocument();
-        expect(within(past()).getByText(PAST_COPY.empty.title)).toBeInTheDocument();
+        expect(within(past()).getByText(INDEX_COPY.past.empty)).toBeInTheDocument();
+        expect(screen.queryByText(INDEX_COPY.upcoming.empty)).not.toBeInTheDocument();
     });
 
-    it('says only Upcoming is empty when every visit is behind them', async () => {
+    it('says only upcoming is empty when every visit is behind them', async () => {
         await renderLoaded(pastBooking());
 
-        expect(within(upcoming()).getByText(UPCOMING_COPY.empty.title)).toBeInTheDocument();
-        expect(screen.queryByText(PAST_COPY.empty.title)).not.toBeInTheDocument();
-        expect(screen.queryByRole('region', { name: UPCOMING_COPY.progress })).not.toBeInTheDocument();
-    });
-
-    it.each<[string, Booking[]]>([
-        ['with visits', [booking()]],
-        ['without visits', []],
-    ])('leads to the calendar %s', async (_, bookings) => {
-        await renderLoaded(...bookings);
-        expect(within(upcoming()).getByRole('link', { name: UPCOMING_COPY.book.label })).toHaveAttribute('href', '/dashboard#calendar');
+        expect(within(upcoming()).getByText(INDEX_COPY.upcoming.empty)).toBeInTheDocument();
+        expect(screen.queryByText(INDEX_COPY.past.empty)).not.toBeInTheDocument();
     });
 
     it('does not pass a failure off as an empty list', async () => {
         renderVisits([500, {}]);
 
         expect(await screen.findByText(BOOKINGS_COPY.error.title)).toBeInTheDocument();
-        expect(screen.queryByText(UPCOMING_COPY.empty.title)).not.toBeInTheDocument();
-        expect(screen.queryByText(PAST_COPY.empty.title)).not.toBeInTheDocument();
+        expect(screen.queryByText(EMPTY_COPY.title)).not.toBeInTheDocument();
     });
 
     it('offers another try after a failure, and recovers', async () => {
@@ -154,25 +159,16 @@ describe('Visits: loading, empty and failed', () => {
 
     it('keeps the visits on screen when a later refresh fails', async () => {
         const { client } = await renderLoaded(booking());
-        routes[BOOKINGS] = [500, {}];
-        await act(() => client.invalidateQueries({ queryKey: [BOOKINGS] }));
+        await refreshWith(client, [500, {}]);
 
         expect(callsTo(fetchMock, BOOKINGS)).toHaveLength(2);
-        expect(nextVisit()).toBeInTheDocument();
+        expect(details()).toBeInTheDocument();
         expect(screen.queryByText(BOOKINGS_COPY.error.title)).not.toBeInTheDocument();
-    });
-
-    it('swaps in the new signed photo links after a refresh', async () => {
-        const { client } = await renderLoaded(booking({ rooms: [{ name: 'Kitchen', imageUrls: ['https://photos.test/a?signature=old'] }] }));
-        routes[BOOKINGS] = [200, [booking({ rooms: [{ name: 'Kitchen', imageUrls: ['https://photos.test/a?signature=new'] }] })]];
-        await act(() => client.invalidateQueries({ queryKey: [BOOKINGS] }));
-
-        await waitFor(() => expect(photoUrls(nextVisit())).toEqual(['https://photos.test/a?signature=new']));
     });
 });
 
-describe('Visits: upcoming and past', () => {
-    it('splits the visits, soonest first above and latest first below', async () => {
+describe('Visits: list', () => {
+    it('splits the visits, soonest upcoming first and latest past first', async () => {
         await renderLoaded(
             booking({ id: 1, date: '2027-03-01', status: 'CANCELLED' }),
             booking({ id: 2, date: '2027-02-09' }),
@@ -197,222 +193,261 @@ describe('Visits: upcoming and past', () => {
         expect(datesIn(past())).toEqual(['2026-12-22']);
     });
 
-    it('never features a cancelled visit, even when it is the soonest', async () => {
-        await renderLoaded(booking({ id: 1, date: '2027-01-12' }), booking({ id: 2, date: '2026-12-24', status: 'CANCELLED' }));
+    it('names each visit by its date, rooms and status', async () => {
+        await renderLoaded(booking({ id: 1, rooms: [room('Kitchen'), room('Pantry')] }), pastBooking({ id: 2 }));
 
-        expect(datesIn(upcoming())).toEqual(['2027-01-12']);
-        expect(datesIn(past())).toEqual(['2026-12-24']);
+        expect(within(upcoming()).getByRole('link', { name: 'Dec 28 Kitchen and Pantry Waiting for quote' })).toBeInTheDocument();
+        expect(within(past()).getByRole('link', { name: 'Dec 1 Kitchen Completed' })).toBeInTheDocument();
     });
 
-    it('labels only the first upcoming visit as the next one', async () => {
-        await renderLoaded(booking({ id: 1, date: '2027-01-12' }), booking({ id: 2 }), pastBooking({ id: 3 }));
-
-        expect(screen.getAllByText(UPCOMING_COPY.next)).toHaveLength(1);
-        expect(within(nextVisit()).getByText(UPCOMING_COPY.next)).toBeInTheDocument();
-        expect(laterVisits()).toHaveLength(1);
-    });
-});
-
-describe('Visits: next visit', () => {
     it.each([
-        ['2026-12-28', '13:00:00', 'Monday, December 28 1:00 pm'],
-        ['2027-01-05', '09:30:00', 'Tuesday, January 5 9:30 am'],
-        ['2027-01-05', '12:00:00', 'Tuesday, January 5 12:00 pm'],
-    ])('writes out %s at %s', async (date, time, text) => {
-        await renderLoaded(booking({ date, time }));
-        const shown = nextVisit().querySelector('time');
+        ['SENT', 'Quote ready'],
+        ['EXPIRED', 'Quote expired'],
+    ] as const)('stops saying "waiting" once the quote is %s', async (quoteStatus, label) => {
+        await renderLoaded(booking({ quoteStatus }));
 
-        expect(shown?.textContent).toBe(text);
-        expect(shown).toHaveAttribute('datetime', `${date}T${time}`);
-    });
-
-    it('lists each room with its number of photos', async () => {
-        await renderLoaded(booking({ rooms: [room('Kitchen', 3), room('Pantry', 1), room('Attic', 0)] }));
-        const rows = within(screen.getByRole('list', { name: UPCOMING_COPY.rooms })).getAllByRole('listitem');
-
-        expect(rows.map((row) => [...row.children].map(({ textContent }) => textContent))).toEqual([
-            ['Kitchen', '3 photos'],
-            ['Pantry', '1 photo'],
-            ['Attic', '0 photos'],
-        ]);
-    });
-
-    it('lets a short room list take the space it needs', async () => {
-        await renderLoaded(booking({ rooms: roomsOf(ROOMS_BEFORE_SCROLL) }));
-        const list = screen.getByRole('list', { name: UPCOMING_COPY.rooms });
-
-        expect(list).not.toHaveAttribute('tabindex');
-        expect(list).not.toHaveClass('overflow-y-auto');
-    });
-
-    it('scrolls a long room list, says how many there are, and still lists them all', async () => {
-        const count = ROOMS_BEFORE_SCROLL + 5;
-        await renderLoaded(booking({ rooms: roomsOf(count) }));
-        const list = screen.getByRole('list', { name: `${UPCOMING_COPY.rooms} (${count})` });
-
-        expect(list).toHaveClass('overflow-y-auto');
-        expect(within(list).getAllByRole('listitem')).toHaveLength(count);
-    });
-
-    it('starts scrolling one room past the limit, reachable by keyboard', async () => {
-        await renderLoaded(booking({ rooms: roomsOf(ROOMS_BEFORE_SCROLL + 1) }));
-        expect(screen.getByRole('list', { name: `${UPCOMING_COPY.rooms} (${ROOMS_BEFORE_SCROLL + 1})` })).toHaveAttribute('tabindex', '0');
-    });
-
-    it('shows the first photo of each room, up to the limit', async () => {
-        await renderLoaded(booking({ rooms: roomsOf(MAX_ROOM_THUMBS + 2) }));
-        expect(photoUrls(nextVisit())).toEqual(roomsOf(MAX_ROOM_THUMBS).map(({ imageUrls }) => imageUrls[0]));
-    });
-
-    it('skips rooms without photos instead of showing a broken picture', async () => {
-        await renderLoaded(booking({ rooms: [room('Attic', 0), room('Pantry')] }));
-        expect(photoUrls(nextVisit())).toEqual(['https://photos.test/Pantry-1']);
-    });
-
-    it('still shows the visit when it has no photos at all', async () => {
-        await renderLoaded(booking({ rooms: [room('Attic', 0)] }));
-
-        expect(photoUrls(nextVisit())).toEqual([]);
-        expect(within(nextVisit()).getByText('Attic')).toBeInTheDocument();
-    });
-});
-
-describe('Visits: progress', () => {
-    const currentStep = () => steps().filter((step) => step.getAttribute('aria-current') === 'step');
-    const doneSteps = () => steps().flatMap((step, i) => (within(step).queryByText('(done)') ? [i] : []));
-
-    it.each(['REQUESTED', 'CONFIRMED'] as const)('explains every step of a %s visit, in order', async (status) => {
-        await renderLoaded(booking({ status }));
-
-        expect(steps()).toHaveLength(UPCOMING_COPY.steps[status].length);
-        UPCOMING_COPY.steps[status].forEach(({ title, body }, i) => {
-            expect(steps()[i]).toHaveTextContent(title);
-            expect(steps()[i]).toHaveTextContent(body);
-        });
-    });
-
-    it('is waiting for the quote once the request is in', async () => {
-        await renderLoaded(booking({ status: 'REQUESTED' }));
-
-        expect(currentStep()).toEqual([steps()[1]]);
-        expect(doneSteps()).toEqual([0]);
-        expect(steps().map((step) => step.querySelectorAll('svg').length)).toEqual([1, 0, 0]);
-    });
-
-    it('ends on the confirmed visit, with every step checked', async () => {
-        await renderLoaded(booking({ status: 'CONFIRMED' }));
-
-        expect(currentStep()).toEqual([steps()[2]]);
-        expect(doneSteps()).toEqual([0, 1]);
-        expect(steps().map((step) => step.querySelectorAll('svg').length)).toEqual([1, 1, 1]);
-    });
-
-    it('moves on when the quote is accepted and the visits refresh', async () => {
-        const { client } = await renderLoaded(booking({ status: 'REQUESTED' }));
-        routes[BOOKINGS] = [200, [booking({ status: 'CONFIRMED' })]];
-        await act(() => client.invalidateQueries({ queryKey: [BOOKINGS] }));
-
-        await waitFor(() => expect(currentStep()).toEqual([steps()[2]]));
-    });
-});
-
-describe('Visits: rows', () => {
-    it('gives later and past visits the same row', async () => {
-        await renderLoaded(booking({ id: 1, date: '2027-01-05', time: '09:30:00', rooms: [room('Kitchen'), room('Pantry')] }), booking({ id: 2 }), pastBooking({ id: 3 }));
-
-        const [later] = laterVisits();
-        const [earlier] = visitsIn(past());
-        expect(later.querySelector('time')?.textContent).toBe('Jan 5 Tuesday, 9:30 am');
-        expect(within(later).getByRole('heading', { level: 3, name: 'Kitchen and Pantry' })).toBeInTheDocument();
-        expect(earlier.querySelector('time')?.textContent).toBe('Dec 1 Tuesday, 1:00 pm');
-        expect(within(earlier).getByRole('heading', { level: 3, name: 'Kitchen' })).toBeInTheDocument();
-    });
-
-    it.each(Object.keys(BOOKING_STATUS) as BookingStatus[])('says where a past %s visit stands', async (status) => {
-        await renderLoaded(pastBooking({ status }));
-        expect(within(visitsIn(past())[0]).getByText(BOOKING_STATUS[status].label)).toBeInTheDocument();
+        expect(within(upcoming()).getByText(label)).toBeInTheDocument();
+        expect(screen.queryByText(BOOKING_STATUS.REQUESTED.label)).not.toBeInTheDocument();
     });
 
     it('crosses out the date of a cancelled visit only', async () => {
         await renderLoaded(pastBooking({ id: 1, date: '2026-12-02', status: 'CANCELLED' }), pastBooking({ id: 2 }));
 
-        expect(screen.getByText('Dec 2')).toHaveClass('line-through');
-        expect(screen.getByText('Dec 1')).not.toHaveClass('line-through');
+        expect(within(past()).getByText('2')).toHaveClass('line-through');
+        expect(within(past()).getByText('1')).not.toHaveClass('line-through');
+    });
+});
+
+describe('Visits: opening one', () => {
+    const three = [booking({ id: 3, date: '2027-01-12' }), booking({ id: 2 }), pastBooking({ id: 1 })];
+
+    it('opens the next visit first, and marks it in the list', async () => {
+        await renderLoaded(...three);
+
+        expect(openDate()).toBe('2026-12-28T13:00:00');
+        expect(currentLinks()).toEqual([linksIn(upcoming())[0]]);
     });
 
-    it('shows one photo per room, up to the limit, loaded only near the screen', async () => {
-        await renderLoaded(pastBooking({ rooms: roomsOf(MAX_ROOM_THUMBS + 1) }));
-        const [visit] = visitsIn(past());
-
-        expect(photoUrls(visit)).toEqual(roomsOf(MAX_ROOM_THUMBS).map(({ imageUrls }) => imageUrls[0]));
-        visit.querySelectorAll('img').forEach((img) => expect(img).toHaveAttribute('loading', 'lazy'));
+    it('opens the latest past visit when nothing is coming up', async () => {
+        await renderLoaded(pastBooking({ id: 1, date: '2026-12-10' }), pastBooking({ id: 2 }));
+        expect(openDate()).toBe('2026-12-10T13:00:00');
     });
 
-    it('leaves the photos out when a visit has none', async () => {
-        await renderLoaded(pastBooking({ rooms: [room('Garage', 0)] }));
-        expect(photoUrls(visitsIn(past())[0])).toEqual([]);
+    it('never opens a cancelled visit first while another is coming up', async () => {
+        await renderLoaded(booking({ id: 1, date: '2027-01-12' }), booking({ id: 2, date: '2026-12-24', status: 'CANCELLED' }));
+        expect(openDate()).toBe('2027-01-12T13:00:00');
     });
 
-    it('keeps decorative photos away from screen readers', async () => {
-        await renderLoaded(booking({ id: 1, date: '2027-01-05' }), booking({ id: 2 }), pastBooking({ id: 3 }));
+    it('swaps the details for the one picked, without asking the server again', async () => {
+        await renderLoaded(...three);
+        await userEvent.click(linksIn(past())[0]);
 
-        expect(document.querySelectorAll('main img')).toHaveLength(3);
-        expect(screen.queryAllByRole('img')).toEqual([]);
+        expect(screen.getAllByRole('article')).toEqual([screen.getByRole('article', { name: 'Tuesday, December 1' })]);
+        expect(currentLinks()).toEqual([linksIn(past())[0]]);
+        expect(callsTo(fetchMock, BOOKINGS)).toHaveLength(1);
+    });
+
+    it('opens the visit in the address', async () => {
+        await renderAt('?visit=3', ...three);
+
+        expect(openDate()).toBe('2027-01-12T13:00:00');
+        expect(currentLinks()).toEqual([linksIn(upcoming())[1]]);
+    });
+
+    it.each(['?visit=99', '?visit=abc', '?visit=', '?other=3'])('falls back to the next visit for %s', async (search) => {
+        await renderAt(search, ...three);
+        expect(openDate()).toBe('2026-12-28T13:00:00');
+    });
+
+    it('stays on the picked visit after a refresh moves it to the past', async () => {
+        const { client } = await renderAt('?visit=3', ...three);
+        await refreshWith(client, [200, [{ ...three[0], status: 'CANCELLED' }, ...three.slice(1)]]);
+
+        await waitFor(() => expect(datesIn(past())).toContain('2027-01-12'));
+        expect(openDate()).toBe('2027-01-12T13:00:00');
+        expect(screen.queryByRole('list', { name: DETAILS_COPY.progress })).not.toBeInTheDocument();
+    });
+});
+
+describe('Visits: details', () => {
+    it.each([
+        ['2026-12-23', 'Your next visit, today'],
+        ['2026-12-24', 'Your next visit, tomorrow'],
+        ['2026-12-25', 'Your next visit, in 2 days'],
+        ['2027-01-02', 'Your next visit, in 10 days'],
+    ])('counts the days to %s', async (date, text) => {
+        await renderLoaded(booking({ date }));
+        expect(within(details()).getByText(text)).toBeInTheDocument();
+    });
+
+    it('calls only the soonest visit the next one', async () => {
+        await renderAt('?visit=1', booking({ id: 1, date: '2027-01-02' }), booking({ id: 2 }));
+        expect(within(details()).getByText('Upcoming visit, in 10 days')).toBeInTheDocument();
+    });
+
+    it.each(Object.keys(BOOKING_STATUS) as BookingStatus[])('says where a past %s visit stands, with no countdown or steps', async (status) => {
+        await renderLoaded(pastBooking({ status }));
+
+        expect(within(details()).getByText(BOOKING_STATUS[status].label)).toBeInTheDocument();
+        expect(within(details()).queryByText(/visit, /)).not.toBeInTheDocument();
+        expect(screen.queryByRole('list', { name: DETAILS_COPY.progress })).not.toBeInTheDocument();
+    });
+
+    it.each([
+        ['09:30:00', '9:30 am'],
+        ['12:00:00', '12:00 pm'],
+        ['13:00:00', '1:00 pm'],
+    ])('gives the arrival time for %s', async (time, text) => {
+        await renderLoaded(booking({ time }));
+
+        expect(within(details()).getByText(WEEK_COPY.arrival)).toBeInTheDocument();
+        expect(within(details()).getByText(text)).toBeInTheDocument();
+    });
+
+    it('lists every room with its number of photos, and shows none of them', async () => {
+        await renderLoaded(booking({ rooms: [room('Kitchen', 3), room('Pantry', 1), room('Attic', 0)] }));
+        const rooms = within(details()).getByText(DETAILS_COPY.rooms).nextElementSibling!;
+
+        expect([...rooms.children].map((row) => [...row.children].map(({ textContent }) => textContent))).toEqual([
+            ['Kitchen', '3 photos'],
+            ['Pantry', '1 photo'],
+            ['Attic', '0 photos'],
+        ]);
+        expect(document.querySelector('main img')).not.toBeInTheDocument();
+    });
+
+    it("repeats the customer's note", async () => {
+        await renderLoaded(booking({ customerNote: 'Please leave the desk as it is.' }));
+
+        expect(within(details()).getByText(DETAILS_COPY.note)).toBeInTheDocument();
+        expect(within(details()).getByText('Please leave the desk as it is.')).toBeInTheDocument();
+    });
+
+    it.each([null, ''])('leaves the note out when there is none (%j)', async (customerNote) => {
+        await renderLoaded(booking({ customerNote }));
+        expect(within(details()).queryByText(DETAILS_COPY.note)).not.toBeInTheDocument();
+    });
+});
+
+describe('Visits: week', () => {
+    it('shows the week of the visit, across a new year', async () => {
+        await renderLoaded(booking({ date: '2027-01-02' }));
+        expect(weekText()).toEqual(['Sun 27', 'Mon 28', 'Tue 29', 'Wed 30', 'Thu 31', 'Fri 1', 'Sat 2']);
+    });
+
+    it('points out today when it is in the same week', async () => {
+        await renderLoaded(booking({ date: '2026-12-25' }));
+        expect(weekText()).toEqual(['Sun 20', 'Mon 21', 'Tue 22', 'Today 23', 'Thu 24', 'Fri 25', 'Sat 26']);
+    });
+
+    it.each<[BookingStatus, string]>([
+        ['REQUESTED', 'ring-[#C9963F]'],
+        ['CONFIRMED', 'bg-[#4E5D41]'],
+        ['COMPLETED', 'bg-[#4E5D41]'],
+        ['CANCELLED', 'line-through'],
+    ])('marks only the day of a %s visit', async (status, mark) => {
+        await renderLoaded(booking({ status }));
+        expect(weekDays().map((day) => day.classList.contains(mark))).toEqual([false, true, false, false, false, false, false]);
+    });
+
+    it('follows the visit that is opened', async () => {
+        await renderLoaded(booking({ id: 1 }), pastBooking({ id: 2 }));
+        await userEvent.click(linksIn(past())[0]);
+        expect(weekText()).toEqual(['Sun 29', 'Mon 30', 'Tue 1', 'Wed 2', 'Thu 3', 'Fri 4', 'Sat 5']);
+    });
+});
+
+describe('Visits: progress', () => {
+    const currentSteps = () => steps().flatMap((step, i) => (step.getAttribute('aria-current') === 'step' ? [i] : []));
+    const doneSteps = () => steps().flatMap((step, i) => (within(step).queryByText('(done)') ? [i] : []));
+    const checkedSteps = () => steps().flatMap((step, i) => (step.querySelector('span[aria-hidden="true"] > svg') ? [i] : []));
+
+    it.each([
+        ['REQUESTED', { status: 'REQUESTED' }, 1],
+        ['QUOTED', { status: 'REQUESTED', quoteStatus: 'SENT' }, 1],
+        ['EXPIRED', { status: 'REQUESTED', quoteStatus: 'EXPIRED' }, 1],
+        ['CONFIRMED', { status: 'CONFIRMED', quoteStatus: 'ACCEPTED' }, 2],
+    ] as const)('lists the steps of a %s visit and explains only the current one', async (key, changes, current) => {
+        await renderLoaded(booking(changes));
+        const { titles, body } = VISIT_STEPS[key];
+
+        expect(steps()).toHaveLength(titles.length);
+        titles.forEach((title, i) => expect(within(steps()[i]).getByText(title)).toBeInTheDocument());
+        expect(currentSteps()).toEqual([current]);
+        expect(steps().flatMap((step, i) => (within(step).queryByText(body) ? [i] : []))).toEqual([current]);
+    });
+
+    it('checks off only the request while waiting for the quote', async () => {
+        await renderLoaded(booking());
+
+        expect(doneSteps()).toEqual([0]);
+        expect(checkedSteps()).toEqual([0]);
+    });
+
+    it('checks off every step once confirmed', async () => {
+        await renderLoaded(booking({ status: 'CONFIRMED' }));
+
+        expect(doneSteps()).toEqual([0, 1]);
+        expect(checkedSteps()).toEqual([0, 1, 2]);
+    });
+
+    it('moves on when the quote is accepted and the visits refresh', async () => {
+        const { client } = await renderLoaded(booking());
+        await refreshWith(client, [200, [booking({ status: 'CONFIRMED', quoteStatus: 'ACCEPTED' })]]);
+
+        await waitFor(() => expect(currentSteps()).toEqual([2]));
+        expect(within(upcoming()).getByText(BOOKING_STATUS.CONFIRMED.label)).toBeInTheDocument();
     });
 });
 
 describe('Visits: quotes', () => {
-    const findLink = (visit: HTMLElement) => within(visit).queryByRole('link', { name: new RegExp(`^${QUOTE_LINK_LABEL}`) });
-
     // Regression: "/dashboard/quotes/7" would open the quote whose own id is 7, not the one for booking 7.
-    it('leads to the quote by the booking id, from the next, later and past visits', async () => {
-        await renderLoaded(
-            booking({ id: 7, quoteStatus: 'SENT' }),
-            booking({ id: 8, date: '2027-01-05', quoteStatus: 'SENT' }),
-            pastBooking({ id: 9, quoteStatus: 'ACCEPTED' }),
-        );
+    it.each([
+        ['an upcoming', booking({ id: 7, quoteStatus: 'SENT' })],
+        ['a past', pastBooking({ id: 7, quoteStatus: 'ACCEPTED' })],
+    ])('leads to the quote by the booking id, from %s visit', async (_, visit) => {
+        await renderLoaded(visit);
+        expect(quoteLink()).toHaveAttribute('href', '/dashboard/quotes/booking/7');
+    });
 
-        expect([...visitsIn(upcoming()), ...visitsIn(past())].map((visit) => findLink(visit)?.getAttribute('href')).sort()).toEqual([
-            '/dashboard/quotes/booking/7',
-            '/dashboard/quotes/booking/8',
-            '/dashboard/quotes/booking/9',
-        ]);
+    it('puts the link in the current step while the quote waits for an answer', async () => {
+        await renderLoaded(booking({ quoteStatus: 'SENT' }));
+
+        expect(within(details()).getAllByRole('link')).toHaveLength(1);
+        expect(steps()[1]).toContainElement(quoteLink());
+    });
+
+    it.each([
+        ['REQUESTED', 'EXPIRED'],
+        ['CONFIRMED', 'ACCEPTED'],
+    ] as const)('keeps one link outside the steps of a %s visit with an %s quote', async (status, quoteStatus) => {
+        await renderLoaded(booking({ status, quoteStatus }));
+
+        expect(within(details()).getAllByRole('link')).toEqual([quoteLink()]);
+        steps().forEach((step) => expect(within(step).queryByRole('link')).not.toBeInTheDocument());
+    });
+
+    it.each([
+        ['REQUESTED', 'SENT'],
+        ['COMPLETED', 'ACCEPTED'],
+        ['CANCELLED', 'DECLINED'],
+    ] as const)('keeps the link on a past %s visit with a %s quote', async (status, quoteStatus) => {
+        await renderLoaded(pastBooking({ status, quoteStatus }));
+        expect(quoteLink()).toBeInTheDocument();
     });
 
     // Regression: every visit had the link, even with no quote to see yet.
-    it.each([undefined, null])('has no link while still waiting for a quote (%s)', async (quoteStatus) => {
-        await renderLoaded(booking({ id: 1, quoteStatus }), booking({ id: 2, date: '2027-01-05', quoteStatus }), pastBooking({ id: 3, status: 'CANCELLED', quoteStatus }));
-
-        [...visitsIn(upcoming()), ...visitsIn(past())].forEach((visit) => expect(findLink(visit)).not.toBeInTheDocument());
-        expect(within(laterVisits()[0]).getByText(BOOKING_STATUS.REQUESTED.label)).toBeInTheDocument();
-    });
-
     it.each([
-        ['CONFIRMED', 'ACCEPTED'],
-        ['COMPLETED', 'ACCEPTED'],
-        ['CANCELLED', 'DECLINED'],
-    ] as const)('keeps the link on a %s visit', async (status, quoteStatus) => {
-        await renderLoaded(pastBooking({ status, quoteStatus }));
-        expect(findLink(visitsIn(past())[0])).toBeInTheDocument();
+        ['an upcoming', booking({ quoteStatus: null })],
+        ['an upcoming', booking({ quoteStatus: undefined })],
+        ['a cancelled', pastBooking({ status: 'CANCELLED', quoteStatus: null })],
+    ])('has no link on %s visit that never got a quote', async (_, visit) => {
+        await renderLoaded(visit);
+        expect(quoteLink()).not.toBeInTheDocument();
     });
 
-    it.each([
-        ['SENT', 'Quote ready', 'QUOTED'],
-        ['EXPIRED', 'Quote expired', 'EXPIRED'],
-    ] as const)('stops saying "waiting" once the quote is %s', async (quoteStatus, label, copy) => {
-        await renderLoaded(booking({ id: 1, quoteStatus }), booking({ id: 2, date: '2027-01-05', quoteStatus }));
-
-        expect(within(laterVisits()[0]).getByText(label)).toBeInTheDocument();
-        expect(screen.queryByText(BOOKING_STATUS.REQUESTED.label)).not.toBeInTheDocument();
-        UPCOMING_COPY.steps[copy].forEach(({ title, body }, i) => {
-            expect(steps()[i]).toHaveTextContent(title);
-            expect(steps()[i]).toHaveTextContent(body);
-        });
-        expect(steps()[1]).toHaveAttribute('aria-current', 'step');
-    });
-
-    it('names the day, so the links can be told apart', async () => {
+    it('names the day for screen readers', async () => {
         await renderLoaded(booking({ quoteStatus: 'SENT' }));
-        expect(findLink(nextVisit())).toHaveAccessibleName(`${QUOTE_LINK_LABEL} for December 28`);
+        expect(quoteLink()).toHaveAccessibleName(`${QUOTE_LINK_LABEL} for December 28`);
     });
 });
