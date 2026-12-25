@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { BOOKING_STATUS } from '../constants/dashboard-all-bookings-constants';
+import { statusLabel } from '../constants/dashboard-all-bookings-constants';
 import { CALENDAR_ID, DASHBOARD_HOME_ROUTE, NEXT_VISIT_COPY as COPY, VISITS_ID } from '../constants/dashboard-header-constants';
 import { useFetchAllBookings } from '../hooks/use-book-visit';
 import { fromDateKey, nextVisit, toDateKey } from '../utils/dashboard-calendar-utils';
@@ -27,7 +27,7 @@ export const DashboardNextVisit = () => {
             <time dateTime={visit.date}>
               {visit.date === today ? COPY.today : fromDateKey(visit.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
             </time>
-            <span className='sr-only'>, {BOOKING_STATUS[visit.status].label}</span>
+            <span className='sr-only'>, {statusLabel(visit)}</span>
           </>
         ) : (
           <>
