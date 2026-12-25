@@ -15,13 +15,13 @@ export const DashboardWelcome = () => {
   if (!user) return null;
 
   return (
-    <section aria-labelledby='welcome-title' className='mx-auto max-w-7xl px-4 pt-10 lg:px-8 lg:pt-14'>
+    <section aria-labelledby='welcome-title' className='min-w-0'>
       <p className='text-[14px] text-[#7A7368] motion-safe:animate-item-in'>
         {now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
       </p>
       <h1
         id='welcome-title'
-        className='mt-2 text-[32px] leading-[1.05] font-medium tracking-[-0.04em] text-[#1C1A17] motion-safe:animate-item-in lg:text-[44px]'
+        className='mt-2 text-[38px] leading-[1.02] font-medium tracking-[-0.04em] text-[#1C1A17] motion-safe:animate-item-in lg:text-[54px]'
         style={{ animationDelay: '80ms' }}
       >
         {getGreeting(now.getHours())},{' '}
