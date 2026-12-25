@@ -197,7 +197,7 @@ export const EmailVerificationWindow = ({ id, email, verified }: { id: number, e
         </DialogTrigger>
       )}
 
-      <DialogContent className='max-w-[480px]! overflow-hidden rounded-[28px]! border-0! p-0! motion-safe:animate-item-in'>
+      <DialogContent className='max-w-[480px]! overflow-hidden rounded-[28px]! border-0! p-0!'>
         <div className='bg-[#E6E7D8] px-6 pt-6 pb-9 sm:px-8 sm:pt-7'>
           <DialogTitle className='text-[38px]! leading-[0.95] text-balance font-medium! tracking-[-0.05em]! sm:text-[46px]!'>
             {verified ? COPY.doneTitle : COPY.title}

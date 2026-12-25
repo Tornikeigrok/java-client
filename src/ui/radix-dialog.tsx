@@ -8,9 +8,9 @@ export const DialogClose = DialogPrimitive.Close;
 export function DialogContent({ className = "", children, ...props }: ComponentProps<typeof DialogPrimitive.Content>) {
     return (
         <DialogPrimitive.Portal>
-            <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[#1C1A17]/40 backdrop-blur-sm" />
+            <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[#1C1A17]/40 backdrop-blur-sm motion-safe:data-[state=open]:animate-overlay-in motion-safe:data-[state=closed]:animate-overlay-out" />
             <DialogPrimitive.Content
-              className={`fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-[24px] border border-[#1C1A17]/10 bg-[#FBFAF7] p-6 shadow-xl focus:outline-none ${className}`}
+              className={`fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-[24px] border border-[#1C1A17]/10 bg-[#FBFAF7] p-6 shadow-xl focus:outline-none motion-safe:data-[state=open]:animate-menu-in motion-safe:data-[state=closed]:animate-menu-out ${className}`}
               {...props}
             >{children}
            </DialogPrimitive.Content>
