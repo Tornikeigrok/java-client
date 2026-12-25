@@ -192,6 +192,13 @@
     from { transform: translateY(115%); }
   }
 
+  /* Auth pages: branches move in a light breeze (each sets its own duration). Transform only. */
+  --animate-sway: sway 9s ease-in-out infinite alternate;
+  @keyframes sway {
+    from { transform: rotate(-1.8deg); }
+    to { transform: rotate(1.8deg); }
+  }
+
   /* Photo upload: a blank print develops into its picture, washed out at first like an instant photo. */
   --animate-develop: develop 1800ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   @keyframes develop {
