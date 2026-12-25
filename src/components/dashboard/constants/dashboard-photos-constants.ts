@@ -29,6 +29,12 @@ export const PHOTOS_COPY = {
   sending: 'Sending your request…',
 };
 
+// Shown once the request is in, over whichever page they're on by then.
+export const REQUEST_SENT_TOAST = {
+  title: 'Request sent.',
+  description: 'We’ll look over your photos and send your quote within 48 hours.',
+};
+
 // The two shots we ask for, one per slot. The first is required.
 export const PHOTO_SLOTS = [
   { title: 'The whole room', hint: 'Stand in the doorway', size: 1.7 },
