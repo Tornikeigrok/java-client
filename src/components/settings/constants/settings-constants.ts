@@ -9,6 +9,7 @@ export const SETTINGS_HEADING = { eyebrow: 'Settings', title: 'Your', accent: 'a
 
 export const SETTINGS_ROWS = {
   profile: { title: 'Profile', description: 'How your organizer knows you.' },
+  points: { title: 'Points', description: 'Every visit counts toward a free one.' },
   verification: { title: 'Email verification', description: 'Needed before you book a visit.' },
   session: { title: 'Session', description: 'Where you’re signed in.' },
 };
@@ -18,6 +19,21 @@ export const PROFILE_FIELDS = [
   { key: 'lastName', label: 'Last name' },
   { key: 'email', label: 'Email' },
 ] as const;
+
+export const POINTS_ENDPOINT = '/api/points';
+
+export const POINTS_COPY = {
+  unit: 'points',
+  progress: 'Points toward a free visit',
+  free: 'Your next visit is free.',
+  almost: 'One more visit, and the next is free.',
+  left: (visits: number) => `${visits} visits to go until a free one.`,
+  rules: (perVisit: number, goal: number) =>
+    `You earn ${perVisit} points for every visit. We add them once our team has been to your home and finished organizing. Reach ${goal} points, and your next visit is free.`,
+  loading: 'Getting your points…',
+  error: 'We couldn’t load your points.',
+  retry: 'Try again',
+};
 
 export const VERIFICATION_COPY = {
   verified: 'Verified',
