@@ -2,7 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { BOOKING_STATUS, BOOKINGS_COPY, MAX_ROOM_THUMBS } from '@/components/dashboard/constants/dashboard-all-bookings-constants';
 import type { Booking, BookingRoom, BookingStatus } from '@/components/dashboard/hooks/use-book-visit';
-import { PAST_COPY, ROOMS_BEFORE_SCROLL, UPCOMING_COPY, VISITS_HEADING, VISITS_META } from '@/components/visits/constants/visits-constants';
+import { PAST_COPY, QUOTE_LINK_LABEL, ROOMS_BEFORE_SCROLL, UPCOMING_COPY, VISITS_HEADING, VISITS_META } from '@/components/visits/constants/visits-constants';
 import { Visits } from '@/components/visits/visits';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
 import { renderWithProviders } from '../utils/render';
@@ -358,5 +358,61 @@ describe('Visits: rows', () => {
 
         expect(document.querySelectorAll('main img')).toHaveLength(3);
         expect(screen.queryAllByRole('img')).toEqual([]);
+    });
+});
+
+describe('Visits: quotes', () => {
+    const findLink = (visit: HTMLElement) => within(visit).queryByRole('link', { name: new RegExp(`^${QUOTE_LINK_LABEL}`) });
+
+    // Regression: "/dashboard/quotes/7" would open the quote whose own id is 7, not the one for booking 7.
+    it('leads to the quote by the booking id, from the next, later and past visits', async () => {
+        await renderLoaded(
+            booking({ id: 7, quoteStatus: 'SENT' }),
+            booking({ id: 8, date: '2027-01-05', quoteStatus: 'SENT' }),
+            pastBooking({ id: 9, quoteStatus: 'ACCEPTED' }),
+        );
+
+        expect([...visitsIn(upcoming()), ...visitsIn(past())].map((visit) => findLink(visit)?.getAttribute('href')).sort()).toEqual([
+            '/dashboard/quotes/booking/7',
+            '/dashboard/quotes/booking/8',
+            '/dashboard/quotes/booking/9',
+        ]);
+    });
+
+    // Regression: every visit had the link, even with no quote to see yet.
+    it.each([undefined, null])('has no link while still waiting for a quote (%s)', async (quoteStatus) => {
+        await renderLoaded(booking({ id: 1, quoteStatus }), booking({ id: 2, date: '2027-01-05', quoteStatus }), pastBooking({ id: 3, status: 'CANCELLED', quoteStatus }));
+
+        [...visitsIn(upcoming()), ...visitsIn(past())].forEach((visit) => expect(findLink(visit)).not.toBeInTheDocument());
+        expect(within(laterVisits()[0]).getByText(BOOKING_STATUS.REQUESTED.label)).toBeInTheDocument();
+    });
+
+    it.each([
+        ['CONFIRMED', 'ACCEPTED'],
+        ['COMPLETED', 'ACCEPTED'],
+        ['CANCELLED', 'DECLINED'],
+    ] as const)('keeps the link on a %s visit', async (status, quoteStatus) => {
+        await renderLoaded(pastBooking({ status, quoteStatus }));
+        expect(findLink(visitsIn(past())[0])).toBeInTheDocument();
+    });
+
+    it.each([
+        ['SENT', 'Quote ready', 'QUOTED'],
+        ['EXPIRED', 'Quote expired', 'EXPIRED'],
+    ] as const)('stops saying "waiting" once the quote is %s', async (quoteStatus, label, copy) => {
+        await renderLoaded(booking({ id: 1, quoteStatus }), booking({ id: 2, date: '2027-01-05', quoteStatus }));
+
+        expect(within(laterVisits()[0]).getByText(label)).toBeInTheDocument();
+        expect(screen.queryByText(BOOKING_STATUS.REQUESTED.label)).not.toBeInTheDocument();
+        UPCOMING_COPY.steps[copy].forEach(({ title, body }, i) => {
+            expect(steps()[i]).toHaveTextContent(title);
+            expect(steps()[i]).toHaveTextContent(body);
+        });
+        expect(steps()[1]).toHaveAttribute('aria-current', 'step');
+    });
+
+    it('names the day, so the links can be told apart', async () => {
+        await renderLoaded(booking({ quoteStatus: 'SENT' }));
+        expect(findLink(nextVisit())).toHaveAccessibleName(`${QUOTE_LINK_LABEL} for December 28`);
     });
 });
