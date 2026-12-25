@@ -7,6 +7,7 @@ import { BRAND_NAME } from '@/components/landing/constants/landing-header-consta
 import {
     BOOKING_ROUTES,
     BOOK_VISIT_ROUTE,
+    DASHBOARD_HOME_ROUTE,
     LOGOUT_ENDPOINT,
     accountMenuLinks,
     dashboardNavLinks,
@@ -108,7 +109,7 @@ describe('DashboardHeader (desktop)', () => {
             { id: 3, date: '2026-12-24', time: '09:00:00', status: 'CANCELLED', customerNote: null, rooms: [] },
             { id: 4, date: '2026-12-01', time: '09:00:00', status: 'REQUESTED', customerNote: null, rooms: [] },
         ]];
-        renderHeader();
+        renderHeader({ route: '/dashboard/visits' });
 
         const link = await screen.findByRole('link', { name: /^Next visit/ });
         expect(link).toHaveTextContent('Mon, Dec 28');
@@ -118,7 +119,7 @@ describe('DashboardHeader (desktop)', () => {
 
     it('leads to the calendar when no visit is coming up', async () => {
         routes['/api/bookings'] = [200, []];
-        renderHeader();
+        renderHeader({ route: '/dashboard/visits' });
         expect(await screen.findByRole('link', { name: 'Find a day' })).toHaveAttribute('href', '/dashboard#calendar');
     });
 
@@ -126,6 +127,15 @@ describe('DashboardHeader (desktop)', () => {
     it.each(BOOKING_ROUTES)('leaves the next visit out while booking: %s', async (route) => {
         routes['/api/bookings'] = [200, []];
         const client = renderHeader({ route });
+        await act(() => client.fetchQuery({ queryKey: ['/api/bookings'], queryFn: () => [] }));
+
+        expect(screen.getByRole('banner')).toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: /^(Next visit|Find a day)/ })).not.toBeInTheDocument();
+    });
+
+    it('leaves the next visit to the card on the dashboard home', async () => {
+        routes['/api/bookings'] = [200, []];
+        const client = renderHeader({ route: DASHBOARD_HOME_ROUTE });
         await act(() => client.fetchQuery({ queryKey: ['/api/bookings'], queryFn: () => [] }));
 
         expect(screen.getByRole('banner')).toBeInTheDocument();
