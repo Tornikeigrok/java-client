@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { splitVisits } from '@/components/visits/utils/visits-utils';
-import { BOOKING_STATUS, BOOKING_STEP_COUNT, BOOKINGS_COPY, BOOKINGS_NOTES, MAX_OVERVIEW_BOOKINGS, MAX_ROOM_THUMBS } from '../constants/dashboard-all-bookings-constants';
+import { BOOKING_STATUS, BOOKING_STEP_COUNT, BOOKINGS_COPY, BOOKINGS_NOTES, MAX_OVERVIEW_BOOKINGS, MAX_ROOM_THUMBS, statusLabel } from '../constants/dashboard-all-bookings-constants';
 import { VISITS_ID, VISITS_ROUTE } from '../constants/dashboard-header-constants';
-import { useFetchAllBookings, type Booking, type BookingRoom, type BookingStatus } from '../hooks/use-book-visit';
+import { useFetchAllBookings, type Booking, type BookingRoom } from '../hooks/use-book-visit';
 import { formatTime, fromDateKey, toDateKey } from '../utils/dashboard-calendar-utils';
 import { ArrowIcon } from '../utils/dashboard-header-shared-components';
 
@@ -26,8 +26,8 @@ function RoomPhotos({ rooms }: { rooms: BookingRoom[] }) {
 }
 
 // The status in words, with a short bar per step: olive once done, amber while it's the one being waited for.
-function Status({ status }: { status: BookingStatus }) {
-  const { label, done } = BOOKING_STATUS[status];
+function Status({ booking }: { booking: Booking }) {
+  const { done } = BOOKING_STATUS[booking.status];
   return (
     <p className='mt-2 flex items-center gap-3 text-[14px] text-[#5F594F]'>
       {done > 0 && (
@@ -37,12 +37,13 @@ function Status({ status }: { status: BookingStatus }) {
           ))}
         </span>
       )}
-      {label}
+      {statusLabel(booking)}
     </p>
   );
 }
 
-function BookingItem({ booking: { date, time, status, rooms }, thisYear }: { booking: Booking; thisYear: number }) {
+function BookingItem({ booking, thisYear }: { booking: Booking; thisYear: number }) {
+  const { date, time, status, rooms } = booking;
   const day = fromDateKey(date);
   const year = day.getFullYear() === thisYear ? undefined : 'numeric';
   const cancelled = status === 'CANCELLED';
@@ -61,7 +62,7 @@ function BookingItem({ booking: { date, time, status, rooms }, thisYear }: { boo
         </time>
         <div className='min-w-0'>
           <h3 className='line-clamp-2 text-[18px] leading-snug font-medium tracking-[-0.02em] wrap-anywhere text-[#1C1A17]'>{roomList.format(rooms.map(({ name }) => name))}</h3>
-          <Status status={status} />
+          <Status booking={booking} />
         </div>
         <RoomPhotos rooms={rooms} />
       </article>

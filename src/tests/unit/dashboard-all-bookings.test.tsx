@@ -1,7 +1,7 @@
 import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DashboardAllBookings } from '@/components/dashboard/components/dashboard-all-bookings';
-import { BOOKING_STATUS, BOOKINGS_COPY, BOOKINGS_NOTES, MAX_OVERVIEW_BOOKINGS, MAX_ROOM_THUMBS } from '@/components/dashboard/constants/dashboard-all-bookings-constants';
+import { BOOKING_STATUS, BOOKINGS_COPY, BOOKINGS_NOTES, MAX_OVERVIEW_BOOKINGS, MAX_ROOM_THUMBS, statusLabel } from '@/components/dashboard/constants/dashboard-all-bookings-constants';
 import { VISITS_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import type { Booking, BookingRoom, BookingStatus } from '@/components/dashboard/hooks/use-book-visit';
 import { renderWithProviders } from '../utils/render';
@@ -161,6 +161,17 @@ describe('DashboardAllBookings: visits', () => {
         await renderLoaded(booking({ status: status as BookingStatus }));
         expect(within(visits()[0]).getByText(label)).toBeInTheDocument();
     });
+
+    // Regression: it kept saying "Waiting for quote" after the quote was sent.
+    it.each([
+        ['SENT', 'Quote ready'],
+        ['EXPIRED', 'Quote expired'],
+    ] as const)('stops waiting once the quote is %s', async (quoteStatus, label) => {
+        await renderLoaded(booking({ quoteStatus }));
+
+        expect(within(visits()[0]).getByText(label)).toBeInTheDocument();
+        expect(screen.queryByText(BOOKING_STATUS.REQUESTED.label)).not.toBeInTheDocument();
+    });
 });
 
 describe('DashboardAllBookings: photos', () => {
@@ -228,5 +239,21 @@ describe('DashboardAllBookings: structure', () => {
         expect(screen.getByRole('region', { name })).toBeInTheDocument();
         expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
         expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+    });
+});
+
+describe('statusLabel', () => {
+    it.each([undefined, null])('waits for a quote while there is none (%s)', (quoteStatus) => {
+        expect(statusLabel({ status: 'REQUESTED', quoteStatus })).toBe(BOOKING_STATUS.REQUESTED.label);
+    });
+
+    it.each([
+        ['CONFIRMED', 'ACCEPTED'],
+        ['COMPLETED', 'ACCEPTED'],
+        ['CANCELLED', 'DECLINED'],
+        ['CANCELLED', 'SENT'],
+        ['CANCELLED', 'EXPIRED'],
+    ] as const)('goes by the visit once it is %s, whatever its %s quote says', (status, quoteStatus) => {
+        expect(statusLabel({ status, quoteStatus })).toBe(BOOKING_STATUS[status].label);
     });
 });
