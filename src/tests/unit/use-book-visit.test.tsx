@@ -1,5 +1,7 @@
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { useBookVisit, useFetchAllBookings, type Booking } from '@/components/dashboard/hooks/use-book-visit';
+import { REQUEST_SENT_TOAST } from '@/components/dashboard/constants/dashboard-photos-constants';
+import { Toaster } from '@/ui/toaster';
 import type { ApiError } from '@/lib/utils/api-request';
 import { createWrapper } from '../utils/render';
 import { callsTo, stubFetch } from '../utils/fetch';
@@ -47,6 +49,35 @@ describe('useBookVisit', () => {
             ['rooms[1].images', 'a1.jpg'],
             ['customerNote', 'Ring twice'],
         ]);
+    });
+
+    it('says the request is in', async () => {
+        render(<Toaster />);
+        await send();
+
+        expect(await screen.findByText(REQUEST_SENT_TOAST.title)).toBeInTheDocument();
+        expect(screen.getByText(REQUEST_SENT_TOAST.description)).toBeInTheDocument();
+    });
+
+    // The photos can take a while, and nothing keeps the customer on the page until they're up.
+    it('still says so if they leave the page while it sends', async () => {
+        stubFetch({ [SCHEDULE]: [201] });
+        render(<Toaster />);
+        const { result, unmount } = renderHook(() => useBookVisit(), { wrapper: createWrapper().wrapper });
+        act(() => result.current.mutate(visit));
+        unmount();
+
+        expect(await screen.findByText(REQUEST_SENT_TOAST.title)).toBeInTheDocument();
+    });
+
+    it('does not say so when it failed', async () => {
+        stubFetch({ [SCHEDULE]: [500, {}] });
+        render(<Toaster />);
+        const { result } = renderHook(() => useBookVisit(), { wrapper: createWrapper().wrapper });
+        act(() => result.current.mutate(visit));
+
+        await waitFor(() => expect(result.current.isError).toBe(true));
+        expect(screen.queryByText(REQUEST_SENT_TOAST.title)).not.toBeInTheDocument();
     });
 
     it('sends an empty note as empty text', async () => {
