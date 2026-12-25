@@ -2,8 +2,9 @@ import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DashboardAllBookings } from '@/components/dashboard/components/dashboard-all-bookings';
 import { BOOKING_STATUS, BOOKINGS_COPY, BOOKINGS_NOTES, MAX_OVERVIEW_BOOKINGS, MAX_ROOM_THUMBS, statusLabel } from '@/components/dashboard/constants/dashboard-all-bookings-constants';
-import { VISITS_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
+import { QUOTES_ROUTE, VISITS_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import type { Booking, BookingRoom, BookingStatus } from '@/components/dashboard/hooks/use-book-visit';
+import { QUOTE_LINK_LABEL } from '@/components/visits/constants/visits-constants';
 import { renderWithProviders } from '../utils/render';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
 
@@ -120,31 +121,31 @@ describe('DashboardAllBookings: visits', () => {
         expect(roomNames()).toEqual(['Closet', 'Kitchen', 'Office']);
     });
 
-    it('shows no link to the visits page when every visit fits', async () => {
-        await renderLoaded(...Array.from({ length: MAX_OVERVIEW_BOOKINGS }, (_, id) => booking({ id })));
+    it('shows no link to the visits page before there are any visits', async () => {
+        renderBookings([200, []]);
+        await screen.findByText(BOOKINGS_COPY.empty.title);
 
-        expect(visits()).toHaveLength(MAX_OVERVIEW_BOOKINGS);
         expect(screen.queryByRole('link')).not.toBeInTheDocument();
     });
 
-    it('stops at the limit and links to the visits page for the rest', async () => {
-        const total = MAX_OVERVIEW_BOOKINGS + 1;
+    it.each([1, MAX_OVERVIEW_BOOKINGS, MAX_OVERVIEW_BOOKINGS + 1])('links to all visits and stops at the limit, with %i of them', async (total) => {
         await renderLoaded(...Array.from({ length: total }, (_, id) => booking({ id })));
 
-        expect(visits()).toHaveLength(MAX_OVERVIEW_BOOKINGS);
+        expect(visits()).toHaveLength(Math.min(total, MAX_OVERVIEW_BOOKINGS));
         expect(screen.getByRole('link', { name: `${BOOKINGS_COPY.seeAll} ${total}` })).toHaveAttribute('href', VISITS_ROUTE);
     });
 
     // The year only matters when it isn't this one.
     it.each([
-        ['this year', '2026-12-28', '13:00:00', '28 December Mon, 1:00 pm'],
-        ['next year', '2027-01-05', '09:30:00', '5 January 2027 Tue, 9:30 am'],
-        ['last year', '2025-10-20', '12:00:00', '20 October 2025 Mon, 12:00 pm'],
-    ])('shows the day and time of a visit %s', async (_, date, time, text) => {
+        ['this year', '2026-12-28', '13:00:00', 'Dec 28', 'Monday, 1:00 pm'],
+        ['next year', '2027-01-05', '09:30:00', 'Jan 2027 5', 'Tuesday, 9:30 am'],
+        ['last year', '2025-10-20', '12:00:00', 'Oct 2025 20', 'Monday, 12:00 pm'],
+    ])('shows the day and time of a visit %s', async (_, date, time, day, when) => {
         await renderLoaded(booking({ date, time }));
         const shown = visits()[0].querySelector('time');
 
-        expect(shown?.textContent).toBe(text);
+        expect(shown?.textContent).toBe(day);
+        expect(within(visits()[0]).getByText(when)).toBeInTheDocument();
         expect(shown).toHaveAttribute('datetime', `${date}T${time}`);
     });
 
@@ -171,6 +172,18 @@ describe('DashboardAllBookings: visits', () => {
 
         expect(within(visits()[0]).getByText(label)).toBeInTheDocument();
         expect(screen.queryByText(BOOKING_STATUS.REQUESTED.label)).not.toBeInTheDocument();
+    });
+
+    it('links to a quote only while it is waiting for an answer', async () => {
+        await renderLoaded(
+            booking({ id: 1, quoteStatus: 'EXPIRED', rooms: [room('Attic')] }),
+            booking({ id: 2, status: 'CONFIRMED', quoteStatus: 'ACCEPTED', rooms: [room('Closet')] }),
+            booking({ id: 3, quoteStatus: 'SENT' }),
+        );
+        const links = screen.getAllByRole('link', { name: new RegExp(`^${QUOTE_LINK_LABEL}`) });
+
+        expect(links).toHaveLength(1);
+        expect(links[0]).toHaveAttribute('href', `${QUOTES_ROUTE}/booking/3`);
     });
 });
 
