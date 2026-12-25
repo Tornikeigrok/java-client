@@ -5,44 +5,27 @@ import { HERO_RATING } from '@/components/landing/constants/landing-hero-constan
 export const AUTH_LEFT = {
   quote: 'Your home,',
   quoteAccent: 'finally in order',
-  hint: 'Go on, make a mess.',
   proof: [`${HERO_RATING} average rating`, 'Insured & vetted organizers'],
 };
 
-export type ShelfItem = { x: number; y: number; w: number; h: number; mx: number; my: number; mr: number; bg: string; round: string; label?: string; dark?: boolean };
+export type Daylight = { from: number; greeting: string; wall: string; light: string; shade: string; ink: string; accent: string; slant: number };
 
-export const SHELF_BOARDS = [36, 66, 94];
-
-const BOOK = { y: 0, w: 4.2, round: '2px' };
-const jar = (fill: string) => `linear-gradient(#1C1A17 0 14%, #FBFAF7 14% 30%, ${fill} 30%)`;
-const WEAVE = 'repeating-linear-gradient(90deg, #C4A77D 0 4px, #B5966B 4px 8px)';
-
-export const SHELF_ITEMS: ShelfItem[] = [
-  { ...BOOK, x: 10, h: 24, y: 12, mx: 20, my: 70, mr: -62, bg: '#1C1A17' },
-  { ...BOOK, x: 14.8, h: 22, y: 14, mx: 48, my: 58, mr: 18, bg: '#3E4A34' },
-  { ...BOOK, x: 19.6, h: 21, y: 15, mx: 8, my: 40, mr: -25, bg: '#5E6E4F' },
-  { ...BOOK, x: 24.4, h: 19, y: 17, mx: 70, my: 30, mr: 40, bg: '#8E9C7B' },
-  { ...BOOK, x: 29.2, h: 17, y: 19, mx: 35, my: 80, mr: -80, bg: '#C9D3BC' },
-  { x: 42, y: 25, w: 17, h: 11, mx: 55, my: 72, mr: -14, bg: '#FBFAF7', round: '3px', label: 'Photos' },
-  { x: 74, y: 27, w: 9, h: 9, mx: 82, my: 84, mr: 22, bg: '#CDB48E', round: '2px 2px 10px 10px' },
-  { x: 71.5, y: 14, w: 14, h: 14, mx: 40, my: 18, mr: 0, bg: '#7C8C6A', round: '999px' },
-  { x: 10, y: 52, w: 8.5, h: 14, mx: 28, my: 62, mr: -35, bg: jar('#E3CFA8'), round: '3px 3px 7px 7px' },
-  { x: 20, y: 52, w: 8.5, h: 14, mx: 66, my: 62, mr: 55, bg: jar('#C98F5E'), round: '3px 3px 7px 7px' },
-  { x: 30, y: 52, w: 8.5, h: 14, mx: 4, my: 74, mr: -15, bg: jar('#C9D3BC'), round: '3px 3px 7px 7px' },
-  { x: 40, y: 52, w: 8.5, h: 14, mx: 84, my: 52, mr: -20, bg: jar('#EDE4D3'), round: '3px 3px 7px 7px' },
-  { x: 60, y: 61.6, w: 22, h: 4.4, mx: 12, my: 26, mr: -18, bg: '#5E6E4F', round: '3px' },
-  { x: 60, y: 57.2, w: 22, h: 4.4, mx: 46, my: 40, mr: 28, bg: '#FBFAF7', round: '3px' },
-  { x: 60, y: 52.8, w: 22, h: 4.4, mx: 60, my: 14, mr: -8, bg: '#C9D3BC', round: '3px' },
-  { x: 10, y: 79, w: 24, h: 15, mx: 2, my: 84, mr: 8, bg: WEAVE, round: '4px 4px 8px 8px', label: 'Linens' },
-  { x: 37, y: 79, w: 24, h: 15, mx: 50, my: 82, mr: -12, bg: WEAVE, round: '4px 4px 8px 8px', label: 'Toys' },
-  { x: 66, y: 81, w: 22, h: 13, mx: 70, my: 76, mr: 16, bg: '#1C1A17', round: '3px', label: 'Papers', dark: true },
+export const DAYLIGHT: Daylight[] = [
+  { from: 5, greeting: 'Good morning', wall: '#F4EEE4', light: '#FFFDF6', shade: '#E1D5C1', ink: '#1C1A17', accent: '#4A583D', slant: 24 },
+  { from: 11, greeting: 'Good afternoon', wall: '#F3F0E8', light: '#FFFEFA', shade: '#DDD9CB', ink: '#1C1A17', accent: '#4A583D', slant: 12 },
+  { from: 17, greeting: 'Good evening', wall: '#F2E6D6', light: '#FFF8EA', shade: '#DFCAAE', ink: '#1C1A17', accent: '#3E4A34', slant: -22 },
+  { from: 20, greeting: 'Good evening', wall: '#27302B', light: '#4B5A54', shade: '#27302B', ink: '#FBFAF7', accent: '#C9D3BC', slant: -14 },
 ];
-// Delay before the heap tidies itself on load (ms).
-export const SHELF_TIDY_DELAY_MS = 500;
 
-// Cursor push, in stage %: items within `radius` of the pointer are shoved up to `distance` away and tipped up to
-// `tilt` degrees, strongest right under the cursor. `push` / `settle` = how fast they react and fall back (per second).
-export const SHELF_PUSH = { radius: 26, distance: 14, tilt: 32, push: 14, settle: 4 };
+// The window's light: where it falls (in % of the panel), its panes, and how strong each row is, fading towards the floor.
+export const WINDOW = { left: 20, top: -4, width: 66, height: 76, columns: 3, rowStrength: [1, 0.97, 0.9, 0.8] };
+
+export const BRANCHES = [
+  { x: 16, y: 2, width: 58, angle: 38, blur: 9, opacity: 0.45, seconds: 11 },
+  { x: 84, y: -5, width: 66, angle: 118, blur: 3, opacity: 0.9, seconds: 8 },
+  { x: 96, y: 12, width: 78, angle: 156, blur: 4, opacity: 0.85, seconds: 9.5 },
+  { x: 98, y: 46, width: 62, angle: 186, blur: 7, opacity: 0.6, seconds: 12 },
+];
 
 export const LOGIN_RIGHT = {
   eyebrow: 'Welcome back',
