@@ -6,6 +6,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 // Dates stay "YYYY-MM-DD" strings and are only ever read as local time: new Date('2026-12-24') would mean UTC, a day early in the US.
 export const toDateKey = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 export const fromDateKey = (key: string) => new Date(`${key}T00:00`);
+export const daysBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 86_400_000;
 
 // Months as one running number, so next and previous are +1 and -1 across years.
 export const monthOf = (key: string) => Number(key.slice(0, 4)) * 12 + Number(key.slice(5, 7)) - 1;
