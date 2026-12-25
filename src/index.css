@@ -44,6 +44,9 @@
 
   --animate-menu-in: menu-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-menu-out: menu-out 140ms ease-in forwards;
+  /* Behind a dialog: fades with it. Same times as the menu, so both finish together. */
+  --animate-overlay-in: overlay-in 220ms ease-out;
+  --animate-overlay-out: overlay-out 140ms ease-in forwards;
   --animate-item-in: item-in 320ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 
   @keyframes menu-in {
@@ -51,6 +54,12 @@
   }
   @keyframes menu-out {
     to { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  }
+  @keyframes overlay-in {
+    from { opacity: 0; }
+  }
+  @keyframes overlay-out {
+    to { opacity: 0; }
   }
   @keyframes item-in {
     from { opacity: 0; transform: translateY(6px); }
