@@ -6,6 +6,8 @@ import { ME_QUERY_KEY, type SignInResponse } from '@/components/auth/hooks/use-l
 import { LOGOUT_ENDPOINT } from '@/components/dashboard/constants/dashboard-header-constants';
 import {
     EMAIL_CODE_COPY,
+    POINTS_COPY,
+    POINTS_ENDPOINT,
     PROFILE_FIELDS,
     SESSION_COPY,
     SETTINGS_HEADING,
@@ -42,7 +44,7 @@ const renderSettings = ({ user = testUser }: { user?: SignInResponse } = {}) => 
 const region = (name: string) => within(screen.getByRole('region', { name }));
 
 beforeEach(() => {
-    routes = { [LOGOUT_ENDPOINT]: [200, {}] };
+    routes = { [LOGOUT_ENDPOINT]: [200, {}], [POINTS_ENDPOINT]: [200, { points: 200, pointsPerVisit: 100, freeVisitAt: 500 }] };
     fetchMock = stubFetch(routes);
 });
 
@@ -77,6 +79,7 @@ describe('Settings: SEO and structure', () => {
         renderSettings();
         expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
             SETTINGS_ROWS.profile.title,
+            SETTINGS_ROWS.points.title,
             SETTINGS_ROWS.verification.title,
             SETTINGS_ROWS.session.title,
         ]);
@@ -98,8 +101,9 @@ describe('Settings: SEO and structure', () => {
         await waitFor(() => expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow'));
     });
 
-    it('uses no italic or serif type', () => {
+    it('uses no italic or serif type', async () => {
         renderSettings();
+        await screen.findByRole('progressbar');
         const main = screen.getByRole('main');
 
         expect(main.querySelector('em, i')).toBeNull();
@@ -145,6 +149,23 @@ describe('Settings: profile', () => {
         client.setQueryData(ME_QUERY_KEY, janet);
 
         expect(await region(SETTINGS_ROWS.profile.title).findByText('Janet')).toBeInTheDocument();
+    });
+});
+
+describe('Settings: points', () => {
+    it('shows the points under their own heading', async () => {
+        renderSettings();
+        const panel = region(SETTINGS_ROWS.points.title);
+
+        expect(await panel.findByRole('progressbar')).toHaveAttribute('aria-valuenow', '200');
+    });
+
+    it('keeps the rest of the page when the points cannot be loaded', async () => {
+        routes[POINTS_ENDPOINT] = [500, {}];
+        renderSettings();
+
+        expect(await region(SETTINGS_ROWS.points.title).findByText(POINTS_COPY.error)).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: SESSION_COPY.logout })).toBeEnabled();
     });
 });
 

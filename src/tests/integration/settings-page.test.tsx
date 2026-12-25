@@ -6,13 +6,17 @@ import { RequireAuth } from '@/components/auth/require-auth';
 import { DashboardHeader } from '@/components/dashboard/components/dashboard-header';
 import { Settings } from '@/components/settings/settings';
 import { LOGOUT_ENDPOINT } from '@/components/dashboard/constants/dashboard-header-constants';
-import { SESSION_COPY, SETTINGS_HEADING } from '@/components/settings/constants/settings-constants';
+import { POINTS_ENDPOINT, SESSION_COPY, SETTINGS_HEADING } from '@/components/settings/constants/settings-constants';
 import { renderWithProviders } from '../utils/render';
 import { stubFetch, type Reply } from '../utils/fetch';
 import { testUser } from '../utils/user';
 
 const renderApp = (validate: Reply) => {
-    stubFetch({ '/api/auth/validate': validate, [LOGOUT_ENDPOINT]: [200, {}] });
+    stubFetch({
+        '/api/auth/validate': validate,
+        [LOGOUT_ENDPOINT]: [200, {}],
+        [POINTS_ENDPOINT]: [200, { points: 200, pointsPerVisit: 100, freeVisitAt: 500 }],
+    });
     renderWithProviders(
         <Routes>
             <Route element={<RequireAuth />}>
