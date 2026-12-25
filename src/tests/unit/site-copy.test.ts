@@ -5,6 +5,7 @@ import * as dashboardCalendar from '@/components/dashboard/constants/dashboard-c
 import * as dashboardHeader from '@/components/dashboard/constants/dashboard-header-constants';
 import * as dashboardPhotos from '@/components/dashboard/constants/dashboard-photos-constants';
 import * as dashboardRoomSelection from '@/components/dashboard/constants/dashboard-room-selection-constants';
+import * as dashboardVisitCard from '@/components/dashboard/constants/dashboard-visit-card-constants';
 import * as dashboardWelcome from '@/components/dashboard/constants/dashboard-welcome-constants';
 import * as body from '@/components/landing/constants/landing-body-constants';
 import * as day from '@/components/landing/constants/landing-day-constants';
@@ -17,7 +18,7 @@ import * as visits from '@/components/visits/constants/visits-constants';
 
 // Tidyhaus is home organizing only. Guards against cleaning / moving copy creeping back into any user-facing text.
 describe('site copy', () => {
-    const modules = { auth, dashboardAllBookings, dashboardCalendar, dashboardHeader, dashboardPhotos, dashboardRoomSelection, dashboardWelcome, body, day, footer, header, hero, quoteReview, quotes, settings, visits };
+    const modules = { auth, dashboardAllBookings, dashboardCalendar, dashboardHeader, dashboardPhotos, dashboardRoomSelection, dashboardVisitCard, dashboardWelcome, body, day, footer, header, hero, quoteReview, quotes, settings, visits };
 
     it.each(Object.entries(modules))('%s copy is organizing only', (_, mod) => {
         const text = JSON.stringify(mod);

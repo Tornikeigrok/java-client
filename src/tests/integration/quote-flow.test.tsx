@@ -6,7 +6,7 @@ import { QUOTE_FORM_COPY } from '@/admin/constants/quote-review-constants';
 import type { Booking } from '@/components/dashboard/hooks/use-book-visit';
 import { ACCEPT_COPY, ANSWER_TOAST, DECLINE_COPY, QUOTE_COPY, QUOTE_HEADING, QUOTE_RESULT } from '@/components/quotes/constants/quotes-constants';
 import type { Quote, QuoteStatus } from '@/components/quotes/hooks/use-quote';
-import { PAST_COPY, QUOTE_LINK_LABEL, UPCOMING_COPY, VISITS_HEADING } from '@/components/visits/constants/visits-constants';
+import { DETAILS_COPY, INDEX_COPY, QUOTE_LINK_LABEL, VISIT_STEPS, VISITS_HEADING } from '@/components/visits/constants/visits-constants';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
 import { renderWithProviders } from '../utils/render';
 import { testUser } from '../utils/user';
@@ -84,8 +84,8 @@ describe('From a visit to its quote and back', () => {
 
         await userEvent.click(screen.getByRole('link', { name: QUOTE_RESULT.ACCEPTED.link.label }));
         await pageTitle(VISITS_HEADING);
-        const progress = screen.getByRole('region', { name: UPCOMING_COPY.progress });
-        expect(within(progress).getByText(UPCOMING_COPY.steps.CONFIRMED[1].title)).toBeInTheDocument();
+        const progress = screen.getByRole('list', { name: DETAILS_COPY.progress });
+        expect(within(progress).getByText(VISIT_STEPS.CONFIRMED.titles[1])).toBeInTheDocument();
         expect(callsTo(fetchMock, '/api/quotes/5/accept')).toHaveLength(1);
     });
 
@@ -103,7 +103,7 @@ describe('From a visit to its quote and back', () => {
 
         await userEvent.click(screen.getByRole('link', { name: 'All visits' }));
         await pageTitle(VISITS_HEADING);
-        const past = within(screen.getByRole('region', { name: PAST_COPY.title }));
+        const past = within(screen.getByRole('region', { name: INDEX_COPY.past.title }));
         expect(await past.findByText('Cancelled')).toBeInTheDocument();
         // They can still look back at what they declined.
         expect(quoteLinks()).toHaveLength(1);
