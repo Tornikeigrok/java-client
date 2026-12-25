@@ -4,6 +4,7 @@ import React, { lazy } from "react";
 import { RequireAuth } from "./components/auth/require-auth";
 import { useLayoutEffect } from "react";
 import { useNavigationType } from "react-router";
+import { Toaster } from "./ui/toaster";
 
 
 const Login = lazy(() => import('./components/auth/login').then((m) => ({ default: m.Login })));
@@ -19,6 +20,7 @@ const DashboardPhotosUpload =
   lazy(() => import('./components/dashboard/components/dashboard-photos-upload')
   .then((m) => ({ default: m.DashboardPhotosUpload })));
 const Visits = lazy(() => import('./components/visits/visits').then((m) => ({ default: m.Visits })));
+const QuoteReview = lazy(() => import('./admin/quote-review').then((m) => ({ default: m.QuoteReview })));
 
 
 
@@ -39,6 +41,7 @@ function App() {
   return (
     <>
     <ScrollToTop />
+    <Toaster />
     <Routes>
       {/* ?next= at signin will decide where the user goes. it will be used when they clikc on the email */}
        <Route path="/" element={<LandingPage />} />
@@ -46,11 +49,15 @@ function App() {
        <Route path="/forgot-password" element={<ForgotPassword />} />
        {/** Require auth for the following children pages */}
        <Route element={<RequireAuth />}>
+
+       <Route path="/quote-review/:bookingId" element={<QuoteReview />} />
+
        {/** Header is shared between these children pages */}
         <Route element={<DashboardHeader />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/dashboard/settings" element={<Settings />} />
           <Route path="/dashboard/quotes/:quoteId" element={<Quotes />}/>
+          <Route path="/dashboard/quotes/booking/:bookingId" element={<Quotes />} />
           <Route path="/dashboard/room-selection" element={<DashboardRoomSelection />} />
           <Route path="/dashboard/upload-pictures" element={<DashboardPhotosUpload />} />
           <Route path="/dashboard/visits" element={<Visits />} />
