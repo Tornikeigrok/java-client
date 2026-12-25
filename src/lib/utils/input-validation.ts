@@ -29,3 +29,11 @@ export const resetPasswordValidation = z.object({
     // Matches the server's limit.
     password: newPassword.max(71, 'Your password must be 71 characters or fewer.'),
 });
+
+export const otherReasonValidation = z.object({
+    // Trimmed first, so spaces alone don't pass as a reason.
+    reason: z.string().trim().min(5, 'Please provide a reason').max(500, 'Reason cannot exceed 500 characters'),
+});
+
+export type otherReasonValidationSchema = z.infer<typeof otherReasonValidation>;
+

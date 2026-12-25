@@ -1,4 +1,4 @@
-import { loginValidation, registerValidation } from '@/lib/utils/input-validation';
+import { loginValidation, otherReasonValidation, registerValidation } from '@/lib/utils/input-validation';
 
 // Returns the first error message per field, or {} when the input is valid.
 const fieldErrors = (result: { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } }) =>
@@ -69,5 +69,21 @@ describe('registerValidation', () => {
         expect(fieldErrors(registerValidation.safeParse({ ...valid, email: 'jane' }))).toEqual({
             email: 'Please enter a valid email address.',
         });
+    });
+});
+
+describe('otherReasonValidation', () => {
+    it('trims the reason', () => {
+        expect(otherReasonValidation.parse({ reason: '  moving away ' })).toEqual({ reason: 'moving away' });
+    });
+
+    it.each(['', '      ', ' abcd '])('rejects %j as too short', (reason) => {
+        expect(fieldErrors(otherReasonValidation.safeParse({ reason }))).toEqual({ reason: 'Please provide a reason' });
+    });
+
+    // The server's limit is the same.
+    it('allows 500 characters and no more', () => {
+        expect(otherReasonValidation.safeParse({ reason: 'a'.repeat(500) }).success).toBe(true);
+        expect(fieldErrors(otherReasonValidation.safeParse({ reason: 'a'.repeat(501) }))).toEqual({ reason: 'Reason cannot exceed 500 characters' });
     });
 });
