@@ -19,6 +19,7 @@ const renderGuarded = ({ validate, cached, client = createTestClient(), route = 
             <Route element={<RequireAuth />}>
                 <Route path='/dashboard' element={<p>Dashboard content</p>} />
                 <Route path='/dashboard/quotes/:quoteId' element={<p>Quote content</p>} />
+                <Route path='/dashboard/quotes/booking/:bookingId' element={<p>Booking quote content</p>} />
             </Route>
             <Route path='/signin' element={<SignIn />} />
         </Routes>,
@@ -88,5 +89,18 @@ describe('RequireAuth: quote links from an email', () => {
     it('opens the quote directly for a signed-in customer', async () => {
         renderGuarded({ validate: [200, testUser], route: '/dashboard/quotes/5' });
         expect(await screen.findByText('Quote content')).toBeInTheDocument();
+    });
+});
+
+describe('RequireAuth: quote links from a visit', () => {
+    it('opens the quote for a signed-in customer', async () => {
+        renderGuarded({ validate: [200, testUser], route: '/dashboard/quotes/booking/7' });
+        expect(await screen.findByText('Booking quote content')).toBeInTheDocument();
+    });
+
+    // ?next= is read as a quote's id, so passing the booking's would open someone else's or none.
+    it('does not pass the booking id on as a quote id', async () => {
+        renderGuarded({ validate: [401, {}], route: '/dashboard/quotes/booking/7' });
+        expect(await screen.findByText('Sign-in page')).toBeInTheDocument();
     });
 });
