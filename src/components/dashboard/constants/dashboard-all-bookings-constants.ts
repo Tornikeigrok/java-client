@@ -1,4 +1,4 @@
-import type { BookingStatus } from '../hooks/use-book-visit';
+import type { Booking, BookingStatus } from '../hooks/use-book-visit';
 
 export const BOOKINGS_COPY = {
   title: 'Your visits,',
@@ -22,6 +22,13 @@ export const BOOKING_STATUS: Record<BookingStatus, { label: string; done: number
   CONFIRMED: { label: 'Confirmed', done: 2 },
   COMPLETED: { label: 'Completed', done: 3 },
   CANCELLED: { label: 'Cancelled', done: 0 },
+};
+
+// A requested visit is waiting for us until its quote is sent, and for the customer after that.
+export const statusLabel = ({ status, quoteStatus }: Pick<Booking, 'status' | 'quoteStatus'>) => {
+  if (status === 'REQUESTED' && quoteStatus === 'SENT') return 'Quote ready';
+  if (status === 'REQUESTED' && quoteStatus === 'EXPIRED') return 'Quote expired';
+  return BOOKING_STATUS[status].label;
 };
 
 // Visits shown on the overview. The rest are on the visits page.
