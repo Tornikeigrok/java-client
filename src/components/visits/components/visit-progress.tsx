@@ -1,16 +1,17 @@
 import { BOOKING_STATUS } from '@/components/dashboard/constants/dashboard-all-bookings-constants';
-import type { BookingStatus } from '@/components/dashboard/hooks/use-book-visit';
+import type { Booking } from '@/components/dashboard/hooks/use-book-visit';
 import { startAt } from '@/components/dashboard/utils/dashboard-booking-shared-components';
 import { CheckIcon } from '@/components/dashboard/utils/dashboard-header-shared-components';
 import { UPCOMING_COPY as COPY, VISITS_MOTION as MOTION } from '../constants/visits-constants';
 
-export function VisitProgress({ status }: { status: BookingStatus }) {
+export function VisitProgress({ visit: { status, quoteStatus } }: { visit: Booking }) {
   const confirmed = status === 'CONFIRMED';
   const done = confirmed ? COPY.steps.CONFIRMED.length : BOOKING_STATUS[status].done;
+  const steps = confirmed ? COPY.steps.CONFIRMED : quoteStatus === 'SENT' ? COPY.steps.QUOTED : quoteStatus === 'EXPIRED' ? COPY.steps.EXPIRED : COPY.steps.REQUESTED;
 
   return (
     <ol className='mt-6'>
-      {COPY.steps[confirmed ? 'CONFIRMED' : 'REQUESTED'].map(({ title, body }, i) => {
+      {steps.map(({ title, body }, i) => {
         const isDone = i < done;
         const isCurrent = i === (confirmed ? done - 1 : done);
         const delay = MOTION.steps + i * MOTION.stepGap;

@@ -3,9 +3,11 @@ import type { Booking } from '@/components/dashboard/hooks/use-book-visit';
 import { formatTime, fromDateKey } from '@/components/dashboard/utils/dashboard-calendar-utils';
 import { ROOMS_BEFORE_SCROLL, UPCOMING_COPY as COPY } from '../constants/visits-constants';
 import { photoCount } from '../utils/visits-utils';
+import { QuoteLink } from './quote-link';
 import { VisitProgress } from './visit-progress';
 
-export function NextVisit({ visit: { date, time, status, rooms } }: { visit: Booking }) {
+export function NextVisit({ visit }: { visit: Booking }) {
+  const { date, time, quoteStatus, rooms } = visit;
   const day = fromDateKey(date);
   const scrolls = rooms.length > ROOMS_BEFORE_SCROLL;
   const photos = rooms.flatMap(({ imageUrls }) => imageUrls.slice(0, 1)).slice(0, MAX_ROOM_THUMBS);
@@ -48,7 +50,8 @@ export function NextVisit({ visit: { date, time, status, rooms } }: { visit: Boo
         </section>
         <section aria-labelledby='next-progress-title'>
           <h3 id='next-progress-title' className='text-[15px] text-[#6B655B]'>{COPY.progress}</h3>
-          <VisitProgress status={status} />
+          <VisitProgress visit={visit} />
+          {quoteStatus && <div className='mt-8'><QuoteLink visit={visit} size='large' /></div>}
         </section>
       </div>
     </article>

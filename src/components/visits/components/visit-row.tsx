@@ -1,7 +1,8 @@
-import { BOOKING_STATUS, MAX_ROOM_THUMBS } from '@/components/dashboard/constants/dashboard-all-bookings-constants';
+import { MAX_ROOM_THUMBS, statusLabel } from '@/components/dashboard/constants/dashboard-all-bookings-constants';
 import type { Booking, BookingStatus } from '@/components/dashboard/hooks/use-book-visit';
 import { formatTime, fromDateKey } from '@/components/dashboard/utils/dashboard-calendar-utils';
 import { roomNames } from '../utils/visits-utils';
+import { QuoteLink } from './quote-link';
 
 const STATUS_DOT: Record<BookingStatus, string> = {
   REQUESTED: 'bg-[#C9963F]',
@@ -10,7 +11,8 @@ const STATUS_DOT: Record<BookingStatus, string> = {
   CANCELLED: 'border border-[#7A7368]',
 };
 
-export function VisitRow({ visit: { date, time, status, rooms } }: { visit: Booking }) {
+export function VisitRow({ visit }: { visit: Booking }) {
+  const { date, time, status, quoteStatus, rooms } = visit;
   const day = fromDateKey(date);
   const cancelled = status === 'CANCELLED';
   const photos = rooms.flatMap(({ imageUrls }) => imageUrls.slice(0, 1)).slice(0, MAX_ROOM_THUMBS);
@@ -30,8 +32,9 @@ export function VisitRow({ visit: { date, time, status, rooms } }: { visit: Book
           <h3 className='line-clamp-2 text-[18px] leading-snug font-medium tracking-[-0.02em] wrap-anywhere text-[#1C1A17]'>{roomNames(rooms)}</h3>
           <p className='mt-1 flex items-center gap-2 text-[14px] text-[#5F594F]'>
             <span aria-hidden='true' className={`size-2 rounded-full ${STATUS_DOT[status]}`} />
-            {BOOKING_STATUS[status].label}
+            {statusLabel(visit)}
           </p>
+          {quoteStatus && <div className='mt-3'><QuoteLink visit={visit} size='small' /></div>}
         </div>
         {photos.length > 0 && (
           <div aria-hidden='true' className={`flex gap-1.5 max-sm:mt-2 ${cancelled ? 'opacity-50 grayscale' : ''}`}>
