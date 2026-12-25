@@ -1,23 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import {
-  LazyMotion,
-  MotionConfig,
-  m,
-  useInView,
-  useMotionValue,
-  useReducedMotion,
-  useTransform,
-  type AnimationPlaybackControls,
-  type MotionValue,
-} from 'motion/react';
+import { useRef, useState } from 'react';
+import { LazyMotion, MotionConfig, m, useInView } from 'motion/react';
 import { Link } from 'react-router';
 import {
-  BEFORE_AFTER,
-  BEFORE_AFTER_HINT,
-  BEFORE_AFTER_PINS,
-  BEFORE_AFTER_START,
-  BEFORE_AFTER_STATS,
-  BEFORE_AFTER_VISIT,
   FAQS,
   FAQ_HEADING,
   FAQ_PROMISES,
@@ -37,9 +21,9 @@ import {
   SERVICES,
   STAGGER,
   SERVICES_HEADING,
-  type Photo,
 } from './constants/landing-body-constants';
 import { HERO_CTA } from './constants/landing-hero-constants';
+import { BeforeAfter } from './before-after';
 import { DayInOrder } from './day-in-order';
 import { HowItWorks } from './how-it-works';
 
@@ -61,31 +45,6 @@ function ArrowIcon() {
     <svg viewBox='0 0 24 24' className='size-4 transition-transform duration-300 group-hover:-rotate-45' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
       <path d='M5 12h14M13 6l6 6-6 6' />
     </svg>
-  );
-}
-
-// Renders the photo, or a labelled placeholder while src is null.
-function PhotoImg({ photo, className }: { photo: Photo; className: string }) {
-  if (!photo.src) {
-    return (
-      <div role='img' aria-label={photo.alt} className={`grid place-items-center bg-[#E4DFD4] p-6 text-center text-[13px] text-[#7A7368] ${className}`}>
-        [Photo: {photo.alt}]
-      </div>
-    );
-  }
-  return (
-    <img
-      sizes={photo.sizes}
-      srcSet={photo.srcSet}
-      src={photo.src}
-      alt={photo.alt}
-      width={photo.width}
-      height={photo.height}
-      loading='lazy'
-      decoding='async'
-      style={{ objectPosition: photo.objectPosition }}
-      className={`object-cover ${className}`}
-    />
   );
 }
 
@@ -194,197 +153,6 @@ function Services() {
           </li>
         ))}
       </ul>
-    </section>
-  );
-}
-
-// Visit clock for a slider position, snapped to the step: 0% = arrival, 100% = done.
-function visitTime(p: number) {
-  const { startMinutes, durationMinutes, stepMinutes } = BEFORE_AFTER_VISIT;
-  const minutes = startMinutes + Math.round((p / 100) * (durationMinutes / stepMinutes)) * stepMinutes;
-  const h = Math.floor(minutes / 60);
-  return `${((h + 11) % 12) + 1}:${String(minutes % 60).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
-}
-
-// Ruler labels every half hour, at their % position; only the two ends carry am/pm.
-const RULER_STEPS = BEFORE_AFTER_VISIT.durationMinutes / 30;
-const RULER_LABELS = Array.from({ length: RULER_STEPS + 1 }, (_, i) => {
-  const at = (i * 100) / RULER_STEPS;
-  const end = i === 0 || i === RULER_STEPS;
-  return { at, label: end ? visitTime(at) : visitTime(at).replace(/ [ap]m$/, '') };
-});
-
-// Drafting ruler: a tick every 15 minutes, a taller one every hour.
-const RULER_TICKS = {
-  backgroundImage: [
-    `repeating-linear-gradient(90deg, rgba(28,26,23,0.4) 0 1px, transparent 1px ${(6000 / BEFORE_AFTER_VISIT.durationMinutes).toFixed(4)}%)`,
-    `repeating-linear-gradient(90deg, rgba(28,26,23,0.18) 0 1px, transparent 1px ${(1500 / BEFORE_AFTER_VISIT.durationMinutes).toFixed(4)}%)`,
-  ].join(', '),
-  backgroundSize: '100% 100%, 100% 55%',
-  backgroundRepeat: 'no-repeat',
-};
-
-// A number that counts from `before` to `after` as the slider moves. Rendered from a motion value: no re-renders.
-function LiveStat({ position, label, before, after }: { position: MotionValue<number>; label: string; before: number; after: number }) {
-  const value = useTransform(position, (p) => String(Math.round(before + ((after - before) * p) / 100)));
-  return (
-    <m.div variants={FADE_UP} className='flex flex-col gap-2'>
-      <dt className='text-[13px] text-[#4A463F]'>{label}</dt>
-      <m.dd className='order-first text-[40px] leading-none font-medium tracking-[-0.03em] text-[#1C1A17] tabular-nums lg:text-[48px]'>{value}</m.dd>
-    </m.div>
-  );
-}
-
-// Pin on a shelf: the problem while the clutter still covers it, the fix once the handle has wiped past.
-function ShelfPin({ position, x, y, before, after }: { position: MotionValue<number> } & (typeof BEFORE_AFTER_PINS)[number]) {
-  // Stepped, not interpolated: the label flips the moment the handle crosses the pin, and the CSS transition
-  // makes that flip a quick fade. A scrubbed crossfade would leave both pills half-visible if you stop on a pin.
-  const fixed = useTransform(position, (p) => (p >= x ? 1 : 0));
-  const problem = useTransform(fixed, (v) => 1 - v);
-  return (
-    <div className='pointer-events-none absolute flex -translate-x-1/2 -translate-y-full flex-col items-center' style={{ left: `${x}%`, top: `${y}%` }}>
-      <span className='grid text-[13px] leading-none font-medium whitespace-nowrap [&>*]:col-start-1 [&>*]:row-start-1'>
-        <m.span style={{ opacity: problem }} className='justify-self-center transition-opacity duration-[250ms] rounded-full bg-[#1C1A17]/80 px-3 py-1.5 text-[#FBFAF7] backdrop-blur'>
-          {before}
-        </m.span>
-        <m.span style={{ opacity: fixed }} className='justify-self-center transition-opacity duration-[250ms] rounded-full bg-[#FBFAF7] px-3 py-1.5 text-[#1C1A17] shadow-[0_2px_10px_rgba(28,26,23,0.18)]'>
-          {after}
-        </m.span>
-      </span>
-      <span className='h-6 w-px bg-[#FBFAF7]/90' />
-      <span className='size-2 rounded-full bg-[#FBFAF7] ring-[3px] ring-[#1C1A17]/40' />
-    </div>
-  );
-}
-
-// Dark card that plays back one real visit: drag the handle left to right to wipe the clutter away. The ruler
-// under the photo is the visit's afternoon, and the readouts count down the mess and up the system as you go.
-function BeforeAfter() {
-  // Motion value, not state: dragging updates the DOM directly without re-rendering React.
-  const position = useMotionValue(BEFORE_AFTER_START);
-  const clipPath = useTransform(position, (p) => `inset(0 ${100 - p}% 0 0)`);
-  const handleLeft = useTransform(position, (p) => `${p}%`);
-  const clock = useTransform(position, visitTime);
-
-  const frameRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(frameRef, { once: true, amount: 0.6 });
-  const reduceMotion = useReducedMotion();
-  const hint = useRef<AnimationPlaybackControls | null>(null);
-  const touched = useRef(false);
-
-  const stopHint = () => {
-    touched.current = true;
-    hint.current?.stop();
-  };
-
-  // animate() is ~23kb gzip, so it's fetched only once the slider is on screen.
-  useEffect(() => {
-    if (!inView || reduceMotion) return;
-    let cancelled = false;
-    import('motion').then(({ animate }) => {
-      if (cancelled || touched.current) return;
-      const { keyframes, duration, delay } = BEFORE_AFTER_HINT;
-      hint.current = animate(position, keyframes, { duration, delay, ease: 'easeInOut' });
-    });
-    return () => {
-      cancelled = true;
-      hint.current?.stop();
-    };
-  }, [inView, reduceMotion, position]);
-
-  return (
-    <section aria-labelledby='before-after-title' className='px-4'>
-      <div className='mx-auto max-w-7xl overflow-hidden rounded-[28px] bg-[#E6E7D7] px-6 py-12 text-[#1C1A17] lg:px-12 lg:py-14'>
-        <m.div {...IN_VIEW} variants={STAGGER} className='flex flex-wrap items-end justify-between gap-8'>
-          <div>
-            <m.p variants={FADE_UP} className='text-[13px] font-semibold tracking-[0.18em] text-[#5E6E4F] uppercase'>
-              {BEFORE_AFTER.eyebrow}
-            </m.p>
-            <m.h2 id='before-after-title' variants={FADE_UP} className='mt-4 text-[44px] leading-[0.95] font-medium tracking-[-0.045em] sm:text-[52px] lg:text-[56px]'>
-              {BEFORE_AFTER.title}
-              <br />
-              <em className={`${SERIF} font-normal tracking-[-0.01em] text-[#5E6E4F]`}>{BEFORE_AFTER.accent}</em>
-            </m.h2>
-          </div>
-          <m.p variants={FADE_UP} className='max-w-xs text-[17px] leading-relaxed text-[#2E2B26]'>
-            {BEFORE_AFTER.body}
-          </m.p>
-        </m.div>
-
-        <div className='mt-10 grid gap-10 lg:grid-cols-12'>
-        {/* Photo + ruler share one invisible range input, so either can be dragged. */}
-        <m.div ref={frameRef} {...IN_VIEW} variants={FADE_UP} className='relative lg:col-span-8'>
-          <div className='relative overflow-hidden rounded-[20px]'>
-            <PhotoImg photo={BEFORE_AFTER.before} className='aspect-[16/10] w-full' />
-            <m.div className='absolute inset-0' style={{ clipPath }}>
-              <PhotoImg photo={BEFORE_AFTER.after} className='size-full' />
-            </m.div>
-
-            <div className='hidden sm:block' aria-hidden='true'>
-              {BEFORE_AFTER_PINS.map((pin) => (
-                <ShelfPin key={pin.after} position={position} {...pin} />
-              ))}
-            </div>
-
-            <span className='pointer-events-none absolute top-4 left-4 rounded-full bg-[#FBFAF7]/85 px-3 py-1 text-[12px] tracking-wide text-[#1C1A17] uppercase backdrop-blur'>After</span>
-            <span className='pointer-events-none absolute top-4 right-4 rounded-full bg-[#1C1A17]/70 px-3 py-1 text-[12px] tracking-wide text-[#FBFAF7] uppercase backdrop-blur'>Before</span>
-
-            {/* Divider + handle */}
-            <m.div className='pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-[#FBFAF7]' style={{ left: handleLeft }}>
-              <span className='absolute top-1/2 left-1/2 grid size-12 -translate-1/2 place-items-center rounded-full bg-[#FBFAF7] text-[#1C1A17] shadow-[0_8px_24px_rgba(0,0,0,0.35)]'>
-                <svg viewBox='0 0 24 24' className='size-5' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-                  <path d='m9 6-6 6 6 6M15 6l6 6-6 6' />
-                </svg>
-              </span>
-            </m.div>
-          </div>
-
-          {/* The visit's afternoon as a drafting ruler; the marker rides with the handle. */}
-          <div className='relative mt-4 h-10' aria-hidden='true'>
-            <div className='absolute inset-x-0 top-0 h-3 border-r border-[#1C1A17]/40' style={RULER_TICKS} />
-            {RULER_LABELS.map((h, i) => (
-              <span
-                key={h.label}
-                className={`absolute top-5 text-[12px] whitespace-nowrap text-[#4A463F] tabular-nums ${i === 0 ? '' : i === RULER_LABELS.length - 1 ? '-translate-x-full' : '-translate-x-1/2'}`}
-                style={{ left: `${h.at}%` }}
-              >
-                {h.label}
-              </span>
-            ))}
-            <m.span className='absolute -top-1 h-5 w-0.5 -translate-x-1/2 rounded-full bg-[#5E6E4F]' style={{ left: handleLeft }} />
-          </div>
-
-          <input
-            type='range'
-            min={0}
-            max={100}
-            defaultValue={BEFORE_AFTER_START}
-            onPointerDown={stopHint}
-            onInput={(e) => {
-              stopHint();
-              position.set(Number(e.currentTarget.value));
-            }}
-            aria-label='Compare before and after'
-            className='absolute inset-0 size-full cursor-ew-resize opacity-0'
-          />
-        </m.div>
-
-        {/* Live readouts beside the photo, so the numbers move in view while you drag. */}
-        <m.dl
-          {...IN_VIEW}
-          variants={STAGGER}
-          className='grid grid-cols-2 gap-x-6 gap-y-8 border-t border-[#1C1A17]/12 pt-8 lg:col-span-4 lg:grid-cols-1 lg:content-between lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10'
-        >
-          <m.div variants={FADE_UP} className='flex flex-col gap-2'>
-            <dt className='text-[13px] text-[#4A463F]'>Visit clock</dt>
-            <m.dd className='order-first text-[40px] leading-none font-medium tracking-[-0.03em] text-[#5E6E4F] tabular-nums lg:text-[48px]'>{clock}</m.dd>
-          </m.div>
-          {BEFORE_AFTER_STATS.map((stat) => (
-            <LiveStat key={stat.label} position={position} {...stat} />
-          ))}
-        </m.dl>
-        </div>
-      </div>
     </section>
   );
 }

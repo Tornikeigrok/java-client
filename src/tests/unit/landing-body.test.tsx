@@ -1,12 +1,8 @@
-import { render, screen, within, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, within, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { LandingBody } from '@/components/landing/landing-body';
 import {
-    BEFORE_AFTER,
-    BEFORE_AFTER_START,
-    BEFORE_AFTER_STATS,
-    BEFORE_AFTER_VISIT,
     FAQS,
     PRICING_EXTRAS,
     REVIEWS,
@@ -78,53 +74,6 @@ describe('LandingBody: services', () => {
         // The pointer-leave listener sits on the wrapper around the list.
         await user.unhover(card(other.name).closest('ul')!.parentElement!);
         expect(activeNames()).toEqual([featured.name]);
-    });
-});
-
-describe('LandingBody: before / after slider', () => {
-    const slider = () => screen.getByRole('slider', { name: 'Compare before and after' });
-    // The "after" photo sits in a wrapper whose clip-path reveals it up to the slider position (the handle wipes left to right).
-    const afterClip = () => screen.getByRole('img', { name: BEFORE_AFTER.after.alt }).parentElement!;
-    // Each readout is <dt>label</dt><dd>number</dd>; CSS only moves the number above the label.
-    const readout = (label: string) => screen.getByText(label).nextElementSibling!;
-    // Motion writes these on the next animation frame. When the whole suite runs in parallel, jsdom's frame timer
-    // can lag past waitFor's 1s default, so give frame-driven updates more headroom.
-    const FRAME = { timeout: 3000 };
-
-    it('starts at the middle', () => {
-        expect(slider()).toHaveValue(String(BEFORE_AFTER_START));
-    });
-
-    it('reveals more or less of the "after" photo as the slider moves', async () => {
-        // Motion writes the style on its next animation frame, not instantly, so wait for it.
-        fireEvent.input(slider(), { target: { value: '30' } });
-        await waitFor(() => expect(afterClip().style.clipPath).toBe('inset(0 70% 0 0)'), FRAME);
-
-        fireEvent.input(slider(), { target: { value: '80' } });
-        await waitFor(() => expect(afterClip().style.clipPath).toBe('inset(0 20% 0 0)'), FRAME);
-    });
-
-    it('runs the visit clock from arrival to done', async () => {
-        const { startMinutes, durationMinutes } = BEFORE_AFTER_VISIT;
-        const hour = (m: number) => `${((Math.floor(m / 60) + 11) % 12) + 1}:00`;
-
-        fireEvent.input(slider(), { target: { value: '0' } });
-        await waitFor(() => expect(readout('Visit clock')).toHaveTextContent(hour(startMinutes)), FRAME);
-
-        fireEvent.input(slider(), { target: { value: '100' } });
-        await waitFor(() => expect(readout('Visit clock')).toHaveTextContent(hour(startMinutes + durationMinutes)), FRAME);
-    });
-
-    it('counts every readout from its before value to its after value', async () => {
-        fireEvent.input(slider(), { target: { value: '0' } });
-        for (const stat of BEFORE_AFTER_STATS) {
-            await waitFor(() => expect(readout(stat.label)).toHaveTextContent(String(stat.before)), FRAME);
-        }
-
-        fireEvent.input(slider(), { target: { value: '100' } });
-        for (const stat of BEFORE_AFTER_STATS) {
-            await waitFor(() => expect(readout(stat.label)).toHaveTextContent(String(stat.after)), FRAME);
-        }
     });
 });
 

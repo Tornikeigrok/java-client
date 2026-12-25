@@ -56,7 +56,7 @@ export const PRICING_EXTRAS = [
 const PANTRY_PHOTO = {
   src: '/pantry-before-after.webp',
   srcSet: '/pantry-before-after-960.webp 960w, /pantry-before-after-1600.webp 1600w, /pantry-before-after-2400.webp 2400w, /pantry-before-after.webp 3168w',
-  sizes: '(min-width: 1280px) 1660px, (min-width: 1024px) 130vw, 190vw',
+  sizes: '(min-width: 1280px) 1740px, (min-width: 1024px) 134vw, 190vw',
   width: 3168,
   height: 990,
 };
@@ -65,31 +65,28 @@ export const BEFORE_AFTER = {
   eyebrow: 'The difference',
   title: 'Same pantry,',
   accent: 'one afternoon.',
-  body: 'Drag across the shelves to play back a real two-hour visit, from the first bag out to the last label on.',
+  body: 'A home organizer works one shelf at a time: empty it, edit it, give everything a place. Tap a shelf to sort it.',
   // One side-by-side image (before | after), each half 1584x990 (16:10). objectPosition picks the half.
   before: { ...PANTRY_PHOTO, alt: 'Cluttered pantry with bags and boxes before organizing', objectPosition: 'left' },
   after: { ...PANTRY_PHOTO, alt: 'Organized pantry with glass jars and baskets after a visit', objectPosition: 'right' },
 } satisfies Record<string, unknown> & { before: Photo; after: Photo };
 
-// Slider starting position, in percent. The handle wipes left to right: "after" is revealed left of it.
-export const BEFORE_AFTER_START = 50;
+export const BEFORE_AFTER_LABELS = {
+  shelves: 'Pantry shelves',
+  sort: 'Sort this shelf',
+  undo: 'Undo',
+  sorted: 'shelves sorted',
+  sortAll: 'Sort the whole pantry',
+  reset: 'Start over',
+};
 
-// The slider doubles as the visit's timeline: 0% = arrival, 100% = done. durationMinutes must be a multiple of 30 (ruler labels).
-export const BEFORE_AFTER_VISIT = { startMinutes: 13 * 60, durationMinutes: 120, stepMinutes: 5 };
-
-// Counted from the photo (approximate); recount if the photo changes. Each readout runs before -> after as you drag.
-export const BEFORE_AFTER_STATS = [
-  { label: 'Open bags & boxes', before: 26, after: 0 },
-  { label: 'Matching jars', before: 0, after: 27 },
-  { label: 'Woven baskets', before: 0, after: 7 },
-];
-
-// Pins on the shelves, in % of the frame. Each shows the problem while the clutter covers it and the fix once
-// the handle has wiped past it. Both halves of the photo share the same shelf layout, so one spot fits both.
-export const BEFORE_AFTER_PINS = [
-  { x: 51, y: 18, before: 'Open bags, no lids', after: 'Decanted into jars' },
-  { x: 72, y: 41, before: 'Pasta in three bags', after: 'Pasta by shape' },
-  { x: 13, y: 80, before: 'Spills on the bottom shelf', after: 'Back-stock in baskets' },
+// Top to bottom, as in the photo. board = the middle of the shelf's board and cut = just under it, in % of the photo's
+// height; both halves share the same shelves. Measure again if the photo changes.
+export const PANTRY_SHELVES = [
+  { name: 'Cereal & nuts', before: 'Open bags, no lids', after: 'Decanted into jars', board: 26.8, cut: 30.2 },
+  { name: 'Flour & pasta', before: 'Spilling from boxes', after: 'One jar for each', board: 49.7, cut: 51.6 },
+  { name: 'Fruit & vegetables', before: 'Loose in a pile', after: 'Sorted into baskets', board: 68.6, cut: 69.8 },
+  { name: 'Beans & back-stock', before: 'Bags behind bags', after: 'Everything in a row', board: 87.9, cut: 100 },
 ];
 
 // Section reads "Simple by design."; the eyebrow names it for visitors and search.
@@ -198,6 +195,3 @@ export const LINE_DRAW = {
   hidden: { scaleX: 0 },
   show: { scaleX: 1, transition: { duration: 0.9, ease: EASE_OUT } },
 } satisfies Variants;
-
-// One-time sweep of the before/after handle so visitors see it's draggable.
-export const BEFORE_AFTER_HINT = { keyframes: [BEFORE_AFTER_START, 32, 68, BEFORE_AFTER_START], duration: 1.8, delay: 0.3 };
