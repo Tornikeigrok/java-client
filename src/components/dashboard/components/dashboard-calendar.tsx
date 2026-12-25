@@ -1,22 +1,17 @@
 import { useState, type ReactNode } from 'react';
+import { Link } from 'react-router';
 import { useMe } from '@/components/auth/hooks/use-login';
-import { ArrowPillLink } from '@/components/landing/utils/arrow-pill-link';
-import { CALENDAR_COPY, DAY_PARTS, VERIFY_EMAIL_ROUTE, WEEKDAYS } from '../constants/dashboard-calendar-constants';
+import { splitVisits } from '@/components/visits/utils/visits-utils';
+import { CALENDAR_COPY, DAY_PARTS, MAX_DAY_DOTS, VERIFY_EMAIL_ROUTE, WEEKDAYS } from '../constants/dashboard-calendar-constants';
 import { BOOK_VISIT_ROUTE, CALENDAR_ID } from '../constants/dashboard-header-constants';
 import { useAvailability, type DayAvailability, type Slot } from '../hooks/use-availability';
+import { useFetchAllBookings } from '../hooks/use-book-visit';
 import { formatTime, fromDateKey, minutesOf, monthOf, monthStart, toDateKey, upcoming, weeksOf } from '../utils/dashboard-calendar-utils';
-import { ChevronIcon } from '../utils/dashboard-header-shared-components';
+import { ArrowIcon, ChevronIcon } from '../utils/dashboard-header-shared-components';
 
 const FOCUS = 'outline-none focus-visible:ring-2 focus-visible:ring-[#5E6E4F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FBFAF7]';
+const PANEL_ACTION = 'flex h-13 w-full items-center justify-center gap-2.5 rounded-full px-5 text-[16px]';
 const openTimes = (count: number) => `${count} open ${count === 1 ? 'time' : 'times'}`;
-
-// Turns a time into its place along a day's line, from the earliest opening on the calendar (0%) to the latest (100%).
-function timeScale(days: DayAvailability[]) {
-  const all = days.flatMap((day) => day.slots.map((slot) => minutesOf(slot.time)));
-  const first = Math.min(...all);
-  const span = Math.max(...all) - first;
-  return (time: string) => (span ? ((minutesOf(time) - first) / span) * 100 : 50);
-}
 
 function MonthButton({ label, onClick, disabled, className }: { label: string; onClick: () => void; disabled: boolean; className: string }) {
   return (
@@ -32,43 +27,50 @@ function MonthButton({ label, onClick, disabled, className }: { label: string; o
   );
 }
 
-// A day with openings: its number over a thin line of the day, marked where each open time falls.
-function OpenDay({ day, selected, place, onSelect }: { day: DayAvailability; selected: boolean; place: (time: string) => number; onSelect: () => void }) {
-  const date = fromDateKey(day.date);
+const VisitMark = () => <span className='h-1 w-3 rounded-full bg-[#C9963F]' />;
+
+function DayFace({ date, openCount = 0, hasVisit }: { date: string; openCount?: number; hasVisit: boolean }) {
+  return (
+    <>
+      <span className='grid size-7 place-items-center rounded-full text-[16px] leading-none tracking-[-0.02em] tabular-nums group-aria-[current=date]/day:ring-1 group-aria-[current=date]/day:ring-current sm:text-[18px]'>
+        {Number(date.slice(8))}
+      </span>
+      <span aria-hidden='true' className='flex h-1 items-center gap-[3px]'>
+        {Array.from({ length: Math.min(openCount, MAX_DAY_DOTS) }, (_, i) => (
+          <span key={i} className='size-1 rounded-full bg-[#5E6E4F] group-aria-pressed/open:bg-[#FBFAF7]' />
+        ))}
+        {hasVisit && <VisitMark />}
+      </span>
+    </>
+  );
+}
+
+const DAY_FACE = 'mx-auto flex size-full max-w-20 flex-col items-center justify-center gap-1 rounded-2xl';
+
+function OpenDay({ day, selected, hasVisit, onSelect }: { day: DayAvailability; selected: boolean; hasVisit: boolean; onSelect: () => void }) {
+  const label = fromDateKey(day.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   return (
     <button
       type='button'
       aria-pressed={selected}
-      aria-label={`${date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}, ${openTimes(day.slots.length)}`}
+      aria-label={`${label}, ${openTimes(day.slots.length)}${hasVisit ? `, ${CALENDAR_COPY.legendVisit}` : ''}`}
       onClick={onSelect}
-      className={`flex size-full cursor-pointer flex-col justify-between rounded-xl p-2 text-left transition-colors duration-300 sm:p-3 ${FOCUS} ${
-        selected ? 'bg-[#5E6E4F] text-[#FBFAF7]' : 'text-[#1C1A17] hover:bg-[#E6E7D7]'
-      }`}
+      className={`group/open cursor-pointer font-medium transition-colors duration-300 ${DAY_FACE} ${FOCUS} ${selected ? 'bg-[#4E5D41] text-[#FBFAF7]' : 'text-[#1C1A17] hover:bg-[#E6E7D7]'}`}
     >
-      <span className='text-[16px] leading-none font-medium tracking-[-0.02em] tabular-nums sm:text-[19px]'>{date.getDate()}</span>
-      <span aria-hidden='true' className={`relative mx-px block h-2.5 border-b ${selected ? 'border-[#FBFAF7]/35' : 'border-[#5E6E4F]/25'}`}>
-        {day.slots.map((slot) => (
-          <span
-            key={slot.id}
-            className={`absolute bottom-0 h-full w-0.5 -translate-x-1/2 rounded-t-full ${selected ? 'bg-[#FBFAF7]' : 'bg-[#5E6E4F]'}`}
-            style={{ left: `${place(slot.time)}%` }}
-          />
-        ))}
-      </span>
+      <DayFace date={day.date} openCount={day.slots.length} hasVisit={hasVisit} />
     </button>
   );
 }
 
-function Month({ month, days, today, selected, onSelect }: { month: number; days: DayAvailability[]; today: string; selected?: string; onSelect: (date: string) => void }) {
+function Month({ month, days, visitDates, today, selected, onSelect }: { month: number; days: DayAvailability[]; visitDates: Set<string>; today: string; selected?: string; onSelect: (date: string) => void }) {
   const byDate = new Map(days.map((day) => [day.date, day]));
-  const place = timeScale(days);
 
   return (
     <table aria-labelledby='calendar-month' className='w-full table-fixed border-collapse'>
       <thead>
         <tr>
           {WEEKDAYS.map((name) => (
-            <th key={name} scope='col' className='pb-3 pl-2.5 text-left text-[12px] font-normal text-[#7A7368] sm:pl-4 sm:text-[13px]'>
+            <th key={name} scope='col' className='pb-3 text-center text-[13px] font-normal text-[#6B655B] sm:text-[14px]'>
               <abbr title={name} className='no-underline'>{name.slice(0, 3)}</abbr>
             </th>
           ))}
@@ -80,20 +82,17 @@ function Month({ month, days, today, selected, onSelect }: { month: number; days
           <tr key={i} className='border-t border-[#1C1A17]/12'>
             {week.map((date, weekday) => {
               const day = date ? byDate.get(date) : undefined;
+              const hasVisit = !!date && visitDates.has(date);
               return (
-                // Today carries a small dot in its corner, whether or not it has openings.
-                <td
-                  key={weekday}
-                  aria-current={date === today ? 'date' : undefined}
-                  className='relative h-16 p-0.5 align-top after:pointer-events-none after:absolute after:top-1.5 after:right-1 after:size-1 sm:after:size-1.5 after:rounded-full after:bg-[#8FA67A] not-aria-[current=date]:after:hidden sm:h-[84px] sm:p-1 sm:after:top-4 sm:after:right-4'
-                >
+                <td key={weekday} aria-current={date === today ? 'date' : undefined} className='group/day h-15 p-0.5 sm:h-[68px] sm:p-1'>
                   {day ? (
-                    <OpenDay day={day} selected={day.date === selected} place={place} onSelect={() => onSelect(day.date)} />
+                    <OpenDay day={day} selected={day.date === selected} hasVisit={hasVisit} onSelect={() => onSelect(day.date)} />
                   ) : (
                     date && (
-                      <span className={`block p-2 text-[16px] leading-none tracking-[-0.02em] tabular-nums sm:p-3 sm:text-[19px] ${date < today ? 'text-[#1C1A17]/25' : 'text-[#1C1A17]/45'}`}>
-                        {Number(date.slice(8))}
-                      </span>
+                      <div className={`${DAY_FACE} ${hasVisit ? 'text-[#1C1A17]' : date < today ? 'text-[#1C1A17]/30' : 'text-[#1C1A17]/50'}`}>
+                        <DayFace date={date} hasVisit={hasVisit} />
+                        {hasVisit && <span className='sr-only'>{CALENDAR_COPY.legendVisit}</span>}
+                      </div>
                     )
                   )}
                 </td>
@@ -112,9 +111,9 @@ function TimePicker({ slots, picked, onPick }: { slots: Slot[]; picked?: Slot; o
     const inPart = slots.filter(({ time }) => minutesOf(time) >= from * 60 && minutesOf(time) < part.until * 60);
     if (!inPart.length) return null;
     return (
-      <div key={part.name} role='group' aria-label={part.name} className='border-t border-[#1C1A17]/12 py-4 sm:grid sm:grid-cols-[96px_1fr] lg:block xl:grid'>
-        <p aria-hidden='true' className='text-[14px] text-[#6B655B] max-sm:mb-3 sm:pt-2 lg:mb-3 lg:pt-0 xl:mb-0 xl:pt-2'>{part.name}</p>
-        <div className='flex flex-wrap gap-2'>
+      <div key={part.name} role='group' aria-label={part.name} className='mt-5'>
+        <p aria-hidden='true' className='mb-2 text-[14px] text-[#6B655B]'>{part.name}</p>
+        <div className='grid grid-cols-2 gap-2'>
           {inPart.map((slot) => {
             const on = slot.id === picked?.id;
             return (
@@ -123,8 +122,8 @@ function TimePicker({ slots, picked, onPick }: { slots: Slot[]; picked?: Slot; o
                 type='button'
                 aria-pressed={on}
                 onClick={() => onPick(slot.id)}
-                className={`h-10 cursor-pointer rounded-full border px-4 text-[14px] tabular-nums transition-colors duration-300 ${FOCUS} ${
-                  on ? 'border-[#5E6E4F] bg-[#5E6E4F] text-[#FBFAF7]' : 'border-[#1C1A17]/20 text-[#1C1A17] hover:border-[#5E6E4F] hover:bg-[#FBFAF7]'
+                className={`h-12 cursor-pointer rounded-full border px-4 text-[16px] font-medium last:odd:col-span-2 tabular-nums transition-colors duration-300 ${FOCUS} ${
+                  on ? 'border-[#5E6E4F] bg-[#5E6E4F] text-[#FBFAF7]' : 'border-[#1C1A17]/20 text-[#1C1A17] hover:border-[#5E6E4F] hover:bg-[#E6E7D7]'
                 }`}
               >
                 {formatTime(slot.time)}
@@ -143,28 +142,25 @@ function DayPanel({ day, isNext, picked, onPick, verified }: { day: DayAvailabil
     <>
       <div role='status' key={day.date} className='motion-safe:animate-item-in'>
         <p className='text-[14px] text-[#5E6E4F]'>{isNext ? CALENDAR_COPY.next : CALENDAR_COPY.chosen}</p>
-        <h3 className='mt-3 font-serif text-[40px] leading-[0.98] tracking-[-0.015em] text-[#1C1A17] lg:text-[46px]'>
-          {date.toLocaleDateString('en-US', { weekday: 'long' })},
-          <br />
-          {date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}
+        <h3 className='mt-2 font-serif text-[36px] leading-[1.02] tracking-[-0.015em] text-[#1C1A17] italic'>
+          {date.toLocaleDateString('en-US', { weekday: 'long' })}, {date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}
         </h3>
-        <p className='mt-3 text-[15px] text-[#4A463F]'>{openTimes(day.slots.length)}</p>
+        <p className='mt-2 text-[15px] text-[#5F594F]'>{openTimes(day.slots.length)}</p>
       </div>
+
+      <TimePicker slots={day.slots} picked={picked} onPick={onPick} />
 
       <div className='mt-6'>
-        <TimePicker slots={day.slots} picked={picked} onPick={onPick} />
-      </div>
-
-      {/* Fixed height, so picking a time never moves the panel. */}
-      <div className='mt-auto flex h-16 items-end'>
-        {!verified ? (
-          <ArrowPillLink to={VERIFY_EMAIL_ROUTE}>{CALENDAR_COPY.verify}</ArrowPillLink>
-        ) : picked ? (
-          <ArrowPillLink to={`${BOOK_VISIT_ROUTE}?slot=${picked.id}`}>
-            {CALENDAR_COPY.book} {formatTime(picked.time)}
-          </ArrowPillLink>
+        {verified && !picked ? (
+          <p className={`${PANEL_ACTION} bg-[#1C1A17]/[0.05] text-[#6B655B]`}>{CALENDAR_COPY.pickTime}</p>
         ) : (
-          <p className='pb-3 text-[14px] text-[#6B655B]'>{CALENDAR_COPY.pickTime}</p>
+          <Link
+            to={verified && picked ? `${BOOK_VISIT_ROUTE}?slot=${picked.id}` : VERIFY_EMAIL_ROUTE}
+            className={`group ${PANEL_ACTION} bg-[#1C1A17] font-medium text-[#FBFAF7] transition-colors duration-300 hover:bg-[#4E5D41] ${FOCUS}`}
+          >
+            {verified && picked ? `${CALENDAR_COPY.book} ${formatTime(picked.time)}` : CALENDAR_COPY.verify}
+            <ArrowIcon className='size-4 transition-transform duration-300 group-hover:translate-x-0.5' />
+          </Link>
         )}
       </div>
     </>
@@ -185,6 +181,7 @@ function PanelMessage({ title, body, children }: { title: string; body: string; 
 export const DashboardCalendar = () => {
   const { data: user } = useMe();
   const { data, isPending, isError, refetch } = useAvailability();
+  const { data: bookings } = useFetchAllBookings();
   const [now] = useState(() => new Date());
   const [chosenDate, setChosenDate] = useState<string | null>(null);
   const [chosenSlot, setChosenSlot] = useState<number | null>(null);
@@ -192,6 +189,7 @@ export const DashboardCalendar = () => {
 
   const today = toDateKey(now);
   const days = upcoming(data ?? [], now);
+  const visitDates = new Set(splitVisits(bookings ?? [], today).upcoming.map(({ date }) => date));
 
   // Looked up in the latest data on every render: if someone else takes the day or time, the choice falls away with it.
   const day = days.find(({ date }) => date === chosenDate) ?? days.at(0);
@@ -208,15 +206,15 @@ export const DashboardCalendar = () => {
   };
 
   return (
-    <section id={CALENDAR_ID} aria-labelledby='calendar-title' className='scroll-mt-4 mx-auto max-w-7xl px-4 pt-14 pb-20 lg:px-8 lg:pt-20 lg:pb-28'>
-      <h2 id='calendar-title' className='text-[28px] leading-[1.05] font-medium tracking-[-0.04em] text-[#1C1A17] lg:text-[34px]'>
+    <section id={CALENDAR_ID} aria-labelledby='calendar-title' className='scroll-mt-4 mx-auto max-w-7xl px-4 pt-14 pb-16 lg:px-8 lg:pt-16 lg:pb-20'>
+      <h2 id='calendar-title' className='text-[30px] leading-[1.05] font-medium tracking-[-0.04em] text-[#1C1A17] lg:text-[40px]'>
         {CALENDAR_COPY.title} <em className='font-serif font-normal tracking-[-0.01em] text-[#5E6E4F]'>{CALENDAR_COPY.accent}</em>
       </h2>
 
-      <div className='mt-8 grid gap-10 lg:mt-10 lg:grid-cols-[1fr_360px] lg:gap-12 xl:grid-cols-[1fr_400px]'>
+      <div className='mt-6 grid gap-10 border-y border-[#1C1A17]/15 py-6 lg:mt-8 lg:grid-cols-[1fr_360px] lg:gap-10 lg:py-8 xl:grid-cols-[1fr_400px]'>
         <div className='min-w-0'>
-          <div className='mb-6 flex items-center justify-between'>
-            <p id='calendar-month' aria-live='polite' className='pl-2.5 text-[20px] font-medium tracking-[-0.02em] text-[#1C1A17] sm:pl-4'>
+          <div className='mb-4 flex items-center justify-between'>
+            <p id='calendar-month' aria-live='polite' className='text-[22px] font-medium tracking-[-0.025em] text-[#1C1A17]'>
               {monthStart(month).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
             </p>
             <div className='flex gap-1'>
@@ -225,12 +223,25 @@ export const DashboardCalendar = () => {
             </div>
           </div>
 
-          <Month month={month} days={days} today={today} selected={day?.date} onSelect={chooseDay} />
+          <Month month={month} days={days} visitDates={visitDates} today={today} selected={day?.date} onSelect={chooseDay} />
 
-          {days.length > 0 && <p className='border-t border-[#1C1A17]/12 pt-4 pl-2.5 text-[13px] leading-relaxed text-[#7A7368] sm:pl-4'>{CALENDAR_COPY.legend}</p>}
+          <div className='flex gap-6 border-t border-[#1C1A17]/12 pt-4 text-[14px] text-[#6B655B]'>
+            {days.length > 0 && (
+              <p className='flex items-center gap-2'>
+                <span aria-hidden='true' className='size-1.5 rounded-full bg-[#5E6E4F]' />
+                <span>{CALENDAR_COPY.legend}</span>
+              </p>
+            )}
+            {visitDates.size > 0 && (
+              <p className='flex items-center gap-2'>
+                <VisitMark />
+                <span>{CALENDAR_COPY.legendVisit}</span>
+              </p>
+            )}
+          </div>
         </div>
 
-        <div className='flex min-h-[420px] flex-col rounded-[28px] bg-[#F1ECE3] p-6 sm:p-8'>
+        <div className='flex min-h-[420px] flex-col max-lg:border-t max-lg:border-[#1C1A17]/15 max-lg:pt-8 lg:border-l lg:border-[#1C1A17]/15 lg:pl-10'>
           {day ? (
             <DayPanel day={day} isNext={day === days[0]} picked={slot} onPick={setChosenSlot} verified={user?.verified ?? false} />
           ) : isPending ? (
