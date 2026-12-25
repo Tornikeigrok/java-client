@@ -1,8 +1,8 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { UseFormRegisterReturn } from 'react-hook-form';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
-import { INPUT, enter } from '../utils/auth-form-utils';
+import { FIELD, ROW, ROW_INPUT, ROW_LABEL, enter, errorProps } from '../utils/auth-form-utils';
 
 const SERIF = 'font-serif';
 
@@ -33,25 +33,68 @@ export function AuthPanel({ children }: { children: ReactNode }) {
   );
 }
 
+// Clips a word while it rises into view. The padding leaves room for descenders and the italic's overhang.
+const CLIP = '-mx-[0.06em] inline-block overflow-hidden px-[0.06em] pb-[0.18em] align-bottom';
+
+// compact: for longer titles and fuller forms.
 export function FormHeading({ eyebrow, title, accent, body, compact = false }:
     { eyebrow: string; title: string; accent: string; body: string; compact?: boolean }) {
   return (
     <>
-      <p className='text-[13px] font-semibold tracking-[0.18em] text-[#5E6E4F] uppercase motion-safe:animate-item-in' style={enter(0)}>
-        {eyebrow}
-      </p>
+      <p className='text-[15px] text-[#5E6E4F] motion-safe:animate-item-in' style={enter(0)}>{eyebrow}</p>
       <h1
-        className={`leading-[0.95] font-medium tracking-[-0.045em] text-[#1C1A17] motion-safe:animate-item-in ${
-          compact ? 'mt-3 text-[44px] sm:text-[48px]' : 'mt-4 text-[52px] sm:text-[60px]'
+        className={`mt-3 font-serif leading-[0.95] tracking-[-0.025em] text-[#1C1A17] ${
+          compact ? 'text-[48px] sm:text-[56px] short:text-[48px]' : 'text-[76px] sm:text-[96px] short:text-[76px]'
         }`}
-        style={enter(1)}
       >
-        {title} <em className={`${SERIF} font-normal tracking-[-0.01em] text-[#5E6E4F]`}>{accent}.</em>
+        <span className={CLIP}>
+          <span className='block motion-safe:animate-rise-in' style={enter(1)}>{title}</span>
+        </span>{' '}
+        <em className={`${CLIP} text-[#5E6E4F]`}>
+          <span className='block motion-safe:animate-rise-in' style={enter(2)}>{accent}</span>
+        </em>
       </h1>
-      <p className={`${compact ? 'mt-3' : 'mt-5'} max-w-sm text-[16px] leading-relaxed text-[#4A463F] motion-safe:animate-item-in`} style={enter(2)}>
+      <p className='mt-1 max-w-sm text-[16px] leading-relaxed text-pretty text-[#4A463F] motion-safe:animate-item-in' style={enter(3)}>
         {body}
       </p>
     </>
+  );
+}
+
+// A label and its input on one line, with the error under it. The hint's id is `${id}-hint`.
+export function Field({ id, label, hint, error, step, children }:
+    { id: string; label: string; hint?: string; error?: string; step: number; children: ReactNode }) {
+  return (
+    <div className={`${FIELD} min-w-0`} style={enter(step)}>
+      <div className={ROW}>
+        <div className='flex items-baseline justify-between gap-4'>
+          <label htmlFor={id} className={ROW_LABEL}>{label}</label>
+          {hint && <span id={`${id}-hint`} className='text-[13px] text-[#7A7368]'>{hint}</span>}
+        </div>
+        {children}
+      </div>
+      <FieldError id={`${id}-error`} message={error} />
+    </div>
+  );
+}
+
+export function TextInput({ id, error, className = '', ...input }: { id: string; error?: string } & ComponentProps<'input'>) {
+  return <input type='text' {...input} {...errorProps(`${id}-error`, error)} id={id} className={`${ROW_INPUT} ${className}`} />;
+}
+
+// The tick appears once the browser reads the email as complete.
+export function EmailInput(props: { id: string; error?: string } & UseFormRegisterReturn) {
+  return (
+    <div className='relative'>
+      <TextInput {...props} type='email' autoComplete='email' placeholder='you@example.com' className='pr-8' />
+      <svg
+        viewBox='0 0 24 24'
+        className='pointer-events-none absolute top-1/2 right-0 size-[18px] -translate-y-1/2 scale-75 text-[#5E6E4F] opacity-0 transition-[opacity,scale] duration-300 peer-[:valid:not(:placeholder-shown,[aria-invalid=true])]:scale-100 peer-[:valid:not(:placeholder-shown,[aria-invalid=true])]:opacity-100'
+        fill='none' stroke='currentColor' strokeWidth='1.8' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'
+      >
+        <path d='m5 12.5 4.5 4.5L19 7.5' />
+      </svg>
+    </div>
   );
 }
 
@@ -90,7 +133,7 @@ export function PasswordInput({ id, autoComplete, describedBy, error, ...field }
         placeholder='••••••••'
         aria-invalid={!!error}
         aria-describedby={[describedBy, error && errorId].filter(Boolean).join(' ') || undefined}
-        className={`${INPUT} pr-14`}
+        className={`${ROW_INPUT} pr-10`}
       />
       <button
         type='button'
@@ -115,21 +158,19 @@ export function SubmitButton({ label, pendingLabel, pending, step }:
       type='submit'
       disabled={pending}
       aria-busy={pending}
-      className='group mt-4 inline-flex h-14 w-full items-center justify-between rounded-full bg-[#1C1A17] pr-2 pl-7 text-[16px] font-medium text-[#FBFAF7] transition-[background-color,scale] duration-300 hover:bg-[#2E2B26] active:scale-[0.98] focus-visible:ring-4 focus-visible:ring-[#5E6E4F]/30 focus-visible:outline-none disabled:cursor-wait disabled:bg-[#2E2B26] motion-safe:animate-item-in'
+      className='group mt-4 flex h-14 w-full cursor-pointer items-center justify-between rounded-xl bg-[#1C1A17] px-5 text-[16px] font-medium text-[#FBFAF7] transition-[background-color,scale] duration-300 hover:bg-[#2E2B26] active:scale-[0.98] focus-visible:ring-4 focus-visible:ring-[#5E6E4F]/30 focus-visible:outline-none disabled:cursor-wait disabled:bg-[#2E2B26] motion-safe:animate-item-in'
       style={enter(step)}
     >
       {pending ? pendingLabel : label}
-      <span className='grid size-10 place-items-center rounded-full bg-[#FBFAF7] text-[#1C1A17]'>
-        {pending ? (
-          <svg viewBox='0 0 24 24' className='size-4 motion-safe:animate-spin' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' aria-hidden='true'>
-            <path d='M21 12a9 9 0 1 1-9-9' />
-          </svg>
-        ) : (
-          <svg viewBox='0 0 24 24' className='size-4 transition-transform duration-300 group-hover:-rotate-45' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-            <path d='M5 12h14M13 6l6 6-6 6' />
-          </svg>
-        )}
-      </span>
+      {pending ? (
+        <svg viewBox='0 0 24 24' className='size-4 motion-safe:animate-spin' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' aria-hidden='true'>
+          <path d='M21 12a9 9 0 1 1-9-9' />
+        </svg>
+      ) : (
+        <svg viewBox='0 0 24 24' className='size-4 transition-transform duration-300 group-hover:-rotate-45' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+          <path d='M5 12h14M13 6l6 6-6 6' />
+        </svg>
+      )}
     </button>
   );
 }

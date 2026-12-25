@@ -11,8 +11,8 @@ import {
 } from '../constants/auth-constants';
 import { useAuthForm } from '../hooks/use-auth-form';
 import { useForgotPassword, useResetPassword } from '../hooks/use-password-reset';
-import { FIELD, INPUT, LABEL, SWITCH_LINK, enter, errorProps, resetErrorMessage } from '../utils/auth-form-utils';
-import { FieldError, FormAlert, FormHeading, PasswordInput, SubmitButton } from './auth-form-parts';
+import { SWITCH_LINK, SWITCH_ROW, enter, resetErrorMessage } from '../utils/auth-form-utils';
+import { EmailInput, Field, FormAlert, FormHeading, PasswordInput, SubmitButton, TextInput } from './auth-form-parts';
 
 export function RequestCodeForm({ onSent }: { onSent: (email: string) => void }) {
   const { mutate, isPending, error } = useForgotPassword();
@@ -22,28 +22,18 @@ export function RequestCodeForm({ onSent }: { onSent: (email: string) => void })
 
   return (
     <>
-      <FormHeading {...REQUEST.heading} />
+      <FormHeading {...REQUEST.heading} compact />
 
-      <form noValidate onSubmit={onSubmit} className='mt-10 flex flex-col gap-5'>
-        <div className={FIELD} style={enter(3)}>
-          <label htmlFor='forgot-email' className={LABEL}>Email</label>
-          <input
-            {...register('email')}
-            {...errorProps('forgot-email-error', errors.email?.message)}
-            id='forgot-email'
-            type='email'
-            autoComplete='email'
-            placeholder='you@example.com'
-            className={INPUT}
-          />
-          <FieldError id='forgot-email-error' message={errors.email?.message} />
-        </div>
+      <form noValidate onSubmit={onSubmit} className='mt-10 flex flex-col gap-6 short:mt-7'>
+        <Field id='forgot-email' label='Email' error={errors.email?.message} step={4}>
+          <EmailInput {...register('email')} id='forgot-email' error={errors.email?.message} />
+        </Field>
 
         <FormAlert message={error && resetErrorMessage(error, 'send')} />
-        <SubmitButton label={REQUEST.submit} pendingLabel={REQUEST.submitting} pending={isPending} step={4} />
+        <SubmitButton label={REQUEST.submit} pendingLabel={REQUEST.submitting} pending={isPending} step={5} />
       </form>
 
-      <p className='mt-6 border-t border-[#1C1A17]/10 pt-6 text-center text-[14px] text-[#7A7368] motion-safe:animate-item-in' style={enter(5)}>
+      <p className={SWITCH_ROW} style={enter(6)}>
         {REQUEST.remembered}{' '}
         <Link to={SIGNIN_ROUTE} className={SWITCH_LINK}>{REQUEST.signIn}</Link>
       </p>
@@ -86,40 +76,31 @@ export function ResetPasswordForm({ email, onDone, onChangeEmail }: ResetPasswor
     <>
       <FormHeading {...RESET.heading} body={RESET.body(email)} compact />
 
-      <form noValidate onSubmit={onSubmit} className='mt-8 flex flex-col gap-5'>
+      <form noValidate onSubmit={onSubmit} className='mt-10 flex flex-col gap-7 short:mt-6 short:gap-5'>
         {/* Tells password managers which account the new password belongs to. */}
         <input type='email' autoComplete='username' value={email} readOnly hidden />
 
-        <div className={FIELD} style={enter(3)}>
-          <label htmlFor='reset-code' className={LABEL}>{RESET.codeLabel}</label>
-          <input
+        <Field id='reset-code' label={RESET.codeLabel} error={errors.code?.message} step={4}>
+          <TextInput
             {...register('code')}
-            {...errorProps('reset-code-error', errors.code?.message)}
             id='reset-code'
-            type='text'
+            error={errors.code?.message}
             inputMode='numeric'
             autoComplete='one-time-code'
             autoFocus
             placeholder='123456'
-            className={`${INPUT} tracking-[0.2em] tabular-nums`}
+            className='tracking-[0.2em]! tabular-nums'
           />
-          <FieldError id='reset-code-error' message={errors.code?.message} />
-        </div>
-
-        <div className={FIELD} style={enter(4)}>
-          <div className='flex items-baseline justify-between'>
-            <label htmlFor='reset-password' className={LABEL}>{RESET.passwordLabel}</label>
-            <span id='reset-password-hint' className='text-[13px] text-[#7A7368]'>{REGISTER_RIGHT.passwordHint}</span>
-          </div>
-          <PasswordInput {...register('password')} error={errors.password?.message} id='reset-password' autoComplete='new-password' describedBy='reset-password-hint' />
-          <FieldError id='reset-password-error' message={errors.password?.message} />
-        </div>
+        </Field>
+        <Field id='reset-password' label={RESET.passwordLabel} hint={REGISTER_RIGHT.passwordHint} error={errors.password?.message} step={5}>
+          <PasswordInput {...register('password')} id='reset-password' error={errors.password?.message} autoComplete='new-password' describedBy='reset-password-hint' />
+        </Field>
 
         <FormAlert message={alert} />
-        <SubmitButton label={RESET.submit} pendingLabel={RESET.submitting} pending={reset.isPending} step={5} />
+        <SubmitButton label={RESET.submit} pendingLabel={RESET.submitting} pending={reset.isPending} step={6} />
       </form>
 
-      <div className='mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-[#1C1A17]/10 pt-6 text-[14px] motion-safe:animate-item-in' style={enter(6)}>
+      <div className={SWITCH_ROW} style={enter(7)}>
         <button
           type='button'
           onClick={handleResend}
@@ -144,13 +125,13 @@ const focusOnMount = (el: HTMLAnchorElement | null) => el?.focus();
 export function ResetDone() {
   return (
     <>
-      <FormHeading {...DONE.heading} />
+      <FormHeading {...DONE.heading} compact />
       <Link
         ref={focusOnMount}
         to={SIGNIN_ROUTE}
         replace
-        className='mt-10 inline-flex h-14 w-full items-center justify-center rounded-full bg-[#1C1A17] text-[16px] font-medium text-[#FBFAF7] transition-colors duration-300 hover:bg-[#2E2B26] focus-visible:ring-4 focus-visible:ring-[#5E6E4F]/30 focus-visible:outline-none motion-safe:animate-item-in'
-        style={enter(3)}
+        className='mt-10 inline-flex h-14 w-full items-center justify-center rounded-xl bg-[#1C1A17] text-[16px] font-medium text-[#FBFAF7] transition-colors duration-300 hover:bg-[#2E2B26] focus-visible:ring-4 focus-visible:ring-[#5E6E4F]/30 focus-visible:outline-none motion-safe:animate-item-in'
+        style={enter(4)}
       >
         {DONE.signIn}
       </Link>
