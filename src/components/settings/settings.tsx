@@ -4,6 +4,7 @@ import { enter } from './utils/settings-utils';
 import { SettingsHero } from './components/settings-hero';
 import { SettingsRow } from './components/settings-row';
 import { ProfileDetails } from './components/profile-details';
+import { PointsPanel } from './components/points-panel';
 import { VerificationPanel } from './components/verification-panel';
 import { SessionPanel } from './components/session-panel';
 
@@ -28,10 +29,13 @@ export const Settings = () => {
           <SettingsRow id='profile' {...SETTINGS_ROWS.profile} step={3}>
             <ProfileDetails user={user} />
           </SettingsRow>
-          <SettingsRow id='verification' {...SETTINGS_ROWS.verification} step={4}>
+          <SettingsRow id='points' {...SETTINGS_ROWS.points} step={4}>
+            <PointsPanel />
+          </SettingsRow>
+          <SettingsRow id='verification' {...SETTINGS_ROWS.verification} step={5}>
             <VerificationPanel user={user} />
           </SettingsRow>
-          <SettingsRow id='session' {...SETTINGS_ROWS.session} step={5}>
+          <SettingsRow id='session' {...SETTINGS_ROWS.session} step={6}>
             <SessionPanel onLogout={() => logout()} isLoggingOut={isLoggingOut} failed={isError} />
           </SettingsRow>
         </div>
