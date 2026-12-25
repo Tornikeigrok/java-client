@@ -24,6 +24,16 @@ export const UPCOMING_COPY = {
       { title: 'Waiting for quote', body: 'Our team is looking over your photos.' },
       { title: 'Visit confirmed', body: 'As soon as you accept your quote.' },
     ],
+    QUOTED: [
+      { title: 'Request sent', body: 'We have your photos, and your time is held.' },
+      { title: 'Quote ready', body: 'See your price, then accept or decline.' },
+      { title: 'Visit confirmed', body: 'As soon as you accept your quote.' },
+    ],
+    EXPIRED: [
+      { title: 'Request sent', body: 'We have your photos.' },
+      { title: 'Quote expired', body: 'It wasn’t answered in time. If you’d still like the visit, contact us.' },
+      { title: 'Visit confirmed', body: 'Needs a new quote first.' },
+    ],
     CONFIRMED: [
       { title: 'Request sent', body: 'We have your photos.' },
       { title: 'Quote accepted', body: 'Nothing left to decide.' },
@@ -33,6 +43,8 @@ export const UPCOMING_COPY = {
   book: { label: 'Find a day', to: { pathname: DASHBOARD_HOME_ROUTE, hash: CALENDAR_ID } },
   empty: { title: 'Nothing booked yet.', body: 'Pick a day on the calendar, and your visit will show up here.' },
 };
+
+export const QUOTE_LINK_LABEL = 'See quote';
 
 export const ROOMS_BEFORE_SCROLL = 3;
 
