@@ -3,7 +3,7 @@ import type { Booking, BookingStatus } from '../hooks/use-book-visit';
 export const BOOKINGS_COPY = {
   title: 'Your visits,',
   accent: 'all in one place.',
-  seeAll: 'See all visits',
+  seeAll: 'View all visits',
   loading: 'Getting your visits…',
   empty: { title: 'No visits yet.', body: 'Pick a day above, and your first one will show up here.' },
   error: { title: 'We couldn’t load your visits.', body: 'Something went wrong on the way. Please try again in a moment.', retry: 'Try again' },
