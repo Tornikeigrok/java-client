@@ -5,17 +5,17 @@ import { errorProps } from '@/components/auth/utils/auth-form-utils';
 import { otherReasonValidation } from '@/lib/utils/input-validation';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/ui/radix-dialog';
 import { DECLINE_COPY as COPY, DECLINE_REASONS, QUOTE_COPY } from '../constants/quotes-constants';
-import { useAnswerQuote, type DeclineReason } from '../hooks/use-quote';
+import { useDeclineQuote, type DeclineReason } from '../hooks/use-quote';
 import { answerProblem, questionLink } from '../utils/quotes-utils';
 
 // Declining cancels the visit, so it asks first.
 export function DeclineQuote({ quoteId }: { quoteId: number }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<DeclineReason>();
-  const { mutate, isPending, error } = useAnswerQuote(quoteId);
+  const { mutate, isPending, error } = useDeclineQuote(quoteId);
 
   const decline = (note?: string) => {
-    if (!isPending) mutate({ status: 'DECLINED', reason, note });
+    if (!isPending) mutate({ reason, note });
   };
   const { register, errors, onSubmit: submitOther } = useAuthForm(otherReasonValidation, ({ reason: note }) => decline(note));
 
