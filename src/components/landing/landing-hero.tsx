@@ -91,7 +91,7 @@ function LayerImage({ layer }: { layer: HouseLayerData }) {
         fetchPriority='high'
         draggable={false}
         className='absolute h-auto select-none'
-        style={{ left: `${layer.left}%`, top: `${layer.top}%`, width: `${layer.width}%` }}
+        style={{ left: `${layer.left}%`, top: `${layer.top}%`, width: `${layer.width}%`, maskImage: layer.fade, maskComposite: layer.fade && 'intersect' }}
       />
     </picture>
   );
@@ -328,7 +328,7 @@ function HeroHouse() {
     >
       {/* Soft ground shadow under the plinth (the render is cut out on transparent). */}
       <div
-        className='absolute inset-x-[8%] bottom-[-3%] h-[8%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(28,26,23,0.28),transparent)] blur-md motion-safe:animate-ground-in'
+        className='absolute inset-x-[2%] bottom-[-5%] h-[13%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(28,26,23,0.2),transparent)] blur-lg motion-safe:animate-ground-in'
         aria-hidden='true'
       />
       {HERO_SNOW_ENABLED && <SantaFlight />}

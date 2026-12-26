@@ -1,6 +1,6 @@
 export const HERO_SUBTEXT = 'Professional in-home organizing for a calmer, more functional home.';
 export const HERO_TAGLINE = { title: 'A little more room for', accent: 'life.' };
-export const HERO_CTA = { label: 'Plan your visit', to: '/book' };
+export const HERO_CTA = { label: 'Plan your visit', to: '/signin' };
 export const HERO_HOUSE_LABEL = 'Cutaway of a three-storey home with a tidy closet, kitchen and living space';
 
 export const HERO_SERVICES = [
@@ -22,14 +22,17 @@ export type HouseLayer = {
   delay: number;
   hit: [number, number];
   step: { x: string; y: string };
+  fade?: string;
 };
+
+const PLINTH_FADE = 'linear-gradient(182.4deg, black 82%, transparent 90%), linear-gradient(160.5deg, black 87%, transparent 91%)';
 
 export const HERO_HOUSE = {
   alt: HERO_HOUSE_LABEL,
   width: 1632,
   height: 1389,
   layers: [
-    { name: 'floor-1', widths: [898, 1632], pxWidth: 1632, pxHeight: 541, left: 0, top: 61.051, width: 100, from: '0%', delay: 0, hit: [70, 100], step: { x: '-3%', y: '1.5%' } },
+    { name: 'floor-1', widths: [898, 1632], pxWidth: 1632, pxHeight: 541, left: 0, top: 61.051, width: 100, from: '0%', delay: 0, hit: [70, 100], step: { x: '-3%', y: '1.5%' }, fade: PLINTH_FADE },
     { name: 'floor-2', widths: [868, 1579], pxWidth: 1579, pxHeight: 535, left: 0.98, top: 36.141, width: 96.752, from: '-4.5%', delay: 100, hit: [42, 70], step: { x: '-3%', y: '1.5%' } },
     { name: 'floor-3', widths: [832, 1513], pxWidth: 1513, pxHeight: 636, left: 5.025, top: 3.6, width: 92.708, from: '-9%', delay: 330, hit: [14, 42], step: { x: '-3%', y: '1.5%' } },
     { name: 'roof', widths: [837, 1521], pxWidth: 1521, pxHeight: 441, left: 6.556, top: 0, width: 93.199, from: '-14%', delay: 560, hit: [0, 14], step: { x: '0%', y: '-5%' } },
