@@ -15,6 +15,8 @@ import {
   HERO_HOUSE,
   HERO_LAND_AFTER_MS,
   HERO_LIGHTS,
+  HERO_PERKS,
+  HERO_PERKS_LABEL,
   HERO_SLEIGH_IN_MS,
   HERO_SMOKE,
   HERO_SNOW_ENABLED,
@@ -377,7 +379,16 @@ export const LandingHero = () => {
               <span className='transition-transform duration-300 group-hover:translate-x-1' aria-hidden='true'>→</span>
             </a>
 
-            <div className='mt-14 max-w-sm border-t border-[#1C1A17]/15 pt-6 motion-safe:animate-item-in lg:mt-20' style={enter(3)}>
+            <ul aria-label={HERO_PERKS_LABEL} className='mt-10 max-w-md border-t border-[#1C1A17]/15 motion-safe:animate-item-in' style={enter(3)}>
+              {HERO_PERKS.map(({ title, text }) => (
+                <li key={title} className='grid gap-x-5 gap-y-1 border-b border-[#1C1A17]/15 py-3 text-[15px] leading-snug sm:grid-cols-[8.5rem_1fr]'>
+                  <span className='font-medium text-[#1C1A17]'>{title}</span>{' '}
+                  <span className='text-[#4A463F]'>{text}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className='mt-6 max-w-sm motion-safe:animate-item-in' style={enter(4)}>
               <p className='text-[20px] leading-snug tracking-[-0.01em] text-[#1C1A17]'>{HERO_WELCOME.title}</p>
               <p className='mt-2 text-[15px] leading-relaxed text-[#4A463F]'>{HERO_WELCOME.text}</p>
             </div>
