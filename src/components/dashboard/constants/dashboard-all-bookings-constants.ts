@@ -1,3 +1,4 @@
+import { DEPOSIT } from '@/constants/deposit';
 import type { Booking, BookingStatus } from '../hooks/use-book-visit';
 
 export const BOOKINGS_COPY = {
@@ -11,8 +12,8 @@ export const BOOKINGS_COPY = {
 
 // Said once, beside the list. The first status here that any visit has decides which one.
 export const BOOKINGS_NOTES: { status: BookingStatus; text: string }[] = [
-  { status: 'REQUESTED', text: 'Requested slots are held for you while we look over your photos. Once you accept the quote, your visit is confirmed.' },
-  { status: 'CONFIRMED', text: 'You’ve accepted the quote, and the time is yours. No need to tidy before we arrive.' },
+  { status: 'REQUESTED', text: `Requested slots are held for you while we look over your photos. Once you accept the quote with a ${DEPOSIT} deposit, your visit is confirmed.` },
+  { status: 'CONFIRMED', text: 'Your deposit is paid, and the time is yours. No need to tidy before we arrive.' },
 ];
 
 // `done` counts finished steps out of BOOKING_STEP_COUNT: request, quote, visit. A cancelled visit has none to show.
