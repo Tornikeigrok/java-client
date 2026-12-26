@@ -15,9 +15,12 @@ import * as footer from '@/components/landing/constants/landing-footer-constants
 import * as header from '@/components/landing/constants/landing-header-constants';
 import * as hero from '@/components/landing/constants/landing-hero-constants';
 import * as quotes from '@/components/quotes/constants/quotes-constants';
+import { PRIVACY } from '@/components/legal/constants/privacy-constants';
+import { TERMS } from '@/components/legal/constants/terms-constants';
 import * as address from '@/components/settings/constants/address-constants';
 import * as settings from '@/components/settings/constants/settings-constants';
 import * as visits from '@/components/visits/constants/visits-constants';
+import { DEPOSIT } from '@/constants/deposit';
 
 // Tidyhaus is home organizing only. Guards against cleaning / moving copy creeping back into any user-facing text.
 describe('site copy', () => {
@@ -28,5 +31,54 @@ describe('site copy', () => {
         expect(text).not.toMatch(/\bclean(s|ed|ing|er)?\b/i);
         expect(text).not.toMatch(/\bmove[- ]?(in|out)\b/i);
         expect(text).not.toMatch(/\bcrews?\b/i);
+    });
+});
+
+describe('deposit copy', () => {
+    const places = {
+        'the hero': hero.HERO_PERKS,
+        'the pricing notes': body.PRICING_EXTRAS,
+        'the first step': body.STEPS[0],
+        'the FAQ': body.FAQS,
+        'the visits overview': dashboardAllBookings.BOOKINGS_NOTES,
+        'a visit with a quote': visits.VISIT_STEPS.QUOTED,
+        'the quote page': quotes.QUOTE_HEADING.SENT,
+        'the quote price': quotes.QUOTE_COPY,
+        'the accept window': quotes.ACCEPT_COPY,
+        'the owner form': quoteReview.QUOTE_FORM_COPY,
+        'the terms in short': TERMS.summary,
+        'the payment terms': TERMS.sections.find(({ id }) => id === 'payment'),
+    };
+
+    it('is a fifth of the total, as the server charges', () => {
+        expect(DEPOSIT).toBe('20%');
+    });
+
+    it.each(Object.entries(places))('%s says how much it is', (_, copy) => {
+        const text = JSON.stringify(copy);
+        expect(text).toMatch(/deposit/i);
+        expect(text).toContain(DEPOSIT);
+    });
+
+    it('is refunded when a visit is cancelled in time, in the terms and in the FAQ', () => {
+        const changes = JSON.stringify(TERMS.sections.find(({ id }) => id === 'changes'));
+        const cancellations = body.FAQS.find(({ q }) => /cancellations/i.test(q))!.a;
+
+        expect(changes).toMatch(/refund your deposit in full/);
+        expect(cancellations).toMatch(/refund your deposit/);
+    });
+
+    it('never promises a confirmed visit for accepting alone', () => {
+        const text = JSON.stringify([hero, body, dashboardAllBookings, visits, quotes, TERMS]);
+
+        expect(text).not.toMatch(/accept the quote to confirm|once you accept the quote, your visit is confirmed/i);
+        expect(JSON.stringify(TERMS)).toMatch(/confirmed only when you accept the quote and pay the deposit/);
+    });
+
+    it('says in the privacy policy who handles the card', () => {
+        const collect = JSON.stringify(PRIVACY.sections.find(({ id }) => id === 'collect'));
+
+        expect(collect).toMatch(/Stripe/);
+        expect(collect).toMatch(/never see or store your full card number/);
     });
 });
