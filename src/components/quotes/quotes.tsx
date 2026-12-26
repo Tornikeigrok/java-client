@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { Link, useParams } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { DASHBOARD_HOME_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import { CLIP, startAt } from '@/components/dashboard/utils/dashboard-booking-shared-components';
 import { ArrowIcon } from '@/components/dashboard/utils/dashboard-header-shared-components';
@@ -7,13 +8,14 @@ import { VisitsEmpty } from '@/components/visits/components/visits-section';
 import { QuoteDetails } from './components/quote-details';
 import { QuotePanel } from './components/quote-panel';
 import { QuoteSteps } from './components/quote-steps';
-import { QUOTE_BACK, QUOTE_COPY, QUOTE_ERRORS, QUOTE_HEADING, QUOTE_META, QUOTE_MOTION as MOTION } from './constants/quotes-constants';
+import { PAYMENT_PARAM, QUOTE_BACK, QUOTE_COPY, QUOTE_ERRORS, QUOTE_HEADING, QUOTE_META, QUOTE_MOTION as MOTION } from './constants/quotes-constants';
 import { useQuote, type Quote } from './hooks/use-quote';
 import { isMissing } from './utils/quotes-utils';
 
 const TEXT_LINK = 'mt-5 inline-block cursor-pointer border-b border-[#1C1A17]/40 pb-0.5 text-[15px] text-[#1C1A17] transition-colors hover:border-[#1C1A17]';
 
-function QuoteContent({ quote }: { quote: Quote }) {
+function QuoteContent({ quote, paid }: { quote: Quote; paid: boolean }) {
+  const queryClient = useQueryClient();
   const { status } = quote;
   const { title, accent, body } = QUOTE_HEADING[status];
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -25,7 +27,8 @@ function QuoteContent({ quote }: { quote: Quote }) {
     shownStatus.current = status;
     headingRef.current?.focus({ preventScroll: true });
     window.scrollTo({ top: 0 });
-  }, [status]);
+    if (paid) queryClient.invalidateQueries({ queryKey: ['/api/bookings'] });
+  }, [status, paid, queryClient]);
 
   return (
     <>
@@ -49,7 +52,7 @@ function QuoteContent({ quote }: { quote: Quote }) {
         {body}
       </p>
       <div className='mt-8 grid gap-x-16 gap-y-10 lg:mt-10 lg:grid-cols-[1fr_420px]'>
-        <QuotePanel quote={quote} />
+        <QuotePanel quote={quote} paid={paid} />
         <QuoteDetails quote={quote} />
       </div>
     </>
@@ -59,7 +62,9 @@ function QuoteContent({ quote }: { quote: Quote }) {
 // Where the "your quote is ready" email leads (by quote id) and the visits page (by booking id): the price, what it covers, and the customer's answer.
 export const Quotes = () => {
   const { quoteId, bookingId } = useParams();
-  const { data: quote, isPending, error, refetch } = useQuote(bookingId ? `booking/${Number(bookingId)}` : `${Number(quoteId)}`);
+  const [params] = useSearchParams();
+  const paid = params.get(PAYMENT_PARAM.name) === PAYMENT_PARAM.success;
+  const { data: quote, isPending, error, refetch } = useQuote(bookingId ? `booking/${Number(bookingId)}` : `${Number(quoteId)}`, paid);
   const { notFound, failed } = QUOTE_ERRORS;
 
   return (
@@ -70,7 +75,7 @@ export const Quotes = () => {
 
       <div className='mx-auto max-w-7xl px-4 pt-8 pb-20 lg:px-8 lg:pt-10 lg:pb-28'>
         {quote ? (
-          <QuoteContent key={quote.id} quote={quote} />
+          <QuoteContent key={quote.id} quote={quote} paid={paid} />
         ) : isPending ? (
           <p role='status' className='text-[15px] text-[#5F594F]'>{QUOTE_COPY.loading}</p>
         ) : (
