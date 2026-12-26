@@ -32,7 +32,7 @@ export const LandingHeaderMobile = ({ scrolled }: LandingHeaderProps) => {
 
           <div className='flex items-center gap-1'>
             <Link
-              to='/book'
+              to='/signin'
               className='inline-flex h-11 items-center rounded-full bg-[#1C1A17] px-5 text-[14px] font-medium text-[#FBFAF7] active:bg-[#2E2B26]'
             >
               Book
@@ -74,7 +74,7 @@ export const LandingHeaderMobile = ({ scrolled }: LandingHeaderProps) => {
                     <Link to='/signin'>Log in</Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild className='justify-center bg-[#1C1A17] py-3 font-medium text-[#FBFAF7] data-highlighted:bg-[#2E2B26] data-highlighted:text-[#FBFAF7]'>
-                    <Link to='/book'>Book a visit</Link>
+                    <Link to='/signin'>Book a visit</Link>
                   </DropdownMenuItem>
                 </div>
               </DropdownMenuContent>
