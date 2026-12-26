@@ -2,10 +2,11 @@ import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { Footer } from '@/components/landing/footer';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
+import { QUOTE_CONTACT_EMAIL } from '@/components/quotes/constants/quotes-constants';
 import {
+    FOOTER_BACK_TO_TOP,
     FOOTER_COLUMNS,
     FOOTER_LEGAL_LINKS,
-    FOOTER_SERVICE_AREA,
     FOOTER_TAGLINE,
 } from '@/components/landing/constants/landing-footer-constants';
 
@@ -18,10 +19,9 @@ describe('Footer', () => {
         );
     });
 
-    it('shows the brand link home, tagline and service area', () => {
+    it('shows the brand link home and tagline', () => {
         expect(screen.getByRole('link', { name: `${BRAND_NAME} home` })).toHaveAttribute('href', '/');
         expect(screen.getByText(FOOTER_TAGLINE)).toBeInTheDocument();
-        expect(screen.getByText(FOOTER_SERVICE_AREA)).toBeInTheDocument();
     });
 
     it('renders every column with its links', () => {
@@ -30,15 +30,22 @@ describe('Footer', () => {
             // "Services" is both a column title and a link, so only match the title <p>.
             expect(nav.getByText(col.title, { selector: 'p' })).toBeInTheDocument();
             for (const link of col.links) {
-                if (link.href) {
-                    expect(nav.getAllByRole('link', { name: link.label }).some((a) => a.getAttribute('href') === link.href)).toBe(true);
-                } else {
-                    // Links without href (e.g. opening hours) are plain text, not dead links.
-                    expect(nav.queryByRole('link', { name: link.label })).not.toBeInTheDocument();
-                    expect(nav.getByText(link.label)).toBeInTheDocument();
-                }
+                expect(nav.getAllByRole('link', { name: link.label }).some((a) => a.getAttribute('href') === link.href)).toBe(true);
             }
         }
+    });
+
+    it('offers the same inbox as the quote page, and no phone number', () => {
+        expect(screen.getByRole('link', { name: QUOTE_CONTACT_EMAIL })).toHaveAttribute('href', `mailto:${QUOTE_CONTACT_EMAIL}`);
+        for (const link of screen.getAllByRole('link')) expect(link.getAttribute('href')).not.toMatch(/^tel:/);
+    });
+
+    it('has no placeholders left', () => {
+        expect(document.body).not.toHaveTextContent(/[[\]]/);
+    });
+
+    it('links back to the top', () => {
+        expect(screen.getByRole('link', { name: FOOTER_BACK_TO_TOP })).toHaveAttribute('href', '#');
     });
 
     it('shows the legal links', () => {
