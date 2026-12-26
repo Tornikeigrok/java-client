@@ -1,4 +1,5 @@
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
+import { DEPOSIT } from '@/constants/deposit';
 
 export const QUOTE_REVIEW_META = { title: `Review booking · ${BRAND_NAME}` };
 
@@ -21,7 +22,7 @@ export const BOOKING_REVIEW_STALE_MS = 30 * 60 * 1000;
 
 export const QUOTE_FORM_COPY = {
   title: 'Send a quote',
-  hint: 'The customer gets an email right away. A sent quote can’t be changed here.',
+  hint: `The customer gets an email right away and pays a ${DEPOSIT} deposit to accept. A sent quote can’t be changed here.`,
   price: 'Price (USD)',
   pricePlaceholder: '249.50',
   expiresOn: 'Last day to accept',
