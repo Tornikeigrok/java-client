@@ -1,3 +1,5 @@
+import { DEPOSIT } from '@/constants/deposit';
+
 // Copy + data for the landing body. Bracketed values are placeholders to replace with real numbers.
 import type { Variants } from 'motion/react';
 
@@ -44,7 +46,7 @@ export const SERVICES = [
 // How pricing works, listed under the services. The header's Pricing link lands on the services.
 export const PRICING_EXTRAS = [
   { label: 'Every visit starts with a free quote.', text: 'Your price depends on your rooms, how full they are and the time they need.' },
-  { label: 'See your price first.', text: 'Send photos, get a quote within 48 hours, and accept it only if it suits you.' },
+  { label: 'See your price first.', text: `Send photos and get a quote within 48 hours. If it suits you, a ${DEPOSIT} deposit confirms your visit.` },
   { label: 'Save 15% on recurring visits.', text: 'Any service except whole home.' },
 ];
 
@@ -90,8 +92,8 @@ export const PANTRY_SHELVES = [
 export const STEPS_HEADING = { eyebrow: 'How it works', title: 'Simple by', accent: 'design.' };
 // meta = the drafting label beside each step's number: when it happens.
 export const STEPS = [
-  { meta: 'Under 2 minutes', title: 'Book online', body: 'Choose the spaces you want organized and a time that works for you. Send a few photos and we’ll reply with a clear quote.' },
-  { meta: 'First visit, free', title: 'Free walkthrough', body: 'Your organizer learns how you actually use your space before anything moves.' },
+  { meta: 'Under 2 minutes', title: 'Book online', body: `Choose your spaces and a time that works for you, and send a few photos. We’ll reply with a clear quote, and a ${DEPOSIT} deposit confirms it.` },
+  { meta: 'First visit', title: 'Walkthrough', body: 'Your organizer learns how you actually use your space before anything moves.' },
   { meta: 'Every visit after', title: 'Same organizer, every visit', body: 'A familiar face for every follow-up, who already knows your home. Reschedule anytime for free.' },
 ];
 export const STEP_TREADS_PX = [356, 268, 180];
@@ -170,13 +172,14 @@ export const FAQS = [
   { q: 'Do I need to be home?', a: 'For the first visit, yes: we edit with you, so nothing leaves without your say. Follow-up visits can happen while you’re out.' },
   { q: 'Do I have to buy bins and containers?', a: 'No. We start with what you already have. If something new would help, we suggest it with a price first and only buy it with your OK.' },
   { q: 'What happens to things I don’t keep?', a: 'We bag donations and drop them off for you, and point you to the right place for anything that needs recycling or resale.' },
-  { q: 'How do cancellations work?', a: 'Reschedule or cancel for free up to [24 hours] before your visit, right from your account.' },
+  { q: 'Do I pay anything upfront?', a: `Quotes are free. When you accept one, you pay a ${DEPOSIT} deposit by card to confirm your visit. It counts toward your total.` },
+  { q: 'How do cancellations work?', a: 'Reschedule or cancel for free up to [24 hours] before your visit, right from your account. If you cancel in that time, we’ll refund your deposit.' },
 ];
 
 export const CLOSING_CTA = {
   title: 'Your home,',
   accent: 'in order',
-  body: 'Book in two minutes. The first visit includes a free walkthrough with your organizer.',
+  body: 'Book in two minutes. The first visit includes a walkthrough with your organizer.',
 };
 
 // ---- Motion ----
