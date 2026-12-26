@@ -11,6 +11,7 @@ import {
     PHOTO_SLOTS,
     PHOTOS_COPY as COPY,
     PHOTOS_META,
+    SEND_ERRORS,
 } from '@/components/dashboard/constants/dashboard-photos-constants';
 import { BOOKING_STEPS, OTHER_ROOM, VISIT_COPY } from '@/components/dashboard/constants/dashboard-room-selection-constants';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
@@ -341,6 +342,18 @@ describe('Photos: sending', () => {
         expect(currentPath()).toBe(`${PHOTOS_ROUTE}?slot=5`);
         expect(previews('Kitchen')).toEqual(['k1.jpg', 'k2.jpg']);
         expect(previews('Attic')).toEqual(['a1.jpg']);
+    });
+
+    it('asks for an address when the API says there is none, and keeps the photos', async () => {
+        routes[SCHEDULE] = [403, { code: 'ADDRESS_REQUIRED' }];
+        await renderLoaded();
+        await fillEveryRoom();
+        await send();
+
+        const { text, link } = SEND_ERRORS.noAddress;
+        expect(await screen.findByText(text)).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: link.label })).toHaveAttribute('href', link.to);
+        expect(previews('Kitchen')).toEqual(['k1.jpg', 'k2.jpg']);
     });
 
     it('sends nothing without an open time', async () => {

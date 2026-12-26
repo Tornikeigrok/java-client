@@ -5,10 +5,12 @@ import {
     PHOTO_ERRORS,
     PHOTO_SLOTS,
     PREVIEW_MAX_SIDE,
+    SEND_ERRORS,
     UPLOAD_MAX_SIDE,
     UPLOAD_QUALITY,
 } from '@/components/dashboard/constants/dashboard-photos-constants';
-import { makePreview, pickPhotos, roomPhotosSchema } from '@/components/dashboard/utils/dashboard-photos-utils';
+import { makePreview, pickPhotos, roomPhotosSchema, sendProblem } from '@/components/dashboard/utils/dashboard-photos-utils';
+import type { ApiError } from '@/lib/utils/api-request';
 import { photoFile, stubPhotoApis } from '../utils/photos';
 
 afterEach(() => {
@@ -204,5 +206,19 @@ describe('makePreview: the copy to upload', () => {
 
         expect(pen.drawImage).toHaveBeenCalledTimes(2);
         expect(pen.drawImage.mock.invocationCallOrder[1]).toBeLessThan(bitmap.close.mock.invocationCallOrder[0]);
+    });
+});
+
+describe('sendProblem', () => {
+    it.each([
+        [409, 'CONFLICT', SEND_ERRORS.taken],
+        [403, 'FORBIDDEN', SEND_ERRORS.unverified],
+        [403, 'ADDRESS_REQUIRED', SEND_ERRORS.noAddress],
+        [403, undefined, SEND_ERRORS.failed],
+        [400, 'ADDRESS_REQUIRED', SEND_ERRORS.failed],
+        [500, 'INTERNAL_ERROR', SEND_ERRORS.failed],
+        [undefined, undefined, SEND_ERRORS.failed],
+    ])('explains a %s with the code %s', (status, code, problem) => {
+        expect(sendProblem(Object.assign(new Error('Nope'), { status, code }) as ApiError)).toBe(problem);
     });
 });

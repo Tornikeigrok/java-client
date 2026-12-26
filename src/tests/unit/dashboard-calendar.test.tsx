@@ -1,11 +1,13 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DashboardCalendar } from '@/components/dashboard/components/dashboard-calendar';
+import { ADD_ADDRESS_ROUTE } from '@/components/dashboard/constants/dashboard-address-constants';
 import { AVAILABILITY_ENDPOINT, CALENDAR_COPY, MAX_DAY_DOTS, VERIFY_EMAIL_ROUTE } from '@/components/dashboard/constants/dashboard-calendar-constants';
 import { BOOK_VISIT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import type { DayAvailability } from '@/components/dashboard/hooks/use-availability';
 import type { Booking, BookingStatus } from '@/components/dashboard/hooks/use-book-visit';
 import { ME_QUERY_KEY, type SignInResponse } from '@/components/auth/hooks/use-login';
+import { noAddress, testAddress } from '../utils/address';
 import { createTestClient, renderWithProviders } from '../utils/render';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
 import { testUser } from '../utils/user';
@@ -303,6 +305,28 @@ describe('DashboardCalendar: picking a time', () => {
 
         expect(bookLink()).not.toBeInTheDocument();
         expect(screen.getByRole('link', { name: CALENDAR_COPY.verify })).toHaveAttribute('href', VERIFY_EMAIL_ROUTE);
+    });
+
+    it('sends verified customers without an address to add one, even with a time picked', async () => {
+        await renderLoaded(DAYS, { ...testUser, ...noAddress });
+        await userEvent.click(timeButton('3:30 pm'));
+
+        expect(bookLink()).not.toBeInTheDocument();
+        expect(screen.getByRole('link', { name: CALENDAR_COPY.address })).toHaveAttribute('href', ADD_ADDRESS_ROUTE);
+    });
+
+    it('asks for the email before the address when both are missing', async () => {
+        await renderLoaded(DAYS, { ...testUser, ...noAddress, verified: false });
+
+        expect(screen.getByRole('link', { name: CALENDAR_COPY.verify })).toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: CALENDAR_COPY.address })).not.toBeInTheDocument();
+    });
+
+    it('books for customers with an address', async () => {
+        await renderLoaded(DAYS, { ...testUser, ...testAddress });
+        await userEvent.click(timeButton('3:30 pm'));
+
+        expect(bookLink()).toHaveAttribute('href', `${BOOK_VISIT_ROUTE}?slot=2`);
     });
 });
 
