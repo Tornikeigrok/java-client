@@ -81,6 +81,7 @@ describe('Settings: SEO and structure', () => {
             SETTINGS_ROWS.profile.title,
             SETTINGS_ROWS.points.title,
             SETTINGS_ROWS.verification.title,
+            SETTINGS_ROWS.address.title,
             SETTINGS_ROWS.session.title,
         ]);
     });
