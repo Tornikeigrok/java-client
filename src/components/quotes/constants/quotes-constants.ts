@@ -1,5 +1,6 @@
 import { CALENDAR_ID, DASHBOARD_HOME_ROUTE, VISITS_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
+import { DEPOSIT } from '@/constants/deposit';
 import type { DeclineReason, QuoteStatus } from '../hooks/use-quote';
 
 export const QUOTES_ENDPOINT = '/api/quotes';
@@ -15,12 +16,12 @@ export const QUOTE_HEADING: Record<QuoteStatus, { title: string; accent: string;
   SENT: {
     title: 'Your quote',
     accent: 'is ready.',
-    body: 'We’ve looked through your photos and priced your visit. Accept it, and the time is yours.',
+    body: `We’ve looked through your photos and priced your visit. Accept it with a ${DEPOSIT} deposit, and the time is yours.`,
   },
   ACCEPTED: {
     title: 'You’re booked,',
     accent: 'see you soon.',
-    body: 'Your visit is confirmed. No need to tidy before we arrive.',
+    body: 'Your deposit is paid and your visit is confirmed. We’re emailing you the details. No need to tidy before we arrive.',
   },
   DECLINED: {
     title: 'Quote declined,',
@@ -48,10 +49,14 @@ export const QUOTE_COPY = {
   steps: 'Progress',
   loading: 'Getting your quote…',
   price: 'Your total',
+  deposit: `Deposit to accept (${DEPOSIT})`,
+  depositPaid: 'Deposit paid',
+  remaining: 'Remaining balance',
   acceptBy: 'Accept by',
   daysLeft: (days: number) => (days <= 0 ? 'Ends today' : days === 1 ? 'Ends tomorrow' : `${days} days left`),
   accept: 'Accept quote',
   decline: 'Decline',
+  confirmingPayment: 'Confirming your payment…',
   question: 'Questions about this quote?',
   contactUs: 'Contact us',
   emailSubject: (id: number) => `Question about quote #${id}`,
@@ -69,12 +74,14 @@ export const QUOTE_RESULT: Record<Exclude<QuoteStatus, 'SENT'>, { label: string;
 
 export const ACCEPT_COPY = {
   title: 'Accept this quote?',
-  body: 'Once you accept, the time is yours and your visit is confirmed. We’ll take it from there.',
+  body: `You accept by paying a ${DEPOSIT} deposit, which counts toward your total. Once it goes through, your visit is confirmed.`,
   visit: 'Your visit',
   price: 'Your total',
+  deposit: `Deposit due now (${DEPOSIT})`,
+  remaining: 'Remaining balance',
   cancel: 'Not yet',
-  confirm: 'Yes, accept quote',
-  accepting: 'Accepting…',
+  confirm: 'Pay deposit',
+  accepting: 'Opening payment…',
 };
 
 export const DECLINE_COPY = {
@@ -90,10 +97,7 @@ export const DECLINE_COPY = {
   declining: 'Declining…',
 };
 
-export const ANSWER_TOAST = {
-  ACCEPTED: { title: 'You’re booked.', description: 'Your visit is confirmed. We’re emailing you the details.' },
-  DECLINED: { title: 'Quote declined.', description: 'Your visit is cancelled. You’re welcome back any time.' },
-};
+export const DECLINED_TOAST = { title: 'Quote declined.', description: 'Your visit is cancelled. You’re welcome back any time.' };
 
 export const DECLINE_REASONS: { value: DeclineReason; label: string }[] = [
   { value: 'TOO_EXPENSIVE', label: 'The price is too high' },
@@ -111,6 +115,8 @@ export const QUOTE_ERRORS = {
 
 // Keeps photos from reloading each time the tab is opened again. Their links work for an hour.
 export const QUOTE_STALE_MS = 5 * 60 * 1000;
+export const PAYMENT_POLL_MS = 2000;
+export const PAYMENT_PARAM = { name: 'payment', success: 'success' };
 // Longer prices are set smaller, so they fit.
 export const LONG_PRICE_LENGTH = 7;
 
