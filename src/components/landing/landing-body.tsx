@@ -135,7 +135,7 @@ function Services() {
                   <span className='text-[22px] font-medium tracking-[-0.02em] text-[#1C1A17]'>{service.price}</span>
                   <span className='h-5 w-px bg-[#1C1A17]/15' aria-hidden='true' />
                   <span className='text-[#5E6E4F]'>{service.duration}</span>
-                  <Link to='/book' aria-label={`Book a visit for ${service.name}`} className='group ml-auto inline-flex items-center gap-1.5 text-[#1C1A17]'>
+                  <Link to='/signin' aria-label={`Book a visit for ${service.name}`} className='group ml-auto inline-flex items-center gap-1.5 text-[#1C1A17]'>
                     Book a visit
                     <ArrowIcon />
                   </Link>
