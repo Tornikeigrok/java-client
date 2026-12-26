@@ -43,20 +43,19 @@ describe('LandingBody: services', () => {
     // Two services share a starting price, so check everything inside its own card.
     const card = (name: string) => section('services').getByRole('heading', { name }).closest('li')!;
 
-    it('shows every service with its pitch, inclusions, price, duration and scope', () => {
+    it('shows every service with its pitch, inclusions, price and scope', () => {
         for (const service of SERVICES) {
             const c = within(card(service.name));
             expect(c.getByText(service.pitch)).toBeInTheDocument();
             for (const item of service.includes) expect(c.getByText(item)).toBeInTheDocument();
             expect(c.getByText(service.price)).toBeInTheDocument();
-            expect(c.getByText(service.duration)).toBeInTheDocument();
             expect(c.getByText(service.scope.label)).toBeInTheDocument();
         }
     });
 
-    it('gives every service a booking link to sign in, named after the service', () => {
+    it('gives every service a quote link to sign in, named after the service', () => {
         for (const service of SERVICES) {
-            expect(within(card(service.name)).getByRole('link', { name: `Book a visit for ${service.name}` })).toHaveAttribute('href', '/signin');
+            expect(within(card(service.name)).getByRole('link', { name: `Get a quote for ${service.name}` })).toHaveAttribute('href', '/signin');
         }
     });
 
@@ -74,6 +73,30 @@ describe('LandingBody: services', () => {
         // The pointer-leave listener sits on the wrapper around the list.
         await user.unhover(card(other.name).closest('ul')!.parentElement!);
         expect(activeNames()).toEqual([featured.name]);
+    });
+
+    it('hides only the dividers that touch the highlighted card', async () => {
+        const user = userEvent.setup();
+        const visibleDividers = () =>
+            SERVICES.map((s) => card(s.name).querySelector('[data-divider]')).flatMap((divider, i) =>
+                divider && !divider.classList.contains('opacity-0') ? [i] : [],
+            );
+
+        expect(card(SERVICES[0].name).querySelector('[data-divider]')).not.toBeInTheDocument();
+        for (const [i, service] of SERVICES.entries()) {
+            await user.hover(card(service.name));
+            expect(visibleDividers()).toEqual(SERVICES.map((_, d) => d).filter((d) => d > 0 && d !== i && d !== i + 1));
+        }
+    });
+
+    it('shows starting prices for single spaces and a quote for the whole home', () => {
+        const featured = SERVICES.find((s) => s.featured)!;
+        for (const service of SERVICES.filter((s) => !s.featured)) expect(service.price).toMatch(/^From \$\d+$/);
+        expect(card(featured.name)).not.toHaveTextContent('$');
+    });
+
+    it('promises no visit length', () => {
+        for (const service of SERVICES) expect(card(service.name)).not.toHaveTextContent(/\d\s*(hrs?|hours?|days?)\b/i);
     });
 });
 
@@ -200,6 +223,15 @@ describe('LandingBody: reviews', () => {
         REVIEWS.forEach((review, i) => expect(figures[i]).toHaveTextContent(review.quote));
         expect(shown()).toBe(0);
         expect(reviews().getByText(counter(0))).toBeInTheDocument();
+    });
+
+    it('credits every quote to its customer and year', () => {
+        const figures = reviews().getAllByRole('figure');
+        REVIEWS.forEach((review, i) => expect(figures[i].querySelector('figcaption')).toHaveTextContent(`${review.name} · ${review.detail}`));
+    });
+
+    it('has no placeholders left', () => {
+        expect(document.getElementById('reviews')).not.toHaveTextContent(/[[\]]/);
     });
 
     it('underlines the closing words of each quote', () => {
