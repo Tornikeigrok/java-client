@@ -22,6 +22,7 @@ export interface SignInResponse {
     city?: string | null;
     state?: string | null;
     zip?: string | null;
+    feedbackGiven?: boolean;
 }
 
 export function signedInRoute(quoteId = 0) {
