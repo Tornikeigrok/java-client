@@ -17,6 +17,11 @@ export interface SignInResponse {
     firstName: string;
     lastName: string;
     verified: boolean;
+    street?: string | null;
+    unit?: string | null;
+    city?: string | null;
+    state?: string | null;
+    zip?: string | null;
 }
 
 export function signedInRoute(quoteId = 0) {
