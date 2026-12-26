@@ -7,9 +7,9 @@ export const VISITS_META = {
 };
 
 export const VISITS_HEADING = {
-  title: 'Your visits,',
-  accent: 'start to finish.',
-  body: 'Track your requests, quotes and appointments.',
+  title: 'Your',
+  accent: 'visits.',
+  body: 'Requests, quotes and appointments, all in one place.',
 };
 
 export const BOOK_LINK = { label: 'Schedule a visit', to: { pathname: DASHBOARD_HOME_ROUTE, hash: CALENDAR_ID } };
@@ -25,12 +25,12 @@ export const INDEX_COPY = {
 export const DETAILS_COPY = {
   eyebrow: (next: boolean, days: number) =>
     `${next ? 'Your next visit' : 'Upcoming visit'}, ${days === 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`}`,
-  rooms: 'Rooms',
+  arrival: 'Arrival',
+  rooms: 'Spaces to organize',
   note: 'Your note',
   progress: 'Progress',
+  photoAlt: (room: string, number: number) => `${room}, photo ${number}`,
 };
-
-export const WEEK_COPY = { arrival: 'Arrival', today: 'Today' };
 
 export const VISIT_STEPS = {
   REQUESTED: { titles: ['Request sent', 'Waiting for quote', 'Visit confirmed'], body: 'Our team is looking over your photos. Your time is held.' },
@@ -47,4 +47,4 @@ export const EMPTY_COPY = {
 
 export const QUOTE_LINK_LABEL = 'See quote';
 
-export const VISITS_MOTION = { title: 0, titleGap: 90, index: 180, details: 120, steps: 350, stepGap: 120, week: 160, dayGap: 45 };
+export const VISITS_MOTION = { title: 0, titleGap: 90, index: 180, details: 120, arrival: 250, steps: 350, stepGap: 120, rooms: 300 };
