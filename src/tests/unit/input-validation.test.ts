@@ -1,4 +1,4 @@
-import { loginValidation, otherReasonValidation, registerValidation } from '@/lib/utils/input-validation';
+import { addressValidation, loginValidation, otherReasonValidation, registerValidation } from '@/lib/utils/input-validation';
 
 // Returns the first error message per field, or {} when the input is valid.
 const fieldErrors = (result: { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } }) =>
@@ -85,5 +85,66 @@ describe('otherReasonValidation', () => {
     it('allows 500 characters and no more', () => {
         expect(otherReasonValidation.safeParse({ reason: 'a'.repeat(500) }).success).toBe(true);
         expect(fieldErrors(otherReasonValidation.safeParse({ reason: 'a'.repeat(501) }))).toEqual({ reason: 'Reason cannot exceed 500 characters' });
+    });
+});
+
+describe('addressValidation', () => {
+    const valid = { street: '12 Main St', unit: '', city: 'New York', state: 'NY', zip: '10001' };
+    const errors = (change: Partial<typeof valid>) => fieldErrors(addressValidation.safeParse({ ...valid, ...change }));
+    const PLAIN_TEXT = 'Please use only letters, numbers and simple punctuation.';
+
+    it('tidies spaces and the curly apostrophe phones type', () => {
+        expect(addressValidation.parse({ street: '  12  O\u2019Farrell\u00A0St ', unit: ' Apt  4B ', city: ' New  York ', state: 'NY', zip: ' 10001 ' })).toEqual({
+            street: "12 O'Farrell St", unit: 'Apt 4B', city: 'New York', state: 'NY', zip: '10001',
+        });
+    });
+
+    it('reports every missing field except the optional unit', () => {
+        expect(errors({ street: ' ', unit: ' ', city: '', state: '', zip: '' })).toEqual({
+            street: 'Please enter your street address.',
+            city: 'Please enter your city.',
+            state: 'Please choose your state.',
+            zip: 'Please enter a 5-digit ZIP code.',
+        });
+    });
+
+    it.each(['1 A', '221B Baker St.', 'N6W23001 Bluemound Rd', "123 1/2 O'Farrell St", '45-10 21st St', '350 5th Ave, Floor 3', '8 Pe\u00F1a Blvd', '12 PO Boxwood Ln', '9 Post Office Rd'])(
+        'accepts the street %j', (street) => expect(errors({ street })).toEqual({}),
+    );
+
+    it.each(['PO Box 12', 'po box 12', 'P.O. Box 12', 'P. O. Box 12', 'P O Box 12', 'POBox 12', '  PO  Box 12', 'Post Office Box 12'])(
+        'refuses the PO box %j', (street) => expect(errors({ street })).toEqual({ street: 'We visit in person, so we need a street address, not a PO box.' }),
+    );
+
+    it.each(['Main St', '12345'])('needs a house number and a name, not %j', (street) => {
+        expect(errors({ street })).toEqual({ street: 'Please include the house number and street name.' });
+    });
+
+    it.each(['#12 Main St', '12 Main St <script>', '12 Main St; DROP'])('refuses odd characters in the street %j', (street) => {
+        expect(errors({ street })).toEqual({ street: PLAIN_TEXT });
+    });
+
+    it.each(['4B', '#4', 'Apt 4-B', 'Bldg 2 / 14'])('accepts the unit %j', (unit) => expect(errors({ unit })).toEqual({}));
+    it.each(['<4B>', '-4', '4B; gate 12'])('refuses the unit %j', (unit) => expect(errors({ unit })).toEqual({ unit: PLAIN_TEXT }));
+
+    it.each(['St. Paul', 'Winston-Salem', "Coeur d'Alene", 'Ca\u00F1on City'])('accepts the city %j', (city) => expect(errors({ city })).toEqual({}));
+    it.each(['10001', 'New York 1', '-York', 'New York, NY'])('refuses the city %j', (city) => {
+        expect(errors({ city })).toEqual({ city: 'Please enter the city name only.' });
+    });
+
+    it.each(['02134', '00501', '10001-1234'])('accepts the ZIP %j and keeps it as text', (zip) => {
+        expect(addressValidation.parse({ ...valid, zip }).zip).toBe(zip);
+    });
+    it.each(['1000', '100011', '1000a', '10001-', '10001-123', '10001 1234', '00000'])('refuses the ZIP %j', (zip) => {
+        expect(errors({ zip })).toEqual({ zip: 'Please enter a 5-digit ZIP code.' });
+    });
+
+    it('has the same length limits as the API', () => {
+        expect(errors({ street: `1 ${'a'.repeat(98)}`, unit: '4'.repeat(20), city: 'a'.repeat(100) })).toEqual({});
+        expect(errors({ street: `1 ${'a'.repeat(99)}`, unit: '4'.repeat(21), city: 'a'.repeat(101) })).toEqual({
+            street: 'Your street must be 100 characters or fewer.',
+            unit: 'Your unit must be 20 characters or fewer.',
+            city: 'Your city must be 100 characters or fewer.',
+        });
     });
 });
