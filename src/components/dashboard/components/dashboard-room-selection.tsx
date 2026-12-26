@@ -30,43 +30,43 @@ function PickMark() {
   );
 }
 
-// One line of the index. It's a plain checkbox underneath. Hovering shows an edge of olive; checking floods the row with it and
-// turns the name to serif, so neighbouring picks join into one block. While one row is hovered, the unpicked others step back.
 function RoomRow({ name, covers, delay, picked }: (typeof ROOMS)[number] & { delay: number; picked: boolean }) {
   return (
-    <label className='group relative flex min-h-[80px] cursor-pointer items-center gap-5 px-4 py-4 text-[#1C1A17] has-checked:text-[#FBFAF7] has-focus-visible:z-10 has-focus-visible:ring-2 has-focus-visible:ring-[#1C1A17] has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-[#FBFAF7] sm:min-h-[92px] sm:px-6 motion-safe:transition-colors motion-safe:duration-300'>
-      <input 
-       type='checkbox' 
-       name='rooms' 
-       value={name} 
-       defaultChecked={picked} 
-       data-other={name === OTHER_ROOM || undefined} 
-       className='sr-only scroll-mt-48 checked:[counter-increment:picked]' />
-       
+    <label
+      className='group relative flex min-h-[76px] cursor-pointer items-center gap-4 px-4 py-3 sm:min-h-[88px] text-[#1C1A17] has-checked:text-[#FBFAF7] has-focus-visible:z-10 has-focus-visible:ring-2 has-focus-visible:ring-[#1C1A17] has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-[#FBFAF7] motion-safe:transition-colors motion-safe:duration-300'
+    >
+      <input
+        type='checkbox'
+        name='rooms'
+        value={name}
+        defaultChecked={picked}
+        data-other={name === OTHER_ROOM || undefined}
+        className='sr-only scroll-mt-48 checked:[counter-increment:picked]'
+      />
       <span aria-hidden='true' className='absolute inset-x-0 bottom-0 h-px origin-left bg-[#1C1A17]/15 motion-safe:animate-rule-x' style={startAt(delay)} />
       {/* The fill covers the row's own rule, so stacked picks show no seam. */}
       <span
         aria-hidden='true'
         className={`absolute inset-0 origin-left scale-x-0 bg-[#5E6E4F] motion-safe:transition-[scale] ${EASE} group-has-checked:scale-x-100 pointer-fine:group-[:hover:not(:has(:checked))]:scale-x-[0.008]`}
       />
-      <span className='relative min-w-0 flex-1 sm:flex sm:items-center sm:justify-between sm:gap-6'>
-        <span className={`${CLIP} max-sm:block`}>
-          <span className='grid text-[30px] leading-[1.2] motion-safe:animate-rise-in sm:text-[40px]' style={startAt(delay)}>
+      <span className='relative min-w-0 flex-1'>
+        <span className={`${CLIP} block`}>
+          <span className='grid text-[28px] leading-[1.2] motion-safe:animate-rise-in sm:text-[31px]' style={startAt(delay)}>
             <span
-              className={`col-start-1 row-start-1 font-medium tracking-[-0.04em] motion-safe:transition-[translate,color] ${EASE} group-has-checked:-translate-y-[115%] pointer-fine:group-has-[label:hover]/list:text-[#1C1A17]/35 pointer-fine:group-hover:translate-x-3 pointer-fine:group-hover:text-[#1C1A17]!`}
+              className={`col-start-1 row-start-1 font-medium tracking-[-0.04em] motion-safe:transition-[translate,color] ${EASE} group-has-checked:-translate-y-[115%] pointer-fine:group-has-[label:hover]/list:text-[#1C1A17]/40 pointer-fine:group-hover:translate-x-2 pointer-fine:group-hover:text-[#1C1A17]!`}
             >
               {name}
             </span>
             <em
               aria-hidden='true'
-              className={`col-start-1 row-start-1 translate-y-[115%] font-serif text-[1.08em] leading-[1.11] tracking-[-0.01em] motion-safe:transition-[translate] ${EASE} group-has-checked:translate-y-0 pointer-fine:group-hover:translate-x-3`}
+              className={`col-start-1 row-start-1 translate-y-[115%] font-serif text-[1.08em] leading-[1.11] tracking-[-0.01em] motion-safe:transition-[translate] ${EASE} group-has-checked:translate-y-0 pointer-fine:group-hover:translate-x-2`}
             >
               {name}
             </em>
           </span>
         </span>{' '}
         <span
-          className='mt-1 block text-[14px] text-[#6B655B] group-has-checked:text-[#FBFAF7] motion-safe:animate-item-in motion-safe:transition-colors motion-safe:duration-300 sm:mt-0 sm:text-right sm:text-[15px]'
+          className='mt-0.5 block text-[14px] leading-snug sm:text-[15px] text-[#6B655B] group-has-checked:text-[#FBFAF7] motion-safe:animate-item-in motion-safe:transition-colors motion-safe:duration-300'
           style={startAt(delay + 300)}
         >
           {covers}
@@ -85,7 +85,7 @@ function RoomPicker({ draft, errors }: { draft: BookingDraft; errors: RoomSelect
     <fieldset aria-describedby='rooms-error' className='group/rooms min-w-0'>
       <legend className='sr-only'>{rooms}</legend>
       <div className='flex flex-col [counter-reset:picked]'>
-        <div className='group/list relative pt-px'>
+        <div className='group/list relative grid pt-px sm:grid-cols-2 sm:gap-x-6'>
           <span aria-hidden='true' className='absolute inset-x-0 top-0 h-px origin-left bg-[#1C1A17] motion-safe:animate-rule-x' />
           {ROOMS.map((room, i) => (
             <RoomRow key={room.name} {...room} delay={MOTION.rows + i * MOTION.rowGap} picked={draft.rooms.includes(room.name)} />
@@ -104,8 +104,8 @@ function RoomPicker({ draft, errors }: { draft: BookingDraft; errors: RoomSelect
       <div
         className={`invisible grid grid-rows-[0fr] opacity-0 motion-safe:transition-[grid-template-rows,opacity,visibility] ${EASE} group-has-[[data-other]:checked]/rooms:visible group-has-[[data-other]:checked]/rooms:grid-rows-[1fr] group-has-[[data-other]:checked]/rooms:opacity-100`}
       >
-        <div className='overflow-hidden bg-[#5E6E4F] px-4 text-[#FBFAF7] sm:px-6'>
-          <label htmlFor='other-room' className='block pt-2 text-[14px]'>{other.label}</label>
+        <div className='overflow-hidden bg-[#5E6E4F] px-4 text-[#FBFAF7]'>
+          <label htmlFor='other-room' className='block pt-5 text-[14px]'>{other.label}</label>
           <div className='mb-7'>
             <input
               id='other-room'
