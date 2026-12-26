@@ -1,9 +1,10 @@
 import { Suspense } from 'react';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '@/App';
 import { BOOKINGS_COPY } from '@/components/dashboard/constants/dashboard-all-bookings-constants';
 import { AVAILABILITY_ENDPOINT, CALENDAR_COPY } from '@/components/dashboard/constants/dashboard-calendar-constants';
+import { FEEDBACK_COPY, FEEDBACK_ENDPOINT, FEEDBACK_SENT_TOAST } from '@/components/dashboard/constants/dashboard-feedback-constants';
 import { VISIT_CARD_COPY } from '@/components/dashboard/constants/dashboard-visit-card-constants';
 import type { Booking } from '@/components/dashboard/hooks/use-book-visit';
 import { VISITS_HEADING } from '@/components/visits/constants/visits-constants';
@@ -78,5 +79,28 @@ describe('Dashboard page in the app', () => {
         await userEvent.click(link());
 
         expect(await screen.findByRole('heading', { level: 1, name: `${VISITS_HEADING.title} ${VISITS_HEADING.accent}` })).toBeInTheDocument();
+    });
+
+    it('takes feedback under the visits, once', async () => {
+        const fetchMock = stubFetch({
+            '/api/auth/validate': [200, { ...testUser, feedbackGiven: false }],
+            [AVAILABILITY_ENDPOINT]: [200, []],
+            [BOOKINGS]: [200, bookings],
+            [FEEDBACK_ENDPOINT]: [201],
+        });
+        renderWithProviders(<Suspense fallback={null}><App /></Suspense>, { route: '/dashboard' });
+
+        const name = `${FEEDBACK_COPY.title} ${FEEDBACK_COPY.accent}`;
+        const feedback = await screen.findByRole('region', { name });
+        const visits = screen.getByRole('region', { name: `${BOOKINGS_COPY.title} ${BOOKINGS_COPY.accent}` });
+        expect(visits.compareDocumentPosition(feedback) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+        await userEvent.click(within(feedback).getByRole('radio', { name: '5 stars' }));
+        await userEvent.type(within(feedback).getByRole('textbox'), 'Loved it');
+        await userEvent.click(within(feedback).getByRole('button', { name: FEEDBACK_COPY.submit }));
+
+        expect(await screen.findByText(FEEDBACK_SENT_TOAST.title)).toBeInTheDocument();
+        await waitFor(() => expect(screen.queryByRole('region', { name })).not.toBeInTheDocument());
+        expect(callsTo(fetchMock, FEEDBACK_ENDPOINT)).toEqual([['POST', { feedback: 'Loved it', stars: 5 }]]);
     });
 });
