@@ -11,6 +11,7 @@ export const CALENDAR_COPY = {
   pickTime: 'Pick a time to continue.',
   book: 'Book',
   verify: 'Verify email to book',
+  address: 'Add address to book',
   loading: 'Looking for open days…',
   empty: { title: 'Nothing open right now.', body: 'Every visit is taken for the moment. Check back soon.' },
   error: { title: 'We couldn’t load the open days.', body: 'Something went wrong on the way. Please try again in a moment.', retry: 'Try again' },

@@ -2,15 +2,21 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useMe } from '@/components/auth/hooks/use-login';
 import { splitVisits } from '@/components/visits/utils/visits-utils';
+import { ADD_ADDRESS_ROUTE } from '../constants/dashboard-address-constants';
 import { CALENDAR_COPY, DAY_PARTS, MAX_DAY_DOTS, VERIFY_EMAIL_ROUTE, WEEKDAYS } from '../constants/dashboard-calendar-constants';
 import { BOOK_VISIT_ROUTE, CALENDAR_ID } from '../constants/dashboard-header-constants';
 import { useAvailability, type DayAvailability, type Slot } from '../hooks/use-availability';
 import { useFetchAllBookings } from '../hooks/use-book-visit';
+import { bookingBlocker, type BookingBlocker } from '../utils/dashboard-booking-gate-utils';
 import { formatTime, fromDateKey, minutesOf, monthOf, monthStart, toDateKey, upcoming, weeksOf } from '../utils/dashboard-calendar-utils';
 import { ArrowIcon, ChevronIcon } from '../utils/dashboard-header-shared-components';
 
 const FOCUS = 'outline-none focus-visible:ring-2 focus-visible:ring-[#5E6E4F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FBFAF7]';
 const PANEL_ACTION = 'flex h-13 w-full items-center justify-center gap-2.5 rounded-full px-5 text-[16px]';
+const BLOCKER_LINKS: Record<BookingBlocker, { label: string; to: string }> = {
+  email: { label: CALENDAR_COPY.verify, to: VERIFY_EMAIL_ROUTE },
+  address: { label: CALENDAR_COPY.address, to: ADD_ADDRESS_ROUTE },
+};
 const openTimes = (count: number) => `${count} open ${count === 1 ? 'time' : 'times'}`;
 
 function MonthButton({ label, onClick, disabled, className }: { label: string; onClick: () => void; disabled: boolean; className: string }) {
@@ -136,8 +142,12 @@ function TimePicker({ slots, picked, onPick }: { slots: Slot[]; picked?: Slot; o
   });
 }
 
-function DayPanel({ day, isNext, picked, onPick, verified }: { day: DayAvailability; isNext: boolean; picked?: Slot; onPick: (id: number) => void; verified: boolean }) {
+function DayPanel({ day, isNext, picked, onPick, blocker }: { day: DayAvailability; isNext: boolean; picked?: Slot; onPick: (id: number) => void; blocker: BookingBlocker | null }) {
   const date = fromDateKey(day.date);
+  const action = blocker
+    ? BLOCKER_LINKS[blocker]
+    : picked && { label: `${CALENDAR_COPY.book} ${formatTime(picked.time)}`, to: `${BOOK_VISIT_ROUTE}?slot=${picked.id}` };
+
   return (
     <>
       <div role='status' key={day.date} className='motion-safe:animate-item-in'>
@@ -151,14 +161,14 @@ function DayPanel({ day, isNext, picked, onPick, verified }: { day: DayAvailabil
       <TimePicker slots={day.slots} picked={picked} onPick={onPick} />
 
       <div className='mt-6'>
-        {verified && !picked ? (
+        {!action ? (
           <p className={`${PANEL_ACTION} bg-[#1C1A17]/[0.05] text-[#6B655B]`}>{CALENDAR_COPY.pickTime}</p>
         ) : (
           <Link
-            to={verified && picked ? `${BOOK_VISIT_ROUTE}?slot=${picked.id}` : VERIFY_EMAIL_ROUTE}
+            to={action.to}
             className={`group ${PANEL_ACTION} bg-[#1C1A17] font-medium text-[#FBFAF7] transition-colors duration-300 hover:bg-[#4E5D41] ${FOCUS}`}
           >
-            {verified && picked ? `${CALENDAR_COPY.book} ${formatTime(picked.time)}` : CALENDAR_COPY.verify}
+            {action.label}
             <ArrowIcon className='size-4 transition-transform duration-300 group-hover:translate-x-0.5' />
           </Link>
         )}
@@ -243,7 +253,7 @@ export const DashboardCalendar = () => {
 
         <div className='flex min-h-[420px] flex-col max-lg:border-t max-lg:border-[#1C1A17]/15 max-lg:pt-8 lg:border-l lg:border-[#1C1A17]/15 lg:pl-10'>
           {day ? (
-            <DayPanel day={day} isNext={day === days[0]} picked={slot} onPick={setChosenSlot} verified={user?.verified ?? false} />
+            <DayPanel day={day} isNext={day === days[0]} picked={slot} onPick={setChosenSlot} blocker={user ? bookingBlocker(user) : 'email'} />
           ) : isPending ? (
             <p role='status' className='my-auto text-[15px] text-[#6B655B]'>{CALENDAR_COPY.loading}</p>
           ) : isError ? (
