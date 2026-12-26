@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { ME_QUERY_KEY, useMe, type SignInResponse } from '@/components/auth/hooks/use-login';
 import { ADD_ADDRESS_ROUTE } from '@/components/dashboard/constants/dashboard-address-constants';
 import { AddressPanel } from '@/components/settings/components/address-panel';
-import { ADDRESS_COPY, ADDRESS_MODAL_COPY as COPY, SAVE_ADDRESS_ENDPOINT } from '@/components/settings/constants/address-constants';
+import { ADDRESS_COPY, ADDRESS_MODAL_COPY as COPY, SAVE_ADDRESS_ENDPOINT, US_STATES } from '@/components/settings/constants/address-constants';
 import { noAddress, testAddress } from '../utils/address';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
 import { createTestClient, renderWithProviders } from '../utils/render';
@@ -91,6 +91,35 @@ describe('Address window: opening', () => {
         expect(dialog()).not.toBeInTheDocument();
     });
 
+    it.each(['?add=phone', '?add=', '?other=address'])('stays closed for %s', (search) => {
+        renderPanel(newUser, `/dashboard/settings${search}`);
+        expect(dialog()).not.toBeInTheDocument();
+    });
+
+    it('closes from its own button and hands focus back', async () => {
+        renderPanel();
+        const view = await open();
+        await userEvent.click(view.getByRole('button', { name: 'Close' }));
+
+        await waitFor(() => expect(dialog()).not.toBeInTheDocument());
+        expect(screen.getByRole('button', { name: ADDRESS_COPY.add })).toHaveFocus();
+        expect(requests()).toEqual([]);
+    });
+
+    it('offers every state after the placeholder', async () => {
+        renderPanel();
+        await open();
+        const options = [...(field(state) as HTMLSelectElement).options];
+
+        expect(options.map(({ value, text }) => [value, text])).toEqual([['', state.placeholder], ...US_STATES]);
+    });
+
+    it('starts an edit with an empty unit when none is saved', async () => {
+        renderPanel({ ...savedUser, unit: null });
+        await open(ADDRESS_COPY.edit);
+        expect(field(unit)).toHaveValue('');
+    });
+
     it('lets the browser fill every field in', async () => {
         renderPanel();
         await open();
@@ -124,7 +153,54 @@ describe('Address window: mailing label', () => {
     });
 });
 
+describe('Address window: postmark', () => {
+    const postmarked = () => !dialog()!.querySelector('svg[viewBox="0 0 92 48"]')!.classList.contains('opacity-0');
+
+    it('stamps the label only while the address is complete', async () => {
+        renderPanel();
+        await open();
+        expect(postmarked()).toBe(false);
+
+        await fill({ ...testAddress, unit: '' });
+        expect(postmarked()).toBe(true);
+
+        await userEvent.clear(field(city));
+        expect(postmarked()).toBe(false);
+    });
+
+    it('is not stamped for an address that would be refused', async () => {
+        renderPanel();
+        await open();
+        await fill({ ...testAddress, street: 'PO Box 12' });
+        expect(postmarked()).toBe(false);
+    });
+
+    it('is only decoration to screen readers', async () => {
+        renderPanel(savedUser);
+        const view = await open(ADDRESS_COPY.edit);
+        expect(view.getByText('Jane Doe').closest('[aria-hidden="true"]')).toBeInTheDocument();
+    });
+});
+
 describe('Address window: checking', () => {
+    it.each([
+        ['a PO box', { street: 'PO Box 12' }, street, 'We visit in person, so we need a street address, not a PO box.'],
+        ['a street without a number', { street: 'Main St' }, street, 'Please include the house number and street name.'],
+        ['odd characters in the unit', { unit: '4B; gate 12' }, unit, 'Please use only letters, numbers and simple punctuation.'],
+        ['a state in the city', { city: 'New York, NY' }, city, 'Please enter the city name only.'],
+        ['a short ZIP', { zip: '1000' }, zip, 'Please enter a 5-digit ZIP code.'],
+    ])('explains %s beside its field, and sends nothing', async (_, change, part, message) => {
+        renderPanel();
+        await open();
+        await fill({ ...testAddress, ...change });
+        await save();
+
+        expect(await screen.findAllByRole('alert')).toHaveLength(1);
+        expect(field(part)).toHaveAccessibleDescription(message);
+        expect(requests()).toEqual([]);
+    });
+
+
     it('points out every missing field but the unit, and sends nothing', async () => {
         renderPanel();
         await open();
@@ -165,6 +241,36 @@ describe('Address window: saving', () => {
         expect(requests()).toEqual([['PUT', testAddress]]);
         expect(screen.getByText('12 Main St, Apt 4B')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: ADDRESS_COPY.edit })).toBeInTheDocument();
+    });
+
+    it('keeps the leading zero of a ZIP code', async () => {
+        renderPanel();
+        await open();
+        await fill({ ...testAddress, zip: '02134' });
+        await save();
+
+        await waitFor(() => expect(requests()).toEqual([['PUT', { ...testAddress, zip: '02134' }]]));
+    });
+
+    it('does not open again by itself after saving from the dashboard link', async () => {
+        renderPanel(newUser, ADD_ADDRESS_ROUTE);
+        await fill();
+        await save();
+
+        expect(await screen.findByRole('button', { name: ADDRESS_COPY.edit })).toBeInTheDocument();
+        await waitFor(() => expect(dialog()).not.toBeInTheDocument());
+    });
+
+    it('starts the next edit from what was just saved', async () => {
+        renderPanel(savedUser);
+        await open(ADDRESS_COPY.edit);
+        await userEvent.clear(field(street));
+        await userEvent.type(field(street), '99 Oak Ave');
+        await save();
+        await waitFor(() => expect(dialog()).not.toBeInTheDocument());
+
+        await open(ADDRESS_COPY.edit);
+        expect(field(street)).toHaveValue('99 Oak Ave');
     });
 
     it('saves with the Enter key, and without a unit', async () => {
@@ -221,6 +327,20 @@ describe('Address window: failing', () => {
         expect(await screen.findByRole('alert')).toHaveTextContent(message);
         expect([street, unit, city, state, zip].map((part) => field(part).value)).toEqual(Object.values(testAddress));
         expect(screen.getByRole('button', { name: COPY.save })).toBeEnabled();
+    });
+
+    it('takes the message away while it tries again', async () => {
+        routes[SAVE_ADDRESS_ENDPOINT] = [500, {}];
+        renderPanel();
+        await open();
+        await fill();
+        await save();
+        await screen.findByRole('alert');
+
+        routes[SAVE_ADDRESS_ENDPOINT] = 'never';
+        await save();
+        expect(await screen.findByRole('button', { name: COPY.saving })).toBeDisabled();
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
     it('can be sent again after a failure', async () => {
