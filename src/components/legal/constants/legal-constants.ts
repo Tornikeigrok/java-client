@@ -11,9 +11,8 @@ export type LegalDocument = {
   sections: LegalSection[];
 };
 
-export const LEGAL_COMPANY = '[Legal company name]';
 export const LEGAL_EMAIL = QUOTE_CONTACT_EMAIL;
-export const LEGAL_UPDATED = '[Month day, year]';
+export const LEGAL_UPDATED = 'December, 2026';
 
 export const LEGAL_COPY = {
   updated: 'Last updated',
