@@ -3,11 +3,10 @@ export const HERO_TAGLINE = { title: 'A little more room for', accent: 'life.' }
 export const HERO_CTA = { label: 'Plan your visit', to: '/signin' };
 export const HERO_HOUSE_LABEL = 'Cutaway of a three-storey home with a tidy closet, kitchen and living space';
 
-export const HERO_SERVICES = [
-  { name: 'Closets & drawers', price: '$189+' },
-  { name: 'Kitchen & pantry', price: '$189+' },
-  { name: 'Whole home', price: '$1,249+' },
-];
+export const HERO_WELCOME = {
+  title: 'No need to tidy up before we come.',
+  text: 'Leave everything just as it is. Seeing how you really live is how we make it work for you.',
+};
 
 export type HouseLayer = {
   name: 'floor-1' | 'floor-2' | 'floor-3' | 'roof';

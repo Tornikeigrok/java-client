@@ -15,7 +15,6 @@ import {
   HERO_HOUSE,
   HERO_LAND_AFTER_MS,
   HERO_LIGHTS,
-  HERO_SERVICES,
   HERO_SLEIGH_IN_MS,
   HERO_SMOKE,
   HERO_SNOW_ENABLED,
@@ -24,6 +23,7 @@ import {
   HERO_STAGGER_MS,
   HERO_SUBTEXT,
   HERO_TAGLINE,
+  HERO_WELCOME,
   type HouseLayer as HouseLayerData,
   type SnowSheet,
 } from './constants/landing-hero-constants';
@@ -37,16 +37,6 @@ const GRID_STYLE = {
   backgroundSize: '56px 56px',
   maskImage: 'radial-gradient(ellipse at center, black 35%, transparent 75%)',
 };
-
-// Plus at rest, arrow on hover/focus of the row.
-function RowIcon() {
-  return (
-    <svg viewBox='0 0 24 24' className='size-4 shrink-0' fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-      <path className='group-hover:hidden group-focus-visible:hidden' d='M12 5v14M5 12h14' />
-      <path className='hidden group-hover:block group-focus-visible:block' d='M5 12h14M13 6l6 6-6 6' />
-    </svg>
-  );
-}
 
 function Callout({ label, x, y, active }: { label: string; x: number; y: number; active: boolean }) {
   return (
@@ -387,20 +377,10 @@ export const LandingHero = () => {
               <span className='transition-transform duration-300 group-hover:translate-x-1' aria-hidden='true'>→</span>
             </a>
 
-            <ul className='mt-14 max-w-sm border-t border-[#1C1A17]/15 motion-safe:animate-item-in lg:mt-20' style={enter(3)}>
-              {HERO_SERVICES.map((s) => (
-                <li key={s.name} className='border-b border-[#1C1A17]/15'>
-                  <a
-                    href='#services'
-                    className='group -mx-3 flex h-16 items-center gap-4 px-3 text-[#1C1A17] transition-colors duration-500 hover:bg-[#DFE0CC] focus-visible:bg-[#DFE0CC]'
-                  >
-                    <span className='flex-1 text-[20px] tracking-[-0.01em]'>{s.name}</span>
-                    <span className='text-[14px]'>{s.price}</span>
-                    <RowIcon />
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <div className='mt-14 max-w-sm border-t border-[#1C1A17]/15 pt-6 motion-safe:animate-item-in lg:mt-20' style={enter(3)}>
+              <p className='text-[20px] leading-snug tracking-[-0.01em] text-[#1C1A17]'>{HERO_WELCOME.title}</p>
+              <p className='mt-2 text-[15px] leading-relaxed text-[#4A463F]'>{HERO_WELCOME.text}</p>
+            </div>
           </div>
 
           {/* House */}
