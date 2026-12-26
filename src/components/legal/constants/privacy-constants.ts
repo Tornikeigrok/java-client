@@ -1,5 +1,5 @@
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
-import { LEGAL_COMPANY, LEGAL_EMAIL, type LegalDocument } from './legal-constants';
+import { LEGAL_EMAIL, type LegalDocument } from './legal-constants';
 
 export const PRIVACY: LegalDocument = {
   meta: {
@@ -8,7 +8,7 @@ export const PRIVACY: LegalDocument = {
   },
   title: 'Privacy',
   accent: 'policy.',
-  intro: `You let us into your home, so we’re careful with what we learn about it. This policy explains what ${LEGAL_COMPANY} (“${BRAND_NAME}”, “we”, “us”) collects, why, and the choices you have.`,
+  intro: `You let us into your home, so we’re careful with what we learn about it. This policy explains what ${BRAND_NAME} (“we”, “us”) collects, why, and the choices you have.`,
   summary: [
     'We collect what we need to quote, plan and carry out your visit.',
     'Your room photos are for your quote and your visit, not for our marketing.',
@@ -120,7 +120,7 @@ export const PRIVACY: LegalDocument = {
     {
       id: 'contact',
       title: 'Who we are',
-      body: [`${LEGAL_COMPANY}, [business mailing address], is responsible for your information. For any privacy question, email ${LEGAL_EMAIL}.`],
+      body: [`${BRAND_NAME} is responsible for your information. For any privacy question, email ${LEGAL_EMAIL}.`],
     },
   ],
 };
