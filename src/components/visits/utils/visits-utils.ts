@@ -1,5 +1,4 @@
 import type { Booking, BookingRoom } from '@/components/dashboard/hooks/use-book-visit';
-import { fromDateKey, toDateKey } from '@/components/dashboard/utils/dashboard-calendar-utils';
 
 const roomList = new Intl.ListFormat('en-US');
 
@@ -13,8 +12,3 @@ export const splitVisits = (bookings: Booking[], today: string) => ({
   upcoming: bookings.filter((booking) => isUpcoming(booking, today)).reverse(),
   past: bookings.filter((booking) => !isUpcoming(booking, today)),
 });
-
-export function weekOf(key: string) {
-  const day = fromDateKey(key);
-  return Array.from({ length: 7 }, (_, i) => toDateKey(new Date(day.getFullYear(), day.getMonth(), day.getDate() - day.getDay() + i)));
-}
