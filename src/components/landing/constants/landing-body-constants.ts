@@ -12,8 +12,7 @@ export const SERVICES = [
     name: 'Closets & drawers',
     pitch: 'Streamline your everyday with organized, easy-to-maintain storage.',
     includes: ['Sort and declutter', 'Create a functional layout', 'Add simple, lasting systems'],
-    price: '$189+',
-    duration: '3–4 hrs',
+    price: 'From $150',
     scope: { cells: [3], label: 'One space' },
     featured: false,
   },
@@ -21,8 +20,7 @@ export const SERVICES = [
     name: 'Kitchen & pantry',
     pitch: 'Bring calm and efficiency to the spaces you use most.',
     includes: ['Declutter and edit', 'Group and zone essentials', 'Set up intuitive, keep-it-simple systems'],
-    price: '$189+',
-    duration: '4–5 hrs',
+    price: 'From $189',
     scope: { cells: [5, 6], label: 'Two connected spaces' },
     featured: false,
   },
@@ -30,8 +28,7 @@ export const SERVICES = [
     name: 'Whole home',
     pitch: 'A comprehensive, top-to-bottom reset for a calmer, more functional home.',
     includes: ['Plan and organize every key space', 'Create a cohesive, intuitive system', 'Set up long-term habits for lasting order'],
-    price: '$1,249+',
-    duration: '2–3 days',
+    price: 'By quote',
     scope: { cells: [4, 0, 5, 1, 6, 2, 7, 3], label: 'Every room' },
     featured: true,
   },
@@ -40,14 +37,14 @@ export const SERVICES = [
   pitch: string;
   includes: string[];
   price: string;
-  duration: string;
   scope: { cells: number[]; label: string };
   featured: boolean;
 }[];
 
-// The prices the three services don't cover, listed under them. The header's Pricing link lands on the services.
+// How pricing works, listed under the services. The header's Pricing link lands on the services.
 export const PRICING_EXTRAS = [
-  { label: 'Reset, $449.', text: 'Two or three spaces, with a follow-up visit included.' },
+  { label: 'Every visit starts with a free quote.', text: 'Your price depends on your rooms, how full they are and the time they need.' },
+  { label: 'See your price first.', text: 'Send photos, get a quote within 48 hours, and accept it only if it suits you.' },
   { label: 'Save 15% on recurring visits.', text: 'Any service except whole home.' },
 ];
 
@@ -129,14 +126,29 @@ export const REVIEWS_HEADING = { eyebrow: 'Reviews', title: 'Words', accent: 'fr
 // highlight = the closing words of the quote that get the sage underline (must end the quote).
 export const REVIEWS = [
   {
-    quote: '[Replace with a real client quote about how their home feels after a visit.]',
-    highlight: 'how their home feels after a visit.]',
-    name: '[Client name]',
-    detail: '[Neighborhood] · client since [year]',
+    quote: 'I didn’t need a picture-perfect kitchen. I needed one that made everyday life easier. They understood exactly that.',
+    highlight: 'They understood exactly that.',
+    name: 'Natalie Hayes',
+    detail: '2026',
   },
-  { quote: '[Short real quote about the organizer.]', highlight: 'the organizer.]', name: '[Client name]', detail: '[Service]' },
-  { quote: '[Short real quote about a space that stayed organized.]', highlight: 'stayed organized.]', name: '[Client name]', detail: '[Service]' },
-  { quote: '[Short real quote about booking or rescheduling.]', highlight: 'booking or rescheduling.]', name: '[Client name]', detail: '[Service]' },
+  {
+    quote: 'Not once did I feel judged for the state of my home. That alone made the experience worth it.',
+    highlight: 'made the experience worth it.',
+    name: 'Lauren Whitmore',
+    detail: '2026',
+  },
+  {
+    quote: 'It’s been three weeks, and everything is still where they left it. That’s what impressed me most.',
+    highlight: 'what impressed me most.',
+    name: 'Audrey Collins',
+    detail: '2026',
+  },
+  {
+    quote: 'No awkward consultations or unexpected costs. Just genuinely thoughtful people who are very good at what they do.',
+    highlight: 'very good at what they do.',
+    name: 'Elena Dawson',
+    detail: '2026',
+  },
 ];
 export const REVIEW_AUTOPLAY_MS = 7000;
 
