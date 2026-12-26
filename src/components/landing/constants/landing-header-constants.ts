@@ -1,7 +1,7 @@
 export const navLinks = [
   { label: 'Services', href: '#services', description: 'Closets, kitchens, whole homes' },
   { label: 'How it works', href: '#how-it-works', description: 'Three steps to a calmer home' },
-  { label: 'Pricing', href: '#pricing', description: 'Simple packages, no surprises' },
+  { label: 'Pricing', href: '#pricing', description: 'A clear quote before you commit' },
   { label: 'Reviews', href: '#reviews', description: 'What our clients say' },
 ];
 
