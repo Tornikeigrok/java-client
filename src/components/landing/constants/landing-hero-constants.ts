@@ -8,6 +8,13 @@ export const HERO_WELCOME = {
   text: 'Leave everything just as it is. Seeing how you really live is how we make it work for you.',
 };
 
+export const HERO_PERKS_LABEL = 'What you get with an account';
+export const HERO_PERKS = [
+  { title: 'Quote in 48 hours', text: 'Send a photo or two of each room. We price it from those.' },
+  { title: 'Your time is held', text: 'The slot stays yours while you wait. Accept the quote to confirm.' },
+  { title: 'Earn a free visit', text: 'Every visit adds points. Collect enough and the next one’s on us.' },
+];
+
 export type HouseLayer = {
   name: 'floor-1' | 'floor-2' | 'floor-3' | 'roof';
   widths: [number, number];
