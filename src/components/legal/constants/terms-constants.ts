@@ -1,0 +1,161 @@
+import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
+import { LEGAL_COMPANY, LEGAL_EMAIL, type LegalDocument } from './legal-constants';
+
+export const TERMS: LegalDocument = {
+  meta: {
+    title: `Terms of Service | ${BRAND_NAME}`,
+    description: `The terms for booking a home organizing visit with ${BRAND_NAME}: what we do, how quotes and prices work, cancellations and your belongings.`,
+  },
+  title: 'Terms of',
+  accent: 'service.',
+  intro: `These terms are the agreement between you and ${LEGAL_COMPANY} (“${BRAND_NAME}”, “we”, “us”) when you use our website or book a home organizing visit.`,
+  summary: [
+    'We organize homes. We don’t clean them, and we don’t move them.',
+    'Your price depends on your rooms, how disorganized they are and how long the work will take.',
+    'You see your price in a quote first. Nothing is confirmed until you accept it.',
+    'Nothing leaves your home without your OK.',
+  ],
+  sections: [
+    {
+      id: 'agreement',
+      title: 'Agreeing to these terms',
+      body: [
+        'By creating an account, requesting a visit or accepting a quote, you agree to these terms. If you don’t agree with them, please don’t use the service.',
+        'You must be at least 18, and either live in the home we’re organizing or have permission from the person who does.',
+      ],
+    },
+    {
+      id: 'service',
+      title: 'What we do',
+      body: [
+        `${BRAND_NAME} provides in-home organizing, and only organizing. During a visit we may:`,
+        [
+          'Sort and edit your belongings with you',
+          'Group, arrange, fold and label what you keep',
+          'Set up layouts and storage for closets, kitchens, pantries and other rooms',
+          'Bag the things you choose to donate and drop them off',
+        ],
+      ],
+    },
+    {
+      id: 'not-included',
+      title: 'What we don’t do',
+      body: [
+        'These are not part of our service, and an organizer can’t add them during a visit:',
+        [
+          'Cleaning of any kind, including housekeeping, deep cleaning and laundry',
+          'Moving, packing for a move, move-in or move-out services',
+          'Junk hauling, or handling hazardous, moldy or infested items',
+          'Repairs, assembly, electrical work, or mounting things to walls',
+          'Lifting heavy furniture or appliances',
+          'Appraising or selling your belongings',
+        ],
+      ],
+    },
+    {
+      id: 'pricing',
+      title: 'How pricing works',
+      body: [
+        'Every home is different, so our prices are ranges, not one fixed rate. Your price depends on:',
+        ['Which rooms you want organized, and how many', 'How disorganized each room is', 'How much time we expect the work to take'],
+        'Prices on our website are starting prices. They help you plan, but they are not an offer. Your actual price is the one in your quote.',
+      ],
+    },
+    {
+      id: 'quotes',
+      title: 'Requests and quotes',
+      body: [
+        'To request a visit, you choose a time and your rooms, and send us photos. We review them and aim to send your quote within 48 hours.',
+        'Your visit is confirmed only when you accept the quote. Each quote shows the date to accept it by. After that date it expires, and the time may go to someone else.',
+        'We base the quote on your photos and notes, so please show each room as it is. If a room is very different when we arrive, or you ask for more work, we’ll explain any change in price or time first. We won’t do extra work or charge more unless you agree.',
+      ],
+    },
+    {
+      id: 'payment',
+      title: 'Payment',
+      body: [
+        'You agree to pay the total in the quote you accepted, plus any extra work or items you approved. Payment is due [when the visit is complete], by [accepted payment methods].',
+        'Containers and other products are not included unless your quote says so. If something new would help, we’ll tell you the price first and buy it only with your OK.',
+      ],
+    },
+    {
+      id: 'changes',
+      title: 'Rescheduling and cancellations',
+      body: [
+        'You can reschedule or cancel for free up to [24 hours] before your visit. If you cancel later than that, or we can’t get in at the agreed time, we may charge [late cancellation fee].',
+        'If we need to move or cancel your visit, we’ll tell you as soon as we can and offer another time. If you’ve already paid and no other time works, we’ll refund you for that visit.',
+      ],
+    },
+    {
+      id: 'your-home',
+      title: 'During your visit',
+      body: [
+        'We ask you to:',
+        [
+          'Give us safe access to your home and the rooms we’re organizing',
+          'Be there for the first visit, so you can make the decisions',
+          'Put away cash, jewelry, medication, firearms and private documents before we arrive',
+          'Tell us about anything fragile, valuable or unsafe, and about any pets',
+        ],
+        'An organizer may stop or leave a visit if the home is unsafe, or if they are threatened or harassed.',
+      ],
+    },
+    {
+      id: 'belongings',
+      title: 'Your belongings and donations',
+      body: [
+        'You decide what stays and what goes. We won’t donate, recycle or throw anything away without your OK.',
+        'Please check donation bags before they leave. Once items have been dropped off, we can’t get them back.',
+      ],
+    },
+    {
+      id: 'damage',
+      title: 'If something is damaged',
+      body: [
+        `We take care with your home. If you think we damaged something, email ${LEGAL_EMAIL} within [7 days] of the visit, with photos if you can, and we’ll look into it with you.`,
+        'We aren’t responsible for damage caused by existing wear or faults, such as a loose shelf or an unstable cabinet, or by hazards you knew about and didn’t mention.',
+      ],
+    },
+    {
+      id: 'points',
+      title: 'Points and offers',
+      body: [
+        'You may earn points for completed visits and use them toward a free visit, as shown in your account. Points have no cash value and can’t be sold or transferred.',
+        'We may change or end points and other offers. We’ll give you reasonable notice before a change affects points you’ve already earned.',
+      ],
+    },
+    {
+      id: 'account',
+      title: 'Your account',
+      body: [
+        'Keep your details correct and your password private. Tell us right away if you think someone else has used your account.',
+        'Only upload photos you have the right to share. You keep ownership of them, and you allow us to use them to prepare your quote and carry out your visit.',
+        'We may suspend an account that is used for fraud, abuse or to break these terms.',
+      ],
+    },
+    {
+      id: 'liability',
+      title: 'Our responsibility to you',
+      body: [
+        'We’ll provide our service with reasonable care and skill. We can’t promise a particular result, or that a room will stay organized after we leave.',
+        'As far as the law allows, we aren’t responsible for indirect losses, and our total responsibility for a visit is limited to [liability limit].',
+        'Nothing in these terms limits any right or responsibility that the law doesn’t allow us to limit.',
+      ],
+    },
+    {
+      id: 'law',
+      title: 'Disputes and governing law',
+      body: [
+        `If something goes wrong, please email ${LEGAL_EMAIL} first. Most problems can be solved that way.`,
+        'These terms are governed by the laws of [State], and disputes will be handled by the courts of [County, State], unless the law where you live says otherwise.',
+      ],
+    },
+    {
+      id: 'updates',
+      title: 'Changes to these terms',
+      body: [
+        'We may update these terms. The date at the top shows the latest version, and we’ll let you know about important changes. The terms in place when you accept a quote are the ones that apply to that visit.',
+      ],
+    },
+  ],
+};
