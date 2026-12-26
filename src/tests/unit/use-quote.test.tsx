@@ -1,8 +1,8 @@
 import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { QueryClient } from '@tanstack/react-query';
 import { AVAILABILITY_ENDPOINT } from '@/components/dashboard/constants/dashboard-calendar-constants';
-import { ANSWER_TOAST, QUOTES_ENDPOINT } from '@/components/quotes/constants/quotes-constants';
-import { useAnswerQuote, useQuote, type Quote } from '@/components/quotes/hooks/use-quote';
+import { DECLINED_TOAST, PAYMENT_POLL_MS, QUOTES_ENDPOINT } from '@/components/quotes/constants/quotes-constants';
+import { useCheckout, useDeclineQuote, useQuote, type Quote } from '@/components/quotes/hooks/use-quote';
 import { Toaster } from '@/ui/toaster';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
 import { createTestClient, createWrapper } from '../utils/render';
@@ -16,6 +16,7 @@ const OPEN_TIMES = [AVAILABILITY_ENDPOINT];
 const quote = (id: number): Quote => ({
     id,
     price: 350,
+    deposit: 70,
     organizerNote: null,
     status: 'SENT',
     expiresAt: '2099-01-10T23:59:00Z',
@@ -50,67 +51,136 @@ describe('useQuote', () => {
     });
 });
 
-describe('useAnswerQuote', () => {
-    const answer = async (reply: Reply, status: 'ACCEPTED' | 'DECLINED') => {
-        stubFetch({ '/api/quotes/5/accept': reply, '/api/quotes/5/decline': reply });
-        const client = createTestClient();
-        client.setQueryData(BY_QUOTE, quote(5));
-        client.setQueryData(BY_BOOKING, quote(5));
-        client.setQueryData(OTHER, quote(7));
-        client.setQueryData(BOOKINGS, []);
-        client.setQueryData(OPEN_TIMES, []);
-        render(<Toaster />);
-        const { result } = renderHook(() => useAnswerQuote(5), { wrapper: createWrapper({ client }).wrapper });
+describe('useQuote: after paying', () => {
+    const watchQuote = (paid: boolean) => {
+        const routes: Record<string, Reply> = { '/api/quotes/5': [200, quote(5)] };
+        const fetchMock = stubFetch(routes);
+        const { result } = renderHook(() => useQuote('5', paid), { wrapper: createWrapper().wrapper });
+        return { routes, result, calls: () => callsTo(fetchMock, '/api/quotes/5').length };
+    };
+    const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 
-        act(() => result.current.mutate({ status }));
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    it('keeps asking until the payment is confirmed, then stops', async () => {
+        const { routes, result, calls } = watchQuote(true);
+        await wait(50);
+        expect(result.current.data?.status).toBe('SENT');
+
+        await wait(PAYMENT_POLL_MS + 50);
+        expect(calls()).toBe(2);
+
+        routes['/api/quotes/5'] = [200, { ...quote(5), status: 'ACCEPTED' }];
+        await wait(PAYMENT_POLL_MS + 50);
+        expect(result.current.data?.status).toBe('ACCEPTED');
+        expect(calls()).toBe(3);
+
+        await wait(PAYMENT_POLL_MS * 3);
+        expect(calls()).toBe(3);
+    });
+
+    it('asks only once when nothing was paid', async () => {
+        const { calls } = watchQuote(false);
+        await wait(PAYMENT_POLL_MS * 3);
+
+        expect(calls()).toBe(1);
+    });
+});
+
+const seededClient = () => {
+    const client = createTestClient();
+    client.setQueryData(BY_QUOTE, quote(5));
+    client.setQueryData(BY_BOOKING, quote(5));
+    client.setQueryData(OTHER, quote(7));
+    client.setQueryData(BOOKINGS, []);
+    client.setQueryData(OPEN_TIMES, []);
+    return {
+        client,
+        statusOf: (key: string[]) => client.getQueryData<Quote>(key)?.status,
+        isStale: (key: string[]) => client.getQueryState(key)?.isInvalidated,
+    };
+};
+
+describe('useCheckout', () => {
+    const PAGE = 'http://localhost:3000/dashboard/quotes/5';
+    const checkout = async (reply: Reply) => {
+        stubFetch({ '/api/quotes/5/checkout': reply });
+        vi.stubGlobal('location', new URL(PAGE));
+        const { client, ...cache } = seededClient();
+        const { result } = renderHook(() => useCheckout(5), { wrapper: createWrapper({ client }).wrapper });
+
+        act(() => result.current.mutate());
         await waitFor(() => expect(result.current.isIdle || result.current.isPending).toBe(false));
+        return cache;
+    };
 
-        return {
-            statusOf: (key: string[]) => client.getQueryData<Quote>(key)?.status,
-            isStale: (key: string[]) => client.getQueryState(key)?.isInvalidated,
-        };
+    it('sends the customer to Stripe, and leaves the quote unanswered until it is paid', async () => {
+        const { statusOf } = await checkout([200, { url: 'https://checkout.stripe.test/pay' }]);
+
+        expect(window.location.href).toBe('https://checkout.stripe.test/pay');
+        expect(statusOf(BY_QUOTE)).toBe('SENT');
+        expect(statusOf(BY_BOOKING)).toBe('SENT');
+    });
+
+    it.each([
+        [409, true],
+        [500, false],
+    ])('after a %i, stays on the page and checks what the quote is now: %s', async (code, checks) => {
+        const { isStale } = await checkout([code, {}]);
+
+        expect(window.location.href).toBe(PAGE);
+        expect(isStale(BY_QUOTE)).toBe(checks);
+        expect(isStale(BY_BOOKING)).toBe(checks);
+    });
+});
+
+describe('useDeclineQuote', () => {
+    const decline = async (reply: Reply) => {
+        stubFetch({ '/api/quotes/5/decline': reply });
+        const { client, ...cache } = seededClient();
+        render(<Toaster />);
+        const { result } = renderHook(() => useDeclineQuote(5), { wrapper: createWrapper({ client }).wrapper });
+
+        act(() => result.current.mutate({}));
+        await waitFor(() => expect(result.current.isIdle || result.current.isPending).toBe(false));
+        return cache;
     };
 
     // Regression: the quote opened from a visit is stored under its booking's id, and was left unanswered there.
-    it.each(['ACCEPTED', 'DECLINED'] as const)('marks the quote %s wherever it is stored, and no other', async (status) => {
-        const { statusOf } = await answer([204], status);
+    it('marks the quote declined wherever it is stored, and no other', async () => {
+        const { statusOf } = await decline([204]);
 
-        expect(statusOf(BY_QUOTE)).toBe(status);
-        expect(statusOf(BY_BOOKING)).toBe(status);
+        expect(statusOf(BY_QUOTE)).toBe('DECLINED');
+        expect(statusOf(BY_BOOKING)).toBe('DECLINED');
         expect(statusOf(OTHER)).toBe('SENT');
     });
 
-    it.each([
-        ['ACCEPTED', false],
-        ['DECLINED', true],
-    ] as const)('loads the visits again once %s, and the open times: %s', async (status, times) => {
-        const { isStale } = await answer([204], status);
+    it('loads the visits and the open times again', async () => {
+        const { isStale } = await decline([204]);
 
         expect(isStale(BOOKINGS)).toBe(true);
-        expect(isStale(OPEN_TIMES)).toBe(times);
+        expect(isStale(OPEN_TIMES)).toBe(true);
     });
 
-    it.each([
-        ['ACCEPTED', 'success'],
-        ['DECLINED', 'info'],
-    ] as const)('says it was %s, once', async (status, type) => {
-        await answer([204], status);
-        const title = await screen.findByText(ANSWER_TOAST[status].title);
+    it('says it was declined, once', async () => {
+        await decline([204]);
+        const title = await screen.findByText(DECLINED_TOAST.title);
 
-        expect(screen.getAllByText(ANSWER_TOAST[status].description)).toHaveLength(1);
-        expect(title.closest('[data-sonner-toast]')).toHaveAttribute('data-type', type);
+        expect(screen.getAllByText(DECLINED_TOAST.description)).toHaveLength(1);
+        expect(title.closest('[data-sonner-toast]')).toHaveAttribute('data-type', 'info');
     });
 
     it.each([
         [409, true],
         [500, false],
     ])('after a %i, checks what the quote is now: %s', async (code, checks) => {
-        const { statusOf, isStale } = await answer([code, {}], 'ACCEPTED');
+        const { statusOf, isStale } = await decline([code, {}]);
 
         expect(isStale(BY_QUOTE)).toBe(checks);
         expect(isStale(BY_BOOKING)).toBe(checks);
         expect(statusOf(BY_BOOKING)).toBe('SENT');
         expect(isStale(BOOKINGS)).toBe(false);
-        expect(screen.queryByText(ANSWER_TOAST.ACCEPTED.title)).not.toBeInTheDocument();
+        expect(screen.queryByText(DECLINED_TOAST.title)).not.toBeInTheDocument();
     });
 });
