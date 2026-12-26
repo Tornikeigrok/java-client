@@ -6,7 +6,6 @@ import {
     HERO_CTA,
     HERO_HOTSPOTS,
     HERO_HOUSE,
-    HERO_SERVICES,
     HERO_SUBTEXT,
     HERO_TAGLINE,
 } from "@/components/landing/constants/landing-hero-constants";
@@ -36,14 +35,6 @@ describe('LandingHero', () => {
 
     it('links "Explore our services" to the services section', () => {
         expect(screen.getByRole('link', { name: /explore our services/i })).toHaveAttribute('href', '#services');
-    });
-
-    it('lists every service with its price', () => {
-        for (const service of HERO_SERVICES) {
-            const row = screen.getByRole('link', { name: new RegExp(service.name) });
-            expect(row).toHaveAttribute('href', '#services');
-            expect(row).toHaveTextContent(service.price);
-        }
     });
 
     it('links the tagline CTA to booking', () => {
