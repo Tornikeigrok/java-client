@@ -35,6 +35,11 @@ export const otherReasonValidation = z.object({
     reason: z.string().trim().min(5, 'Please provide a reason').max(500, 'Reason cannot exceed 500 characters'),
 });
 
+export const feedbackValidation = z.object({
+    stars: z.enum(['1', '2', '3', '4', '5'], 'Please choose a rating.'),
+    feedback: z.string().trim().min(1, 'Please write a few words.').max(1000, 'Your feedback must be 1000 characters or fewer.'),
+});
+
 export type otherReasonValidationSchema = z.infer<typeof otherReasonValidation>;
 
 
