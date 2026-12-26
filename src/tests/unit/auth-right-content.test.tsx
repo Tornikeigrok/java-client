@@ -116,6 +116,11 @@ describe('AuthRightContent: register', () => {
         expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy');
     });
 
+    it.each(['Terms', 'Privacy Policy'])('opens %s in a new tab, so a half-filled form is not lost', async (name) => {
+        await goToRegister();
+        expect(screen.getByRole('link', { name })).toHaveAttribute('target', '_blank');
+    });
+
     it('has a submit button and no forgot-password link', async () => {
         await goToRegister();
         expect(screen.getByRole('button', { name: REGISTER_RIGHT.submit })).toHaveAttribute('type', 'submit');
