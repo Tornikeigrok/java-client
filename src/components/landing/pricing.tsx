@@ -220,7 +220,7 @@ export function Pricing() {
             </ul>
 
             <div className='mt-6'>
-              <ArrowPillLink to='/book'>
+              <ArrowPillLink to='/signin'>
                 {!count ? VISIT_LABEL.bookEmpty : `${VISIT_LABEL.book} ${wholeHome ? 'the whole home' : `${count} ${count === 1 ? 'space' : 'spaces'}`}`}
               </ArrowPillLink>
             </div>
