@@ -6,7 +6,7 @@ export const PRICING_HEADING = {
   accent: 'see the price.',
   aside: 'Tap the rooms you want organized. The price keeps up.',
 };
-export const PRICING_NOTE = { text: 'Not sure which rooms? Your free walkthrough will tell you.', link: 'How it works', href: '#how-it-works' };
+export const PRICING_NOTE = { text: 'Not sure which rooms? Your walkthrough will tell you.', link: 'How it works', href: '#how-it-works' };
 export const RECURRING_DISCOUNT_LABEL = 'Save 15%';
 export const BILLING = [
   { label: 'Recurring', recurring: true },
