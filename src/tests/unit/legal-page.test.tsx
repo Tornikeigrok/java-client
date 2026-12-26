@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { FOOTER_LEGAL_LINKS } from '@/components/landing/constants/landing-footer-constants';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
-import { LEGAL_COPY, LEGAL_EMAIL } from '@/components/legal/constants/legal-constants';
+import { LEGAL_COPY, LEGAL_EMAIL, LEGAL_UPDATED } from '@/components/legal/constants/legal-constants';
 import { PRIVACY } from '@/components/legal/constants/privacy-constants';
 import { TERMS } from '@/components/legal/constants/terms-constants';
 import { PrivacyPage } from '@/pages/privacy-page';
@@ -36,6 +36,16 @@ describe.each([
         expect(screen.getByText(doc.intro)).toBeInTheDocument();
         const summary = within(screen.getByRole('region', { name: LEGAL_COPY.summary }));
         expect(summary.getAllByRole('listitem').map((item) => item.textContent)).toEqual(doc.summary);
+    });
+
+    it('shows the real date it was last updated', () => {
+        expect(LEGAL_UPDATED).toMatch(/^(January|February|March|April|May|June|July|August|September|October|November|December)( \d{1,2})?,? \d{4}$/);
+        expect(screen.getByText(`${LEGAL_COPY.updated} ${LEGAL_UPDATED}`)).toBeInTheDocument();
+    });
+
+    it('names the brand in its introduction, and no legal company anywhere', () => {
+        expect(doc.intro).toContain(`${BRAND_NAME} (“we”, “us”)`);
+        expect(document.body).not.toHaveTextContent(/legal company|business mailing address/i);
     });
 
     it('shows every section in full, with lists as lists', () => {
