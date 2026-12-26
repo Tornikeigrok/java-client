@@ -68,8 +68,8 @@ function ClosedQuote({ status }: { status: keyof typeof QUOTE_RESULT }) {
 }
 
 // The price and what to do about it. Stays in view beside the details on a desktop, and comes first on a phone.
-export function QuotePanel({ quote }: { quote: Quote }) {
-  const { id, price, status } = quote;
+export function QuotePanel({ quote, paid }: { quote: Quote; paid: boolean }) {
+  const { id, price, deposit, status } = quote;
   const amount = formatPrice(price);
   const lapsed = status === 'DECLINED' || status === 'EXPIRED';
 
@@ -84,9 +84,27 @@ export function QuotePanel({ quote }: { quote: Quote }) {
       >
         {amount}
       </p>
+      {!lapsed && (
+        <dl className='mt-6 space-y-2 text-[15px] text-[#5F594F] tabular-nums'>
+          <div className='flex justify-between gap-4'>
+            <dt>{status === 'ACCEPTED' ? COPY.depositPaid : COPY.deposit}</dt>
+            <dd className='font-medium text-[#1C1A17]'>{formatPrice(deposit)}</dd>
+          </div>
+          <div className='flex justify-between gap-4'>
+            <dt>{COPY.remaining}</dt>
+            <dd className='font-medium text-[#1C1A17]'>{formatPrice(price - deposit)}</dd>
+          </div>
+        </dl>
+      )}
 
       <hr className='my-7 border-[#1C1A17]/15' />
-      {status === 'SENT' ? <OpenQuote quote={quote} /> : <ClosedQuote status={status} />}
+      {status !== 'SENT' ? (
+        <ClosedQuote status={status} />
+      ) : paid ? (
+        <p role='status' className='text-[16px] font-medium text-[#1C1A17]'>{COPY.confirmingPayment}</p>
+      ) : (
+        <OpenQuote quote={quote} />
+      )}
 
       <p className='mt-6 text-center text-[14px] leading-relaxed text-[#6B655B]'>
         {COPY.question}{' '}
