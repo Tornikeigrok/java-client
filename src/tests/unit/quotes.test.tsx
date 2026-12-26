@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient } from '@tanstack/react-query';
 import { Route, Routes } from 'react-router';
-import { ACCEPT_COPY, ANSWER_TOAST, DECLINE_COPY, DECLINE_REASONS, QUOTE_BACK, QUOTE_COPY, QUOTE_ERRORS, QUOTE_HEADING, QUOTE_META, QUOTE_RESULT, QUOTES_ENDPOINT } from '@/components/quotes/constants/quotes-constants';
+import { ACCEPT_COPY, DECLINE_COPY, DECLINE_REASONS, DECLINED_TOAST, QUOTE_BACK, QUOTE_COPY, QUOTE_ERRORS, QUOTE_HEADING, QUOTE_META, QUOTE_RESULT, QUOTES_ENDPOINT } from '@/components/quotes/constants/quotes-constants';
 import type { Quote, QuoteStatus } from '@/components/quotes/hooks/use-quote';
 import { Quotes } from '@/components/quotes/quotes';
 import { questionLink } from '@/components/quotes/utils/quotes-utils';
@@ -15,12 +15,15 @@ const QUOTE_ID = 5;
 const BOOKING_ID = 7;
 const BY_QUOTE = `${QUOTES_ENDPOINT}/${QUOTE_ID}`;
 const BY_BOOKING = `${QUOTES_ENDPOINT}/booking/${BOOKING_ID}`;
-const ACCEPT = `${BY_QUOTE}/accept`;
+const CHECKOUT = `${BY_QUOTE}/checkout`;
+const PAGE = 'http://localhost:3000/dashboard';
+const STRIPE = 'https://checkout.stripe.test/pay';
 const DECLINE = `${BY_QUOTE}/decline`;
 
 const quote = (changes: Partial<Quote> = {}): Quote => ({
     id: QUOTE_ID,
     price: 350,
+    deposit: 70,
     organizerNote: null,
     status: 'SENT',
     expiresAt: '2099-01-10T23:59:00Z',
@@ -56,6 +59,7 @@ beforeEach(() => {
     routes = {};
     fetchMock = stubFetch(routes);
     vi.stubGlobal('scrollTo', vi.fn());
+    vi.stubGlobal('location', new URL(PAGE));
 });
 
 afterEach(() => vi.unstubAllGlobals());
@@ -108,24 +112,33 @@ describe('Quotes: accepting from a visit', () => {
         await userEvent.click(screen.getByRole('button', { name: ACCEPT_COPY.cancel }));
 
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-        expect(callsTo(fetchMock, ACCEPT)).toEqual([]);
+        expect(callsTo(fetchMock, CHECKOUT)).toEqual([]);
     });
 
-    // Regression: the page is stored under the booking's id, so an update by quote id alone would leave it unanswered.
-    it("answers by the quote's own id, and shows the result", async () => {
+    it("pays by the quote's own id, on Stripe", async () => {
         routes[BY_BOOKING] = [200, quote()];
-        routes[ACCEPT] = [204];
+        routes[CHECKOUT] = [200, { url: STRIPE }];
         renderByBooking();
         await accept();
 
-        expect(await heading('ACCEPTED')).toBeInTheDocument();
-        expect(callsTo(fetchMock, ACCEPT)).toEqual([['POST', undefined]]);
-        expect(await screen.findByText(ANSWER_TOAST.ACCEPTED.title)).toBeInTheDocument();
+        await waitFor(() => expect(window.location.href).toBe(STRIPE));
+        expect(callsTo(fetchMock, CHECKOUT)).toEqual([['POST', undefined]]);
+    });
+
+    it('does not say the visit is booked before the deposit is paid', async () => {
+        routes[BY_BOOKING] = [200, quote()];
+        routes[CHECKOUT] = [200, { url: STRIPE }];
+        renderByBooking();
+        await accept();
+        await waitFor(() => expect(window.location.href).toBe(STRIPE));
+
+        expect(screen.queryByText(QUOTE_HEADING.ACCEPTED.title)).not.toBeInTheDocument();
+        expect(screen.queryByText(QUOTE_COPY.depositPaid)).not.toBeInTheDocument();
     });
 
     it('loads the quote again when it was already answered somewhere else', async () => {
         routes[BY_BOOKING] = [200, quote()];
-        routes[ACCEPT] = [409, {}];
+        routes[CHECKOUT] = [409, {}];
         renderByBooking();
         await screen.findByRole('button', { name: QUOTE_COPY.accept });
         routes[BY_BOOKING] = [200, quote({ status: 'DECLINED' })];
@@ -133,7 +146,41 @@ describe('Quotes: accepting from a visit', () => {
 
         expect(await heading('DECLINED')).toBeInTheDocument();
         expect(callsTo(fetchMock, BY_BOOKING)).toHaveLength(2);
-        expect(screen.queryByText(ANSWER_TOAST.ACCEPTED.title)).not.toBeInTheDocument();
+        expect(window.location.href).toBe(PAGE);
+    });
+});
+
+describe('Quotes: back from Stripe', () => {
+    const PAID = `/dashboard/quotes/${QUOTE_ID}?payment=success`;
+    const accepted = () => screen.findByRole('heading', { level: 1, name: `${QUOTE_HEADING.ACCEPTED.title} ${QUOTE_HEADING.ACCEPTED.accent}` }, { timeout: 4000 });
+
+    it('waits for the payment without offering to pay or decline again', async () => {
+        routes[BY_QUOTE] = [200, quote()];
+        renderAt(PAID);
+
+        expect(await screen.findByText(QUOTE_COPY.confirmingPayment)).toHaveAttribute('role', 'status');
+        expect(screen.queryByRole('button', { name: QUOTE_COPY.accept })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: QUOTE_COPY.decline })).not.toBeInTheDocument();
+    });
+
+    it('shows the visit is booked once the payment arrives, and moves focus there', async () => {
+        routes[BY_QUOTE] = [200, quote()];
+        renderAt(PAID);
+        await screen.findByText(QUOTE_COPY.confirmingPayment);
+        routes[BY_QUOTE] = [200, quote({ status: 'ACCEPTED' })];
+
+        const result = await accepted();
+        await waitFor(() => expect(result).toHaveFocus());
+        expect(screen.queryByText(QUOTE_COPY.confirmingPayment)).not.toBeInTheDocument();
+        expect(screen.getByText(QUOTE_COPY.depositPaid)).toBeInTheDocument();
+    }, 10_000);
+
+    it('offers to pay again when they came back without paying', async () => {
+        routes[BY_QUOTE] = [200, quote()];
+        renderAt(`/dashboard/quotes/${QUOTE_ID}`);
+
+        expect(await screen.findByRole('button', { name: QUOTE_COPY.accept })).toBeInTheDocument();
+        expect(screen.queryByText(QUOTE_COPY.confirmingPayment)).not.toBeInTheDocument();
     });
 });
 
@@ -157,7 +204,7 @@ describe('Quotes: declining', () => {
 
         expect(await heading('DECLINED')).toBeInTheDocument();
         expect(callsTo(fetchMock, DECLINE)).toEqual([['POST', { reason: 'OTHER', note: 'We are moving away' }]]);
-        expect(await screen.findByText(ANSWER_TOAST.DECLINED.title)).toBeInTheDocument();
+        expect(await screen.findByText(DECLINED_TOAST.title)).toBeInTheDocument();
     });
 
     it.each(['', '     ', 'abcd'])('does not send "Something else" explained as %j', async (note) => {
@@ -268,6 +315,25 @@ describe('Quotes: page', () => {
         expect(screen.getByRole('link', { name: QUOTE_COPY.contactUs })).toHaveAttribute('href', questionLink(QUOTE_ID));
     });
 
+    it.each([
+        ['SENT', QUOTE_COPY.deposit],
+        ['ACCEPTED', QUOTE_COPY.depositPaid],
+    ] as const)('splits the total of a %s quote into the deposit and the rest', async (status, label) => {
+        await renderQuote({ status, price: 249.5, deposit: 49.9 });
+        const panel = within(screen.getByRole('region', { name: QUOTE_COPY.price }));
+
+        expect(panel.getByText(label).nextElementSibling).toHaveTextContent('$49.90');
+        expect(panel.getByText(QUOTE_COPY.remaining).nextElementSibling).toHaveTextContent('$199.60');
+    });
+
+    it.each(['DECLINED', 'EXPIRED'] as const)('asks for no deposit on a %s quote', async (status) => {
+        await renderQuote({ status });
+
+        expect(screen.queryByText(QUOTE_COPY.deposit)).not.toBeInTheDocument();
+        expect(screen.queryByText(QUOTE_COPY.depositPaid)).not.toBeInTheDocument();
+        expect(screen.queryByText(QUOTE_COPY.remaining)).not.toBeInTheDocument();
+    });
+
     it('says how long is left to accept', async () => {
         vi.useFakeTimers({ toFake: ['Date'] });
         vi.setSystemTime(new Date(2026, 11, 23, 14, 0));
@@ -316,15 +382,17 @@ describe('Quotes: page', () => {
     });
 });
 
-describe('Quotes: the accept window', () => {
+describe('Quotes: the answer windows', () => {
     it('repeats what they are agreeing to', async () => {
-        routes[BY_BOOKING] = [200, quote({ price: 249.5, date: '2027-01-19' })];
+        routes[BY_BOOKING] = [200, quote({ price: 249.5, deposit: 49.9, date: '2027-01-19' })];
         renderByBooking();
         await userEvent.click(await screen.findByRole('button', { name: QUOTE_COPY.accept }));
         const dialog = screen.getByRole('dialog', { name: ACCEPT_COPY.title });
 
         expect(dialog).toHaveAccessibleDescription(ACCEPT_COPY.body);
-        expect(within(dialog).getByText('$249.50')).toBeInTheDocument();
+        expect(within(dialog).getByText(ACCEPT_COPY.price).nextElementSibling).toHaveTextContent('$249.50');
+        expect(within(dialog).getByText(ACCEPT_COPY.deposit).nextElementSibling).toHaveTextContent('$49.90');
+        expect(within(dialog).getByText(ACCEPT_COPY.remaining).nextElementSibling).toHaveTextContent('$199.60');
         expect(dialog.querySelector('time')).toHaveTextContent('Tuesday, January 19');
         expect(within(dialog).getByText('2:00 pm')).toBeInTheDocument();
     });
@@ -332,11 +400,12 @@ describe('Quotes: the accept window', () => {
     // The button that had focus is gone by then.
     it('moves focus to the heading that says what happened', async () => {
         routes[BY_BOOKING] = [200, quote()];
-        routes[ACCEPT] = [204];
+        routes[DECLINE] = [204];
         renderByBooking();
-        await accept();
+        await userEvent.click(await screen.findByRole('button', { name: QUOTE_COPY.decline }));
+        await userEvent.click(screen.getByRole('button', { name: DECLINE_COPY.confirm }));
 
-        const result = await heading('ACCEPTED');
+        const result = await heading('DECLINED');
         await waitFor(() => expect(result).toHaveFocus());
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
@@ -344,9 +413,9 @@ describe('Quotes: the accept window', () => {
 
 describe('Quotes: answering, either way', () => {
     const ANSWERS = [
-        ['accept', { endpoint: ACCEPT, open: QUOTE_COPY.accept, copy: { ...ACCEPT_COPY, pending: ACCEPT_COPY.accepting, close: ACCEPT_COPY.cancel }, status: 'ACCEPTED' }],
-        ['decline', { endpoint: DECLINE, open: QUOTE_COPY.decline, copy: { ...DECLINE_COPY, pending: DECLINE_COPY.declining, close: DECLINE_COPY.keep }, status: 'DECLINED' }],
-    ] as const;
+        ['accept', { endpoint: CHECKOUT, open: QUOTE_COPY.accept, copy: { ...ACCEPT_COPY, pending: ACCEPT_COPY.accepting, close: ACCEPT_COPY.cancel }, reply: [200, { url: STRIPE }], finished: () => waitFor(() => expect(window.location.href).toBe(STRIPE)) }],
+        ['decline', { endpoint: DECLINE, open: QUOTE_COPY.decline, copy: { ...DECLINE_COPY, pending: DECLINE_COPY.declining, close: DECLINE_COPY.keep }, reply: [204], finished: () => heading('DECLINED') }],
+    ] satisfies [string, { endpoint: string; open: string; copy: { title: string; confirm: string; pending: string; close: string }; reply: Reply; finished: () => Promise<unknown> }][];
 
     const openWindow = async (name: string) => {
         routes[BY_BOOKING] = [200, quote()];
@@ -373,19 +442,20 @@ describe('Quotes: answering, either way', () => {
         expect(callsTo(fetchMock, endpoint)).toHaveLength(1);
     });
 
-    it.each(ANSWERS)('explains a failed %s in its window, and can be tried again', async (_, { endpoint, open, copy, status }) => {
+    it.each(ANSWERS)('explains a failed %s in its window, and can be tried again', async (_, { endpoint, open, copy, reply, finished }) => {
         routes[endpoint] = [500, { message: 'raw server text' }];
         const dialog = await openWindow(open);
         await click(copy.confirm);
 
         expect(await within(dialog).findByText(QUOTE_ERRORS.answer)).toBeInTheDocument();
         expect(screen.queryByText('raw server text')).not.toBeInTheDocument();
-        expect(screen.queryByText(ANSWER_TOAST[status].title)).not.toBeInTheDocument();
+        expect(screen.queryByText(DECLINED_TOAST.title)).not.toBeInTheDocument();
+        expect(window.location.href).toBe(PAGE);
 
-        routes[endpoint] = [204];
+        routes[endpoint] = reply;
         await click(copy.confirm);
 
-        expect(await heading(status)).toBeInTheDocument();
+        await finished();
         expect(callsTo(fetchMock, endpoint)).toHaveLength(2);
     });
 
