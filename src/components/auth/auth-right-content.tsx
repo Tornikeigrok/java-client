@@ -86,8 +86,8 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
 
         <p className='-mt-2 text-[13px] leading-relaxed text-[#7A7368] motion-safe:animate-item-in' style={enter(8)}>
           By creating an account you agree to our{' '}
-          <Link to='/terms' className='underline underline-offset-4 hover:text-[#1C1A17]'>Terms</Link> and{' '}
-          <Link to='/privacy' className='underline underline-offset-4 hover:text-[#1C1A17]'>Privacy Policy</Link>.
+          <Link to='/terms' target='_blank' className='underline underline-offset-4 hover:text-[#1C1A17]'>Terms</Link> and{' '}
+          <Link to='/privacy' target='_blank' className='underline underline-offset-4 hover:text-[#1C1A17]'>Privacy Policy</Link>.
         </p>
       </form>
 
