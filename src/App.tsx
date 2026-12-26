@@ -21,6 +21,8 @@ const DashboardPhotosUpload =
   lazy(() => import('./components/dashboard/components/dashboard-photos-upload')
   .then((m) => ({ default: m.DashboardPhotosUpload })));
 const Visits = lazy(() => import('./components/visits/visits').then((m) => ({ default: m.Visits })));
+const TermsPage = lazy(() => import('./pages/terms-page').then((m) => ({ default: m.TermsPage })));
+const PrivacyPage = lazy(() => import('./pages/privacy-page').then((m) => ({ default: m.PrivacyPage })));
 const QuoteReview = lazy(() => import('./admin/quote-review').then((m) => ({ default: m.QuoteReview })));
 
 
@@ -48,6 +50,8 @@ function App() {
        <Route path="/" element={<LandingPage />} />
        <Route path="/signin" element={<Login />} />
        <Route path="/forgot-password" element={<ForgotPassword />} />
+       <Route path="/terms" element={<TermsPage />} />
+       <Route path="/privacy" element={<PrivacyPage />} />
        {/** Require auth for the following children pages */}
        <Route element={<RequireAuth />}>
 
