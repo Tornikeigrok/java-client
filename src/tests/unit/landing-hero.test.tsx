@@ -1,4 +1,4 @@
-import { screen, render, fireEvent } from "@testing-library/react";
+import { screen, render, fireEvent, within } from "@testing-library/react";
 import { LandingHero } from "@/components/landing/landing-hero";
 import { MemoryRouter } from "react-router";
 import {
@@ -6,6 +6,8 @@ import {
     HERO_CTA,
     HERO_HOTSPOTS,
     HERO_HOUSE,
+    HERO_PERKS,
+    HERO_PERKS_LABEL,
     HERO_SUBTEXT,
     HERO_TAGLINE,
 } from "@/components/landing/constants/landing-hero-constants";
@@ -35,6 +37,11 @@ describe('LandingHero', () => {
 
     it('links "Explore our services" to the services section', () => {
         expect(screen.getByRole('link', { name: /explore our services/i })).toHaveAttribute('href', '#services');
+    });
+
+    it('lists every account perk with its text, in order', () => {
+        const perks = within(screen.getByRole('list', { name: HERO_PERKS_LABEL })).getAllByRole('listitem');
+        expect(perks.map((perk) => perk.textContent)).toEqual(HERO_PERKS.map(({ title, text }) => `${title} ${text}`));
     });
 
     it('links the tagline CTA to booking', () => {
