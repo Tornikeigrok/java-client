@@ -2,7 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { BOOKING_STATUS, BOOKINGS_COPY } from '@/components/dashboard/constants/dashboard-all-bookings-constants';
 import type { Booking, BookingRoom, BookingStatus } from '@/components/dashboard/hooks/use-book-visit';
-import { BOOK_LINK, DETAILS_COPY, EMPTY_COPY, INDEX_COPY, QUOTE_LINK_LABEL, VISIT_STEPS, VISITS_HEADING, VISITS_META, WEEK_COPY } from '@/components/visits/constants/visits-constants';
+import { BOOK_LINK, DETAILS_COPY, EMPTY_COPY, INDEX_COPY, QUOTE_LINK_LABEL, VISIT_STEPS, VISITS_HEADING, VISITS_META } from '@/components/visits/constants/visits-constants';
 import { Visits } from '@/components/visits/visits';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
 import { renderWithProviders } from '../utils/render';
@@ -54,8 +54,6 @@ const details = () => screen.getByRole('article');
 const openDate = () => details().querySelector('time')?.getAttribute('datetime');
 const steps = () => within(screen.getByRole('list', { name: DETAILS_COPY.progress })).getAllByRole('listitem');
 const quoteLink = () => within(details()).queryByRole('link', { name: new RegExp(`^${QUOTE_LINK_LABEL}`) });
-const weekDays = () => [...document.querySelectorAll<HTMLElement>('ol[aria-hidden="true"] > li')];
-const weekText = () => weekDays().map((day) => [...day.children].map(({ textContent }) => textContent).join(' '));
 
 beforeEach(() => {
     routes = {};
@@ -113,13 +111,12 @@ describe('Visits: loading, empty and failed', () => {
         expect(callsTo(fetchMock, BOOKINGS)).toEqual([['GET', undefined]]);
     });
 
-    it('invites a first booking when there are no visits, over the current week', async () => {
+    it('invites a first booking when there are no visits', async () => {
         renderVisits([200, []]);
         const invitation = within(await screen.findByRole('region', { name: EMPTY_COPY.title }));
 
         expect(invitation.getByText(EMPTY_COPY.body)).toBeInTheDocument();
-        expect(invitation.queryByText(WEEK_COPY.arrival)).not.toBeInTheDocument();
-        expect(weekText()).toEqual(['Sun 20', 'Mon 21', 'Tue 22', 'Today 23', 'Thu 24', 'Fri 25', 'Sat 26']);
+        expect(invitation.queryByText(DETAILS_COPY.arrival)).not.toBeInTheDocument();
         expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
         expect(screen.queryByRole('article')).not.toBeInTheDocument();
         expect(screen.queryByRole('status')).not.toBeInTheDocument();
@@ -213,8 +210,22 @@ describe('Visits: list', () => {
     it('crosses out the date of a cancelled visit only', async () => {
         await renderLoaded(pastBooking({ id: 1, date: '2026-12-02', status: 'CANCELLED' }), pastBooking({ id: 2 }));
 
-        expect(within(past()).getByText('2')).toHaveClass('line-through');
-        expect(within(past()).getByText('1')).not.toHaveClass('line-through');
+        const [cancelled, completed] = linksIn(past()).map((link) => within(link));
+        expect(cancelled.getByText('2')).toHaveClass('line-through');
+        expect(completed.getByText('1')).not.toHaveClass('line-through');
+    });
+
+    it('counts the visits in each group on screen, without changing what the group is called', async () => {
+        await renderLoaded(booking({ id: 1 }), booking({ id: 2 }), pastBooking({ id: 3 }));
+
+        expect(within(upcoming()).getByRole('heading')).toHaveTextContent(`${INDEX_COPY.upcoming.title}2`);
+        expect(within(upcoming()).getByRole('heading')).toHaveAccessibleName(INDEX_COPY.upcoming.title);
+        expect(within(past()).getByRole('heading')).toHaveTextContent(`${INDEX_COPY.past.title}1`);
+    });
+
+    it('shows no count for an empty group', async () => {
+        await renderLoaded(booking());
+        expect(within(past()).getByRole('heading').textContent).toBe(INDEX_COPY.past.title);
     });
 });
 
@@ -300,7 +311,7 @@ describe('Visits: details', () => {
     ])('gives the arrival time for %s', async (time, text) => {
         await renderLoaded(booking({ time }));
 
-        expect(within(details()).getByText(WEEK_COPY.arrival)).toBeInTheDocument();
+        expect(within(details()).getByText(DETAILS_COPY.arrival)).toBeInTheDocument();
         expect(within(details()).getByText(text)).toBeInTheDocument();
     });
 
@@ -316,6 +327,19 @@ describe('Visits: details', () => {
         expect(document.querySelector('main img')).not.toBeInTheDocument();
     });
 
+    it.each([
+        ['CANCELLED', true],
+        ['COMPLETED', false],
+    ] as const)('crosses out the date of a %s visit: %s', async (status, crossed) => {
+        await renderLoaded(pastBooking({ status }));
+        expect(details().querySelector('time')!.classList.contains('line-through')).toBe(crossed);
+    });
+
+    it('still gives the arrival time of a past visit', async () => {
+        await renderLoaded(pastBooking());
+        expect(within(details()).getByText('1:00 pm')).toBeInTheDocument();
+    });
+
     it("repeats the customer's note", async () => {
         await renderLoaded(booking({ customerNote: 'Please leave the desk as it is.' }));
 
@@ -329,31 +353,76 @@ describe('Visits: details', () => {
     });
 });
 
-describe('Visits: week', () => {
-    it('shows the week of the visit, across a new year', async () => {
-        await renderLoaded(booking({ date: '2027-01-02' }));
-        expect(weekText()).toEqual(['Sun 27', 'Mon 28', 'Tue 29', 'Wed 30', 'Thu 31', 'Fri 1', 'Sat 2']);
+describe('Visits: room photos', () => {
+    const roomButton = (name: string) => within(details()).getByRole('button', { name: new RegExp(`^${name} `) });
+    const photos = () => within(details()).queryAllByRole<HTMLImageElement>('img');
+
+    it('starts closed, and opens every photo of the room that is clicked', async () => {
+        await renderLoaded(booking({ rooms: [room('Kitchen', 3), room('Pantry', 1)] }));
+        expect(roomButton('Kitchen')).toHaveAccessibleName('Kitchen 3 photos');
+        expect(roomButton('Kitchen')).toHaveAttribute('aria-expanded', 'false');
+
+        await userEvent.click(roomButton('Kitchen'));
+
+        expect(roomButton('Kitchen')).toHaveAttribute('aria-expanded', 'true');
+        expect(roomButton('Pantry')).toHaveAttribute('aria-expanded', 'false');
+        expect(photos().map(({ src, alt }) => [src, alt])).toEqual([1, 2, 3].map((n) => [`https://photos.test/Kitchen-${n}`, DETAILS_COPY.photoAlt('Kitchen', n)]));
     });
 
-    it('points out today when it is in the same week', async () => {
-        await renderLoaded(booking({ date: '2026-12-25' }));
-        expect(weekText()).toEqual(['Sun 20', 'Mon 21', 'Tue 22', 'Today 23', 'Thu 24', 'Fri 25', 'Sat 26']);
+    it('closes on a second click, and leaves the other rooms open', async () => {
+        await renderLoaded(booking({ rooms: [room('Kitchen', 1), room('Pantry', 1)] }));
+        await userEvent.click(roomButton('Kitchen'));
+        await userEvent.click(roomButton('Pantry'));
+        expect(photos()).toHaveLength(2);
+
+        await userEvent.click(roomButton('Kitchen'));
+        expect(photos().map(({ alt }) => alt)).toEqual([DETAILS_COPY.photoAlt('Pantry', 1)]);
     });
 
-    it.each<[BookingStatus, string]>([
-        ['REQUESTED', 'ring-[#C9963F]'],
-        ['CONFIRMED', 'bg-[#4E5D41]'],
-        ['COMPLETED', 'bg-[#4E5D41]'],
-        ['CANCELLED', 'line-through'],
-    ])('marks only the day of a %s visit', async (status, mark) => {
-        await renderLoaded(booking({ status }));
-        expect(weekDays().map((day) => day.classList.contains(mark))).toEqual([false, true, false, false, false, false, false]);
+    it('works from the keyboard', async () => {
+        await renderLoaded(booking());
+        act(() => roomButton('Kitchen').focus());
+        await userEvent.keyboard('{Enter}');
+        expect(photos()).toHaveLength(2);
+
+        await userEvent.keyboard(' ');
+        expect(photos()).toEqual([]);
     });
 
-    it('follows the visit that is opened', async () => {
+    it('offers nothing to open for a room without photos', async () => {
+        await renderLoaded(booking({ rooms: [room('Attic', 0)] }));
+
+        expect(within(details()).getByText('Attic')).toBeInTheDocument();
+        expect(within(details()).queryByRole('button')).not.toBeInTheDocument();
+    });
+
+    it('ties each button to its own photos, even for two rooms with one name', async () => {
+        await renderLoaded(booking({ rooms: [room('Bedroom', 1), room('Bedroom', 2)] }));
+        const buttons = within(details()).getAllByRole('button');
+        expect(buttons[0]).not.toHaveAttribute('aria-controls');
+
+        for (const button of buttons) await userEvent.click(button);
+
+        const lists = buttons.map((button) => document.getElementById(button.getAttribute('aria-controls')!));
+        expect(lists.map((list) => list?.querySelectorAll('img').length)).toEqual([1, 2]);
+    });
+
+    it('opens the next visit with its rooms closed', async () => {
         await renderLoaded(booking({ id: 1 }), pastBooking({ id: 2 }));
+        await userEvent.click(roomButton('Kitchen'));
         await userEvent.click(linksIn(past())[0]);
-        expect(weekText()).toEqual(['Sun 29', 'Mon 30', 'Tue 1', 'Wed 2', 'Thu 3', 'Fri 4', 'Sat 5']);
+
+        expect(roomButton('Kitchen')).toHaveAttribute('aria-expanded', 'false');
+        expect(photos()).toEqual([]);
+    });
+
+    it('keeps the photos open when the visits refresh', async () => {
+        const { client } = await renderLoaded(booking());
+        await userEvent.click(roomButton('Kitchen'));
+        await refreshWith(client, [200, [booking({ quoteStatus: 'SENT' })]]);
+
+        await waitFor(() => expect(quoteLink()).toBeInTheDocument());
+        expect(photos()).toHaveLength(2);
     });
 });
 
@@ -382,6 +451,16 @@ describe('Visits: progress', () => {
 
         expect(doneSteps()).toEqual([0]);
         expect(checkedSteps()).toEqual([0]);
+    });
+
+    // Regression: the status was easy to say twice, above the steps and in them.
+    it.each([
+        ['REQUESTED', { status: 'REQUESTED' }],
+        ['QUOTED', { status: 'REQUESTED', quoteStatus: 'SENT' }],
+        ['EXPIRED', { status: 'REQUESTED', quoteStatus: 'EXPIRED' }],
+    ] as const)('says where a %s visit stands only once in the details', async (key, changes) => {
+        await renderLoaded(booking(changes));
+        expect(within(details()).getAllByText(VISIT_STEPS[key].titles[1])).toHaveLength(1);
     });
 
     it('checks off every step once confirmed', async () => {
