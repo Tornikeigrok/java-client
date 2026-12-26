@@ -37,3 +37,28 @@ export const otherReasonValidation = z.object({
 
 export type otherReasonValidationSchema = z.infer<typeof otherReasonValidation>;
 
+
+
+const tidy = (value: string) => value.normalize('NFC').replace(/’/g, "'").replace(/\s+/g, ' ').trim();
+const PO_BOX = /^(p\.? ?o\.? ?box|post office box)(?![\p{L}\d])/iu;
+const PLAIN_TEXT = 'Please use only letters, numbers and simple punctuation.';
+
+export const addressValidation = z.object({
+    street: z.string().overwrite(tidy)
+        .min(1, 'Please enter your street address.')
+        .max(100, 'Your street must be 100 characters or fewer.')
+        .refine((street) => !PO_BOX.test(street), 'We visit in person, so we need a street address, not a PO box.')
+        .refine((street) => !street || (/\d/.test(street) && /\p{L}/u.test(street)), 'Please include the house number and street name.')
+        .regex(/^([\p{L}\d][\p{L}\d .,'#/&-]*)?$/u, PLAIN_TEXT),
+    unit: z.string().overwrite(tidy)
+        .max(20, 'Your unit must be 20 characters or fewer.')
+        .regex(/^([\p{L}\d#][\p{L}\d .#/&-]*)?$/u, PLAIN_TEXT),
+    city: z.string().overwrite(tidy)
+        .min(1, 'Please enter your city.')
+        .max(100, 'Your city must be 100 characters or fewer.')
+        .regex(/^(\p{L}[\p{L} .'-]*)?$/u, 'Please enter the city name only.'),
+    state: z.string().min(1, 'Please choose your state.'),
+    zip: z.string().overwrite(tidy).regex(/^(?!00000)\d{5}(-\d{4})?$/, 'Please enter a 5-digit ZIP code.'),
+});
+
+export type AddressValidationType = z.infer<typeof addressValidation>;
