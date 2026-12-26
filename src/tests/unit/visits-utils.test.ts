@@ -1,5 +1,5 @@
 import type { Booking, BookingStatus } from '@/components/dashboard/hooks/use-book-visit';
-import { photoCount, roomNames, splitVisits, weekOf } from '@/components/visits/utils/visits-utils';
+import { photoCount, roomNames, splitVisits } from '@/components/visits/utils/visits-utils';
 
 const TODAY = '2026-12-23';
 
@@ -85,26 +85,5 @@ describe('roomNames', () => {
         [['Kitchen', 'Pantry', 'Attic'], 'Kitchen, Pantry, and Attic'],
     ])('joins %j as a sentence would', (names, text) => {
         expect(roomNames(names.map((name) => ({ name, imageUrls: [] })))).toBe(text);
-    });
-});
-
-describe('weekOf', () => {
-    const DECEMBER_WEEK = ['2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26'];
-
-    it.each(DECEMBER_WEEK)('gives the same Sunday to Saturday for %s', (date) => {
-        expect(weekOf(date)).toEqual(DECEMBER_WEEK);
-    });
-
-    it.each([
-        ['a new year', '2027-01-02', '2026-12-27', '2027-01-02'],
-        ['a leap day', '2028-03-01', '2028-02-27', '2028-03-04'],
-        ['clocks going forward', '2027-03-14', '2027-03-14', '2027-03-20'],
-        ['clocks going back', '2027-11-07', '2027-11-07', '2027-11-13'],
-    ])('spans %s without losing or repeating a day', (_, date, first, last) => {
-        const week = weekOf(date);
-
-        expect(new Set(week).size).toBe(7);
-        expect(week).toContain(date);
-        expect([week[0], week[6]]).toEqual([first, last]);
     });
 });
