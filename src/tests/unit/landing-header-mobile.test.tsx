@@ -32,8 +32,8 @@ describe('LandingHeader (mobile)', () => {
         expect(screen.getByRole('link', { name: `${BRAND_NAME} home` })).toHaveAttribute('href', '/');
     });
 
-    it('shows a Book link to /book', () => {
-        expect(screen.getByRole('link', { name: 'Book' })).toHaveAttribute('href', '/book');
+    it('sends the Book link to sign in', () => {
+        expect(screen.getByRole('link', { name: 'Book' })).toHaveAttribute('href', '/signin');
     });
 
     it('hides the desktop nav', () => {
@@ -59,7 +59,7 @@ describe('LandingHeader (mobile)', () => {
         const { menu } = await openMenu();
 
         expect(menu.getByRole('menuitem', { name: 'Log in' })).toHaveAttribute('href', '/signin');
-        expect(menu.getByRole('menuitem', { name: 'Book a visit' })).toHaveAttribute('href', '/book');
+        expect(menu.getByRole('menuitem', { name: 'Book a visit' })).toHaveAttribute('href', '/signin');
     });
 
     it('closes the menu on Escape', async () => {
