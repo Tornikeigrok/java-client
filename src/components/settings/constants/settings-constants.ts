@@ -11,6 +11,7 @@ export const SETTINGS_ROWS = {
   profile: { title: 'Profile', description: 'How your organizer knows you.' },
   points: { title: 'Points', description: 'Every visit counts toward a free one.' },
   verification: { title: 'Email verification', description: 'Needed before you book a visit.' },
+  address: { title: 'Address', description: 'Where your organizer visits.' },
   session: { title: 'Session', description: 'Where you’re signed in.' },
 };
 
