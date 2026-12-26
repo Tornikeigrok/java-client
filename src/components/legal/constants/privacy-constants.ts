@@ -1,0 +1,126 @@
+import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
+import { LEGAL_COMPANY, LEGAL_EMAIL, type LegalDocument } from './legal-constants';
+
+export const PRIVACY: LegalDocument = {
+  meta: {
+    title: `Privacy Policy | ${BRAND_NAME}`,
+    description: `What ${BRAND_NAME} collects when you book a home organizing visit, how we use your details and room photos, and the choices you have.`,
+  },
+  title: 'Privacy',
+  accent: 'policy.',
+  intro: `You let us into your home, so we’re careful with what we learn about it. This policy explains what ${LEGAL_COMPANY} (“${BRAND_NAME}”, “we”, “us”) collects, why, and the choices you have.`,
+  summary: [
+    'We collect what we need to quote, plan and carry out your visit.',
+    'Your room photos are for your quote and your visit, not for our marketing.',
+    'We don’t sell your personal information.',
+    'You can ask to see, correct or delete your information.',
+  ],
+  sections: [
+    {
+      id: 'collect',
+      title: 'What we collect',
+      body: [
+        'Information you give us:',
+        [
+          'Account details: your name, email address and password',
+          'Your home address, so your organizer knows where to go',
+          'Booking details: rooms, dates, times and any notes you leave',
+          'Photos of the rooms you want organized',
+          'Your answers to quotes, and messages you send us',
+        ],
+        'We also keep a record of your visits, quotes and points. When you use our website, our systems may receive basic technical information, such as your IP address and browser type.',
+      ],
+    },
+    {
+      id: 'use',
+      title: 'How we use it',
+      body: [
+        'We use your information to:',
+        [
+          'Work out your price from your rooms, how disorganized they are and the time they’ll take',
+          'Plan, confirm and carry out your visits',
+          'Run your account and points',
+          'Send you codes, quotes and updates about your visits',
+          'Answer your questions and solve problems',
+          'Prevent fraud and keep the service secure',
+          'Meet our legal, tax and accounting duties',
+        ],
+      ],
+    },
+    {
+      id: 'photos',
+      title: 'Photos of your home',
+      body: [
+        'We use your room photos to prepare your quote and plan your visit. Only the people who need them for that work, and the providers that store them for us, have access.',
+        'We won’t use your photos in advertising, on social media or on our website unless you give us separate permission.',
+        'Before you take a photo, please move anything private out of view, such as documents, medication or pictures of other people.',
+      ],
+    },
+    {
+      id: 'share',
+      title: 'Who we share it with',
+      body: [
+        'We don’t sell your personal information, and we don’t share it for targeted advertising. We share it only with:',
+        [
+          'The organizer and team members working on your visit',
+          'Companies that help us run the service, such as hosting, photo storage, email and payment providers',
+          'Authorities or advisers, when the law requires it or to protect someone’s safety or rights',
+          'A new owner, if our business is sold or merged, under the promises in this policy',
+        ],
+      ],
+    },
+    {
+      id: 'cookies',
+      title: 'Cookies and browser storage',
+      body: [
+        'We use a cookie to keep you signed in. We also store small details in your browser to make features work, such as how long to wait after too many code attempts.',
+        'We don’t use advertising or analytics cookies. If that changes, we’ll update this policy and ask for your consent where the law requires it.',
+      ],
+    },
+    {
+      id: 'keep',
+      title: 'How long we keep it',
+      body: [
+        'We keep your account details while your account is open. We keep room photos for up to [90 days] after your visit, or after a request that didn’t go ahead.',
+        'We keep booking and payment records for [7 years], or as long as tax and accounting law requires.',
+      ],
+    },
+    {
+      id: 'security',
+      title: 'How we protect it',
+      body: [
+        'We use reasonable technical and organizational measures to protect your information, and we limit who can see it. No system is completely secure, so please use a strong password that you don’t use anywhere else.',
+        'If a breach affects your information, we’ll notify you as the law requires.',
+      ],
+    },
+    {
+      id: 'choices',
+      title: 'Your choices and rights',
+      body: [
+        'Depending on where you live, you may have the right to:',
+        [
+          'See the information we hold about you, and get a copy',
+          'Correct anything that’s wrong',
+          'Ask us to delete your information or close your account',
+          'Object to or limit some uses',
+        ],
+        `To make a request, email ${LEGAL_EMAIL}. We may need to confirm it’s you, and we’ll reply within the time the law sets. We won’t treat you differently for asking. Some records, such as invoices, may have to be kept by law.`,
+      ],
+    },
+    {
+      id: 'children',
+      title: 'Children',
+      body: ['Our service is for adults. We don’t knowingly collect information from children under 13. If you think a child has given us information, tell us and we’ll delete it.'],
+    },
+    {
+      id: 'updates',
+      title: 'Changes to this policy',
+      body: ['We may update this policy. The date at the top shows the latest version, and we’ll let you know about important changes.'],
+    },
+    {
+      id: 'contact',
+      title: 'Who we are',
+      body: [`${LEGAL_COMPANY}, [business mailing address], is responsible for your information. For any privacy question, email ${LEGAL_EMAIL}.`],
+    },
+  ],
+};
