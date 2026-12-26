@@ -2,6 +2,7 @@ import { Routes, Route, useLocation } from "react-router";
 import { LandingPage } from "./pages/landing-page";
 import React, { lazy } from "react";
 import { RequireAuth } from "./components/auth/require-auth";
+import { RequireBookingReady } from "./components/dashboard/components/require-booking-ready";
 import { useLayoutEffect } from "react";
 import { useNavigationType } from "react-router";
 import { Toaster } from "./ui/toaster";
@@ -58,8 +59,10 @@ function App() {
           <Route path="/dashboard/settings" element={<Settings />} />
           <Route path="/dashboard/quotes/:quoteId" element={<Quotes />}/>
           <Route path="/dashboard/quotes/booking/:bookingId" element={<Quotes />} />
-          <Route path="/dashboard/room-selection" element={<DashboardRoomSelection />} />
-          <Route path="/dashboard/upload-pictures" element={<DashboardPhotosUpload />} />
+          <Route element={<RequireBookingReady />}>
+            <Route path="/dashboard/room-selection" element={<DashboardRoomSelection />} />
+            <Route path="/dashboard/upload-pictures" element={<DashboardPhotosUpload />} />
+          </Route>
           <Route path="/dashboard/visits" element={<Visits />} />
         </Route>
        </Route>
