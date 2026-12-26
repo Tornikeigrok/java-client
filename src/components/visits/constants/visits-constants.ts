@@ -1,3 +1,4 @@
+import { DEPOSIT } from '@/constants/deposit';
 import { CALENDAR_ID, DASHBOARD_HOME_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
 
@@ -34,9 +35,9 @@ export const DETAILS_COPY = {
 
 export const VISIT_STEPS = {
   REQUESTED: { titles: ['Request sent', 'Waiting for quote', 'Visit confirmed'], body: 'Our team is looking over your photos. Your time is held.' },
-  QUOTED: { titles: ['Request sent', 'Quote ready', 'Visit confirmed'], body: 'See your price, then accept or decline.' },
+  QUOTED: { titles: ['Request sent', 'Quote ready', 'Visit confirmed'], body: `See your price, then accept it with a ${DEPOSIT} deposit or decline.` },
   EXPIRED: { titles: ['Request sent', 'Quote expired', 'Visit confirmed'], body: 'It wasn’t answered in time. If you’d still like the visit, contact us.' },
-  CONFIRMED: { titles: ['Request sent', 'Quote accepted', 'Visit confirmed'], body: 'The time is yours. No need to tidy before we arrive.' },
+  CONFIRMED: { titles: ['Request sent', 'Quote accepted', 'Visit confirmed'], body: 'Your deposit is paid, and the time is yours. No need to tidy before we arrive.' },
 };
 
 export const EMPTY_COPY = {
