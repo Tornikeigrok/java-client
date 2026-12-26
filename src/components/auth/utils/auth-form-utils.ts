@@ -8,8 +8,8 @@ export const INPUT =
 // in red on an error. The label and input leave no gap, so a click above the line focuses the field. The show-password icon
 // ends flush with the line.
 export const ROW =
-  "group/row relative border-b border-[#1C1A17]/25 transition-colors duration-300 hover:border-[#1C1A17]/60 after:pointer-events-none after:absolute after:inset-x-0 after:-bottom-px after:h-[1.5px] after:origin-left after:scale-x-0 after:bg-[#5E6E4F] after:content-[''] motion-safe:after:transition-transform motion-safe:after:duration-500 motion-safe:after:ease-[cubic-bezier(0.16,1,0.3,1)] has-[input:focus]:after:scale-x-100 has-[input[aria-invalid=true]]:after:scale-x-100 has-[input[aria-invalid=true]]:after:bg-[#B4432F] [&_button]:-right-[11px]";
-export const ROW_LABEL = 'block flex-1 cursor-text text-[13px] text-[#6F685D] transition-colors duration-300 group-has-[input:focus]/row:text-[#5E6E4F]';
+  "group/row relative border-b border-[#1C1A17]/25 transition-colors duration-300 hover:border-[#1C1A17]/60 after:pointer-events-none after:absolute after:inset-x-0 after:-bottom-px after:h-[1.5px] after:origin-left after:scale-x-0 after:bg-[#5E6E4F] after:content-[''] motion-safe:after:transition-transform motion-safe:after:duration-500 motion-safe:after:ease-[cubic-bezier(0.16,1,0.3,1)] has-[:is(input,select):focus]:after:scale-x-100 has-[:is(input,select)[aria-invalid=true]]:after:scale-x-100 has-[:is(input,select)[aria-invalid=true]]:after:bg-[#B4432F] [&_button]:-right-[11px]";
+export const ROW_LABEL = 'block flex-1 cursor-text text-[13px] text-[#6F685D] transition-colors duration-300 group-has-[:is(input,select):focus]/row:text-[#5E6E4F]';
 export const ROW_INPUT =
   'peer block w-full bg-transparent pt-1.5 pb-3 text-[19px] leading-7 tracking-[-0.015em] text-[#1C1A17] placeholder:text-[#A39C90] outline-none autofill:shadow-[inset_0_0_0_100px_#FBFAF7]';
 export const FIELD = 'flex flex-col gap-2 motion-safe:animate-item-in';
