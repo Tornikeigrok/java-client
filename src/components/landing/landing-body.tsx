@@ -99,7 +99,7 @@ function Services() {
           aria-hidden='true'
         />
 
-        <ul className='relative grid divide-y divide-[#1C1A17]/12 lg:grid-cols-3 lg:divide-x lg:divide-y-0'>
+        <ul className='relative grid divide-y divide-[#1C1A17]/12 lg:grid-cols-3 lg:divide-y-0'>
           {SERVICES.map((service, i) => {
             const isActive = i === active;
             return (
@@ -109,8 +109,15 @@ function Services() {
                 data-active={isActive}
                 onPointerEnter={() => setActive(i)}
                 onFocus={() => setActive(i)}
-                className={`flex flex-col py-10 lg:px-8 ${service.featured ? 'max-lg:-mx-6 max-lg:rounded-[24px] max-lg:bg-[#E6E7D7] max-lg:px-6' : ''}`}
+                className={`relative flex flex-col py-10 lg:px-8 ${SERVICES[i + 1]?.featured ? 'max-lg:border-b-0' : ''} ${service.featured ? 'max-lg:-mx-6 max-lg:rounded-[24px] max-lg:bg-[#E6E7D7] max-lg:px-6' : ''}`}
               >
+                {i > 0 && (
+                  <span
+                    data-divider
+                    className={`absolute inset-y-0 left-0 hidden w-px bg-[#1C1A17]/12 transition-opacity duration-300 lg:block ${isActive || i - 1 === active ? 'opacity-0' : ''}`}
+                    aria-hidden='true'
+                  />
+                )}
                 <div className='flex items-start justify-between gap-4'>
                   <span className='text-[13px] font-medium text-[#7A7368] tabular-nums'>{String(i + 1).padStart(2, '0')}</span>
                   <div className='flex flex-col items-end gap-2'>
@@ -131,12 +138,10 @@ function Services() {
                   ))}
                 </ul>
 
-                <div className='mt-auto flex items-center gap-4 border-t border-[#1C1A17]/12 pt-5 text-[15px]'>
+                <div className='mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#1C1A17]/12 pt-5 text-[15px]'>
                   <span className='text-[22px] font-medium tracking-[-0.02em] text-[#1C1A17]'>{service.price}</span>
-                  <span className='h-5 w-px bg-[#1C1A17]/15' aria-hidden='true' />
-                  <span className='text-[#5E6E4F]'>{service.duration}</span>
-                  <Link to='/signin' aria-label={`Book a visit for ${service.name}`} className='group ml-auto inline-flex items-center gap-1.5 text-[#1C1A17]'>
-                    Book a visit
+                  <Link to='/signin' aria-label={`Get a quote for ${service.name}`} className='group ml-auto inline-flex items-center gap-1.5 text-[#1C1A17]'>
+                    Get a quote
                     <ArrowIcon />
                   </Link>
                 </div>
@@ -213,7 +218,7 @@ function RoomChecklist() {
                 />
                 <span
                   className={`ml-4 text-[48px] leading-none tracking-[-0.045em] transition-[color,translate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-focus-visible:underline sm:text-[64px] lg:text-[76px] ${
-                    on ? 'font-medium text-[#1C1A17]' : '-translate-x-6 text-[#1C1A17]/25 group-hover:text-[#1C1A17]/55'
+                    on ? 'font-medium text-[#5E6E4F]' : '-translate-x-6 text-[#1C1A17]/25 group-hover:text-[#1C1A17]/55'
                   }`}
                 >
                   {r.name}
@@ -225,7 +230,7 @@ function RoomChecklist() {
                   →
                 </span>
                 <span
-                  className={`ml-6 hidden h-px flex-1 origin-left bg-[#5E6E4F] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] lg:block ${on ? 'scale-x-100' : 'scale-x-0'}`}
+                  className={`ml-6 hidden h-0.5 flex-1 origin-left bg-[#5E6E4F] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] lg:block ${on ? 'scale-x-100' : 'scale-x-0'}`}
                   aria-hidden='true'
                 />
               </button>
@@ -241,9 +246,9 @@ function RoomChecklist() {
               role='tabpanel'
               aria-labelledby={`room-tab-${i}`}
               hidden={i !== active}
-              className='border-y border-[#1C1A17]/12 py-8 lg:border-l lg:py-10 lg:pl-10'
+              className='border-t-2 border-[#5E6E4F] bg-[#E9EDE2] px-6 py-8 lg:border-t-0 lg:border-l-2 lg:py-10 lg:pr-6 lg:pl-10'
             >
-              <div className='grid gap-10 sm:grid-cols-2'>
+              <div className='grid gap-10 sm:grid-cols-2 sm:gap-8'>
                 {(['edit', 'order'] as const).map((phase, p) => (
                   <div key={phase}>
                     <h3 className='text-[12px] font-semibold tracking-[0.18em] text-[#5E6E4F] uppercase'>{ROOM_PHASES[phase]}</h3>
