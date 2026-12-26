@@ -1,5 +1,5 @@
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
-import { LEGAL_COMPANY, LEGAL_EMAIL, type LegalDocument } from './legal-constants';
+import { LEGAL_EMAIL, type LegalDocument } from './legal-constants';
 
 export const TERMS: LegalDocument = {
   meta: {
@@ -8,7 +8,7 @@ export const TERMS: LegalDocument = {
   },
   title: 'Terms of',
   accent: 'service.',
-  intro: `These terms are the agreement between you and ${LEGAL_COMPANY} (“${BRAND_NAME}”, “we”, “us”) when you use our website or book a home organizing visit.`,
+  intro: `These terms are the agreement between you and ${BRAND_NAME} (“we”, “us”) when you use our website or book a home organizing visit.`,
   summary: [
     'We organize homes. We don’t clean them, and we don’t move them.',
     'Your price depends on your rooms, how disorganized they are and how long the work will take.',
