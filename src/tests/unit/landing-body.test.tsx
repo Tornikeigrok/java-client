@@ -54,9 +54,9 @@ describe('LandingBody: services', () => {
         }
     });
 
-    it('gives every service a booking link to /book named after the service', () => {
+    it('gives every service a booking link to sign in, named after the service', () => {
         for (const service of SERVICES) {
-            expect(within(card(service.name)).getByRole('link', { name: `Book a visit for ${service.name}` })).toHaveAttribute('href', '/book');
+            expect(within(card(service.name)).getByRole('link', { name: `Book a visit for ${service.name}` })).toHaveAttribute('href', '/signin');
         }
     });
 
@@ -96,7 +96,7 @@ describe('LandingBody: how it works', () => {
 
     it('is a region named by its heading, with a booking link', () => {
         const region = within(screen.getByRole('region', { name: /simple by design/i }));
-        expect(region.getByRole('link', { name: /plan your visit/i })).toHaveAttribute('href', '/book');
+        expect(region.getByRole('link', { name: /plan your visit/i })).toHaveAttribute('href', '/signin');
     });
 });
 
