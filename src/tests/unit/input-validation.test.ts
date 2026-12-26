@@ -1,4 +1,5 @@
-import { addressValidation, loginValidation, otherReasonValidation, registerValidation } from '@/lib/utils/input-validation';
+import { MAX_FEEDBACK_LENGTH } from '@/components/dashboard/constants/dashboard-feedback-constants';
+import { addressValidation, feedbackValidation, loginValidation, otherReasonValidation, registerValidation } from '@/lib/utils/input-validation';
 
 // Returns the first error message per field, or {} when the input is valid.
 const fieldErrors = (result: { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } }) =>
@@ -85,6 +86,29 @@ describe('otherReasonValidation', () => {
     it('allows 500 characters and no more', () => {
         expect(otherReasonValidation.safeParse({ reason: 'a'.repeat(500) }).success).toBe(true);
         expect(fieldErrors(otherReasonValidation.safeParse({ reason: 'a'.repeat(501) }))).toEqual({ reason: 'Reason cannot exceed 500 characters' });
+    });
+});
+
+describe('feedbackValidation', () => {
+    const valid = { stars: '5', feedback: 'Loved it' };
+
+    it('trims the message', () => {
+        expect(feedbackValidation.parse({ ...valid, feedback: '  Loved it ' })).toEqual(valid);
+    });
+
+    it.each([null, undefined, '', '0', '6', '4.5'])('rejects %j as a rating', (stars) => {
+        expect(fieldErrors(feedbackValidation.safeParse({ ...valid, stars }))).toEqual({ stars: 'Please choose a rating.' });
+    });
+
+    it.each(['', '   '])('rejects %j as a message', (feedback) => {
+        expect(fieldErrors(feedbackValidation.safeParse({ ...valid, feedback }))).toEqual({ feedback: 'Please write a few words.' });
+    });
+
+    it('allows as many characters as the message box, and no more', () => {
+        expect(feedbackValidation.safeParse({ ...valid, feedback: 'a'.repeat(MAX_FEEDBACK_LENGTH) }).success).toBe(true);
+        expect(fieldErrors(feedbackValidation.safeParse({ ...valid, feedback: 'a'.repeat(MAX_FEEDBACK_LENGTH + 1) }))).toEqual({
+            feedback: 'Your feedback must be 1000 characters or fewer.',
+        });
     });
 });
 
