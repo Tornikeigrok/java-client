@@ -1,3 +1,5 @@
+import { DEPOSIT } from '@/constants/deposit';
+
 export const HERO_SUBTEXT = 'Professional in-home organizing for a calmer, more functional home.';
 export const HERO_TAGLINE = { title: 'A little more room for', accent: 'life.' };
 export const HERO_CTA = { label: 'Plan your visit', to: '/signin' };
@@ -11,7 +13,7 @@ export const HERO_WELCOME = {
 export const HERO_PERKS_LABEL = 'What you get with an account';
 export const HERO_PERKS = [
   { title: 'Quote in 48 hours', text: 'Send a photo or two of each room. We price it from those.' },
-  { title: 'Your time is held', text: 'The slot stays yours while you wait. Accept the quote to confirm.' },
+  { title: 'Your time is held', text: `The slot stays yours while you wait. Accept with a ${DEPOSIT} deposit to confirm.` },
   { title: 'Earn a free visit', text: 'Every visit adds points. Collect enough and the next one’s on us.' },
 ];
 
