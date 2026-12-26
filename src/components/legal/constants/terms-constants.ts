@@ -1,10 +1,11 @@
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
+import { DEPOSIT } from '@/constants/deposit';
 import { LEGAL_EMAIL, type LegalDocument } from './legal-constants';
 
 export const TERMS: LegalDocument = {
   meta: {
     title: `Terms of Service | ${BRAND_NAME}`,
-    description: `The terms for booking a home organizing visit with ${BRAND_NAME}: what we do, how quotes and prices work, cancellations and your belongings.`,
+    description: `The terms for booking a home organizing visit with ${BRAND_NAME}: prices, quotes, the ${DEPOSIT} deposit, cancellations and your belongings.`,
   },
   title: 'Terms of',
   accent: 'service.',
@@ -12,7 +13,7 @@ export const TERMS: LegalDocument = {
   summary: [
     'We organize homes. We don’t clean them, and we don’t move them.',
     'Your price depends on your rooms, how disorganized they are and how long the work will take.',
-    'You see your price in a quote first. Nothing is confirmed until you accept it.',
+    `You see your price in a quote first. Nothing is confirmed until you accept it and pay a ${DEPOSIT} deposit.`,
     'Nothing leaves your home without your OK.',
   ],
   sections: [
@@ -66,7 +67,7 @@ export const TERMS: LegalDocument = {
       title: 'Requests and quotes',
       body: [
         'To request a visit, you choose a time and your rooms, and send us photos. We review them and aim to send your quote within 48 hours.',
-        'Your visit is confirmed only when you accept the quote. Each quote shows the date to accept it by. After that date it expires, and the time may go to someone else.',
+        'Your visit is confirmed only when you accept the quote and pay the deposit. Each quote shows the date to accept it by. After that date it expires, and the time may go to someone else.',
         'We base the quote on your photos and notes, so please show each room as it is. If a room is very different when we arrive, or you ask for more work, we’ll explain any change in price or time first. We won’t do extra work or charge more unless you agree.',
       ],
     },
@@ -74,7 +75,8 @@ export const TERMS: LegalDocument = {
       id: 'payment',
       title: 'Payment',
       body: [
-        'You agree to pay the total in the quote you accepted, plus any extra work or items you approved. Payment is due [when the visit is complete], by [accepted payment methods].',
+        `To accept a quote, you pay a deposit of ${DEPOSIT} of its total by card. The deposit counts toward your total; it isn’t an extra charge. Card payments are handled by Stripe, our payment provider.`,
+        'You agree to pay the total in the quote you accepted, plus any extra work or items you approved. The balance left after your deposit is due [when the visit is complete], by [accepted payment methods].',
         'Containers and other products are not included unless your quote says so. If something new would help, we’ll tell you the price first and buy it only with your OK.',
       ],
     },
@@ -82,8 +84,8 @@ export const TERMS: LegalDocument = {
       id: 'changes',
       title: 'Rescheduling and cancellations',
       body: [
-        'You can reschedule or cancel for free up to [24 hours] before your visit. If you cancel later than that, or we can’t get in at the agreed time, we may charge [late cancellation fee].',
-        'If we need to move or cancel your visit, we’ll tell you as soon as we can and offer another time. If you’ve already paid and no other time works, we’ll refund you for that visit.',
+        'You can reschedule or cancel for free up to [24 hours] before your visit. If you cancel in that time, we’ll refund your deposit in full. If you cancel later than that, or we can’t get in at the agreed time, we may charge [late cancellation fee].',
+        'If we need to move or cancel your visit, we’ll tell you as soon as we can and offer another time. If no other time works, we’ll refund your deposit and anything else you’ve paid for that visit.',
       ],
     },
     {
