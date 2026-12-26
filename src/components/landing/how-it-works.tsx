@@ -1,8 +1,10 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import { m, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react';
 import { ArrowPillLink } from './utils/arrow-pill-link';
+import { StepDrawing } from './utils/step-drawing';
 import { FADE_UP, IN_VIEW, STAGGER, STEPS, STEPS_HEADING, STEP_RISE_PX } from './constants/landing-body-constants';
 import { HERO_CTA } from './constants/landing-hero-constants';
+import { STEP_SCENES } from './constants/landing-steps-constants';
 
 // The route is five straight segments: tread, riser down, tread, riser up, tread. Each draws over its share of the
 // scroll, weighted by its rough on-screen length (a tread is a third of the row, a riser is STEP_RISE_PX tall).
@@ -69,7 +71,7 @@ export function HowItWorks() {
           </m.p>
         </m.div>
 
-        <div ref={routeRef} className='relative mt-16 md:mt-24'>
+        <div ref={routeRef} className='relative mt-16 md:mt-40'>
           <div className='pointer-events-none absolute inset-0 hidden md:block' aria-hidden='true'>
             {SEGMENTS.map((_, i) => (
               <Segment key={i} progress={progress} index={i} />
@@ -101,13 +103,20 @@ export function HowItWorks() {
                     <h3 className='mt-4 text-[32px] leading-[1] font-medium tracking-[-0.04em] text-[#1C1A17] lg:text-[40px]'>{step.title}</h3>
                     <p className='mt-4 max-w-xs text-[16px] leading-relaxed text-[#2E2B26]'>{step.body}</p>
                   </div>
+
+                  {/* Desktop: stands on this step's tread. Mobile: below the text, on a short floor line of its own. */}
+                  <StepDrawing
+                    scene={STEP_SCENES[i]}
+                    on={on}
+                    className='mt-8 border-b border-[#1C1A17]/25 md:absolute md:right-10 md:bottom-[calc(100%-var(--rise,0px))] md:mt-0 md:border-b-0'
+                  />
                 </li>
               );
             })}
           </ol>
         </div>
 
-        <div className='mt-16 flex justify-end'>
+        <div className='mt-16 flex justify-end md:mt-10'>
           <ArrowPillLink to={HERO_CTA.to}>{HERO_CTA.label}</ArrowPillLink>
         </div>
       </div>
