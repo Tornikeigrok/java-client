@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import App from '@/App';
 import { QUOTE_FORM_COPY } from '@/admin/constants/quote-review-constants';
 import type { Booking } from '@/components/dashboard/hooks/use-book-visit';
-import { ACCEPT_COPY, ANSWER_TOAST, DECLINE_COPY, QUOTE_COPY, QUOTE_HEADING, QUOTE_RESULT } from '@/components/quotes/constants/quotes-constants';
+import { ACCEPT_COPY, DECLINE_COPY, DECLINED_TOAST, QUOTE_COPY, QUOTE_HEADING, QUOTE_RESULT } from '@/components/quotes/constants/quotes-constants';
 import type { Quote, QuoteStatus } from '@/components/quotes/hooks/use-quote';
 import { DETAILS_COPY, INDEX_COPY, QUOTE_LINK_LABEL, VISIT_STEPS, VISITS_HEADING } from '@/components/visits/constants/visits-constants';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
@@ -27,6 +27,7 @@ const booking = (changes: Partial<Booking> = {}): Booking => ({
 const quote: Quote = {
     id: 5,
     price: 350,
+    deposit: 70,
     organizerNote: null,
     status: 'SENT',
     expiresAt: '2027-01-10T23:59:00Z',
@@ -68,26 +69,37 @@ afterEach(() => {
 });
 
 describe('From a visit to its quote and back', () => {
-    it('accepts a quote, and the visit is confirmed everywhere', async () => {
+    it('goes from a visit to its quote, and on to Stripe to pay the deposit', async () => {
         renderApp('/dashboard/visits');
         await userEvent.click(await screen.findByRole('link', { name: `${QUOTE_LINK_LABEL} for January 19` }));
         await quotePage('SENT');
 
-        routes['/api/quotes/5/accept'] = [204];
-        routes[BOOKINGS] = [200, [booking({ status: 'CONFIRMED', quoteStatus: 'ACCEPTED' })]];
+        vi.stubGlobal('location', new URL('http://localhost:3000/dashboard'));
+        routes['/api/quotes/5/checkout'] = [200, { url: 'https://checkout.stripe.test/pay' }];
         await userEvent.click(screen.getByRole('button', { name: QUOTE_COPY.accept }));
         await userEvent.click(screen.getByRole('button', { name: ACCEPT_COPY.confirm }));
 
-        await quotePage('ACCEPTED');
-        expect(await screen.findAllByText(ANSWER_TOAST.ACCEPTED.title)).toHaveLength(1);
+        await waitFor(() => expect(window.location.href).toBe('https://checkout.stripe.test/pay'));
+        expect(callsTo(fetchMock, '/api/quotes/5/checkout')).toHaveLength(1);
+    });
+
+    it('comes back from Stripe, and the visit is confirmed everywhere', async () => {
+        routes['/api/quotes/5'] = [200, quote];
+        renderApp('/dashboard/quotes/5?payment=success');
+        expect(await screen.findByText(QUOTE_COPY.confirmingPayment)).toBeInTheDocument();
+        await waitFor(() => expect(screen.getByRole('link', { name: /^Next visit/ })).not.toHaveTextContent('Confirmed'));
+
+        routes['/api/quotes/5'] = [200, { ...quote, status: 'ACCEPTED' }];
+        routes[BOOKINGS] = [200, [booking({ status: 'CONFIRMED', quoteStatus: 'ACCEPTED' })]];
+
+        await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(QUOTE_HEADING.ACCEPTED.title), { timeout: 4000 });
         await waitFor(() => expect(screen.getByRole('link', { name: /^Next visit/ })).toHaveTextContent('Confirmed'));
 
         await userEvent.click(screen.getByRole('link', { name: QUOTE_RESULT.ACCEPTED.link.label }));
         await pageTitle(VISITS_HEADING);
         const progress = screen.getByRole('list', { name: DETAILS_COPY.progress });
         expect(within(progress).getByText(VISIT_STEPS.CONFIRMED.titles[1])).toBeInTheDocument();
-        expect(callsTo(fetchMock, '/api/quotes/5/accept')).toHaveLength(1);
-    });
+    }, 10_000);
 
     it('declines a quote, and the visit moves to the past ones', async () => {
         renderApp('/dashboard/quotes/booking/7');
@@ -99,7 +111,7 @@ describe('From a visit to its quote and back', () => {
         await userEvent.click(screen.getByRole('button', { name: DECLINE_COPY.confirm }));
 
         await quotePage('DECLINED');
-        expect(await screen.findAllByText(ANSWER_TOAST.DECLINED.title)).toHaveLength(1);
+        expect(await screen.findAllByText(DECLINED_TOAST.title)).toHaveLength(1);
 
         await userEvent.click(screen.getByRole('link', { name: 'All visits' }));
         await pageTitle(VISITS_HEADING);
