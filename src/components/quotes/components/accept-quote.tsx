@@ -3,13 +3,13 @@ import { FormAlert } from '@/components/auth/components/auth-form-parts';
 import { formatTime, fromDateKey } from '@/components/dashboard/utils/dashboard-calendar-utils';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/ui/radix-dialog';
 import { ACCEPT_COPY as COPY } from '../constants/quotes-constants';
-import { useAnswerQuote, type Quote } from '../hooks/use-quote';
+import { useCheckout, type Quote } from '../hooks/use-quote';
 import { answerProblem, formatPrice } from '../utils/quotes-utils';
 
 // Accepting books the visit, so it shows what they're agreeing to first. The child is the button that opens it.
-export function AcceptQuote({ quote: { id, price, date, time }, children }: { quote: Quote; children: ReactElement }) {
+export function AcceptQuote({ quote: { id, price, deposit, date, time }, children }: { quote: Quote; children: ReactElement }) {
   const [open, setOpen] = useState(false);
-  const { mutate, isPending, error } = useAnswerQuote(id);
+  const { mutate, isPending, error } = useCheckout(id);
 
   return (
     // Stays open while sending, so the quote can't be declined at the same time.
@@ -30,7 +30,15 @@ export function AcceptQuote({ quote: { id, price, date, time }, children }: { qu
           </div>
           <div className='flex items-center justify-between gap-6 py-4'>
             <dt className='text-[14px] text-[#6B655B]'>{COPY.price}</dt>
-            <dd className='min-w-0 font-serif text-[36px] leading-none tracking-[-0.02em] wrap-anywhere text-[#1C1A17] tabular-nums'>{formatPrice(price)}</dd>
+            <dd className='min-w-0 text-[16px] font-medium wrap-anywhere text-[#1C1A17] tabular-nums'>{formatPrice(price)}</dd>
+          </div>
+          <div className='flex items-center justify-between gap-6 py-4'>
+            <dt className='text-[14px] text-[#6B655B]'>{COPY.deposit}</dt>
+            <dd className='min-w-0 font-serif text-[36px] leading-none tracking-[-0.02em] wrap-anywhere text-[#1C1A17] tabular-nums'>{formatPrice(deposit)}</dd>
+          </div>
+          <div className='flex items-center justify-between gap-6 py-4'>
+            <dt className='text-[14px] text-[#6B655B]'>{COPY.remaining}</dt>
+            <dd className='min-w-0 text-[16px] font-medium wrap-anywhere text-[#1C1A17] tabular-nums'>{formatPrice(price - deposit)}</dd>
           </div>
         </dl>
         {error && !isPending && <div className='mt-4'><FormAlert message={answerProblem(error)} /></div>}
@@ -40,7 +48,7 @@ export function AcceptQuote({ quote: { id, price, date, time }, children }: { qu
           </DialogClose>
           <button
             type='button'
-            onClick={() => !isPending && mutate({ status: 'ACCEPTED' })}
+            onClick={() => !isPending && mutate()}
             aria-disabled={isPending}
             aria-busy={isPending}
             className='h-12 cursor-pointer rounded-xl bg-[#3E4A34] text-[15px] font-medium text-[#FBFAF7] outline-none transition-colors hover:bg-[#5E6E4F] focus-visible:ring-2 focus-visible:ring-[#5E6E4F] focus-visible:ring-offset-2 aria-disabled:cursor-wait aria-disabled:bg-[#5E6E4F]'
