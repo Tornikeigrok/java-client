@@ -34,6 +34,8 @@ const quote: Quote = {
     date: '2027-01-19',
     time: '14:00:00',
     rooms: [{ name: 'Pantry', imageUrls: [] }],
+    bookingStatus: 'REQUESTED',
+    balanceStatus: null,
 };
 
 let routes: Record<string, Reply>;
