@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { startAt } from '@/components/dashboard/utils/dashboard-booking-shared-components';
 import { ArrowIcon, CheckIcon } from '@/components/dashboard/utils/dashboard-header-shared-components';
-import { LONG_PRICE_LENGTH, QUOTE_COPY as COPY, QUOTE_EYEBROW, QUOTE_MOTION as MOTION, QUOTE_RESULT } from '../constants/quotes-constants';
+import { LONG_PRICE_LENGTH, QUOTE_BALANCE, QUOTE_COPY as COPY, QUOTE_EYEBROW, QUOTE_MOTION as MOTION, QUOTE_RESULT } from '../constants/quotes-constants';
 import type { Quote } from '../hooks/use-quote';
-import { daysUntil, formatPrice, questionLink } from '../utils/quotes-utils';
+import { daysUntil, formatPrice, questionLink, quoteStage } from '../utils/quotes-utils';
 import { AcceptQuote } from './accept-quote';
 import { DeclineQuote } from './decline-quote';
 
@@ -48,7 +48,7 @@ function OpenQuote({ quote }: { quote: Quote }) {
 
 function ClosedQuote({ status }: { status: keyof typeof QUOTE_RESULT }) {
   const { label, link } = QUOTE_RESULT[status];
-  const accepted = status === 'ACCEPTED';
+  const accepted = status === 'ACCEPTED' || status === 'COMPLETED';
   return (
     <>
       <p className='flex items-center gap-3 text-[16px] font-medium text-[#1C1A17]'>
@@ -69,7 +69,9 @@ function ClosedQuote({ status }: { status: keyof typeof QUOTE_RESULT }) {
 
 // The price and what to do about it. Stays in view beside the details on a desktop, and comes first on a phone.
 export function QuotePanel({ quote, paid }: { quote: Quote; paid: boolean }) {
-  const { id, price, deposit, status } = quote;
+  const { id, price, deposit, balanceStatus } = quote;
+  const status = quoteStage(quote);
+  const balance = balanceStatus && QUOTE_BALANCE[balanceStatus];
   const amount = formatPrice(price);
   const lapsed = status === 'DECLINED' || status === 'EXPIRED';
 
@@ -87,15 +89,16 @@ export function QuotePanel({ quote, paid }: { quote: Quote; paid: boolean }) {
       {!lapsed && (
         <dl className='mt-6 space-y-2 text-[15px] text-[#5F594F] tabular-nums'>
           <div className='flex justify-between gap-4'>
-            <dt>{status === 'ACCEPTED' ? COPY.depositPaid : COPY.deposit}</dt>
+            <dt>{status === 'SENT' ? COPY.deposit : COPY.depositPaid}</dt>
             <dd className='font-medium text-[#1C1A17]'>{formatPrice(deposit)}</dd>
           </div>
           <div className='flex justify-between gap-4'>
-            <dt>{COPY.remaining}</dt>
+            <dt>{balance ? balance.label : COPY.remaining}</dt>
             <dd className='font-medium text-[#1C1A17]'>{formatPrice(price - deposit)}</dd>
           </div>
         </dl>
       )}
+      {balance && <p className='mt-4 text-[14px] leading-relaxed text-[#5F594F]'>{balance.note}</p>}
 
       <hr className='my-7 border-[#1C1A17]/15' />
       {status !== 'SENT' ? (
