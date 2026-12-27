@@ -5,6 +5,8 @@ import { Settings } from '@/components/settings/settings';
 import { ME_QUERY_KEY, type SignInResponse } from '@/components/auth/hooks/use-login';
 import { LOGOUT_ENDPOINT } from '@/components/dashboard/constants/dashboard-header-constants';
 import {
+    BILLING_COPY,
+    BILLING_PORTAL_ENDPOINT,
     EMAIL_CODE_COPY,
     POINTS_COPY,
     POINTS_ENDPOINT,
@@ -15,6 +17,7 @@ import {
     SETTINGS_ROWS,
     VERIFICATION_COPY,
 } from '@/components/settings/constants/settings-constants';
+import { FEEDBACK_PANEL_COPY } from '@/components/settings/constants/feedback-constants';
 import { enter } from '@/components/settings/utils/settings-utils';
 import { createTestClient, renderWithProviders } from '../utils/render';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
@@ -82,6 +85,8 @@ describe('Settings: SEO and structure', () => {
             SETTINGS_ROWS.points.title,
             SETTINGS_ROWS.verification.title,
             SETTINGS_ROWS.address.title,
+            SETTINGS_ROWS.feedback.title,
+            SETTINGS_ROWS.stripe_portal.title,
             SETTINGS_ROWS.session.title,
         ]);
     });
@@ -195,6 +200,16 @@ describe('Settings: verification', () => {
     it('does not animate the status dot', () => {
         renderSettings({ user: { ...testUser, verified: false } });
         expect(screen.getByRole('main').innerHTML).not.toMatch(/animate-(pulse|ping)/);
+    });
+});
+
+describe('Settings: review and billing', () => {
+    it('offers both under their own headings, without contacting Stripe', () => {
+        renderSettings();
+
+        expect(region(SETTINGS_ROWS.feedback.title).getByRole('button', { name: FEEDBACK_PANEL_COPY.open })).toBeInTheDocument();
+        expect(region(SETTINGS_ROWS.stripe_portal.title).getByRole('button', { name: BILLING_COPY.open })).toBeInTheDocument();
+        expect(callsTo(fetchMock, BILLING_PORTAL_ENDPOINT)).toHaveLength(0);
     });
 });
 
