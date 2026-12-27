@@ -4,7 +4,6 @@ import { DashboardAddress } from './components/dashboard-address';
 import { DashboardWelcome } from './components/dashboard-welcome';
 import { DashboardCalendar } from './components/dashboard-calendar';
 import { DashboardAllBookings } from './components/dashboard-all-bookings';
-import { DashboardFeedback } from './components/dashboard-feedback';
 import { DashboardVisitCard } from './components/dashboard-visit-card';
 
 export const Dashboard = () => {
@@ -24,7 +23,6 @@ export const Dashboard = () => {
       </div>
       <DashboardCalendar />
       <DashboardAllBookings />
-      <DashboardFeedback />
     </main>
   );
 };
