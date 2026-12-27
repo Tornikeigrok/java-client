@@ -3,7 +3,7 @@ import * as auth from '@/components/auth/constants/auth-constants';
 import * as dashboardAddress from '@/components/dashboard/constants/dashboard-address-constants';
 import * as dashboardAllBookings from '@/components/dashboard/constants/dashboard-all-bookings-constants';
 import * as dashboardCalendar from '@/components/dashboard/constants/dashboard-calendar-constants';
-import * as dashboardFeedback from '@/components/dashboard/constants/dashboard-feedback-constants';
+import * as dashboardFeedback from '@/components/settings/constants/feedback-constants';
 import * as dashboardHeader from '@/components/dashboard/constants/dashboard-header-constants';
 import * as dashboardPhotos from '@/components/dashboard/constants/dashboard-photos-constants';
 import * as dashboardRoomSelection from '@/components/dashboard/constants/dashboard-room-selection-constants';
