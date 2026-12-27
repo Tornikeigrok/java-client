@@ -22,7 +22,7 @@ const quote = (id: number): Quote => ({
     expiresAt: '2099-01-10T23:59:00Z',
     date: '2099-01-19',
     time: '14:00:00',
-    rooms: [],
+    rooms: [], bookingStatus: 'REQUESTED', balanceStatus: null,
 });
 
 afterEach(() => vi.unstubAllGlobals());
