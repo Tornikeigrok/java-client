@@ -1,5 +1,6 @@
 import type { ApiError } from '@/lib/utils/api-request';
 import { QUOTE_CONTACT_EMAIL, QUOTE_COPY, QUOTE_ERRORS } from '../constants/quotes-constants';
+import type { Quote, QuoteStage } from '../hooks/use-quote';
 
 const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 
@@ -11,6 +12,9 @@ export function daysUntil(end: Date, now: Date) {
   const midnight = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
   return Math.round((midnight(end) - midnight(now)) / 86_400_000);
 }
+
+export const quoteStage = ({ status, bookingStatus }: Pick<Quote, 'status' | 'bookingStatus'>): QuoteStage =>
+  bookingStatus === 'COMPLETED' ? 'COMPLETED' : status;
 
 export const questionLink = (quoteId: number) =>
   `mailto:${QUOTE_CONTACT_EMAIL}?subject=${encodeURIComponent(QUOTE_COPY.emailSubject(quoteId))}`;
