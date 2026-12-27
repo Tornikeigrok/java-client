@@ -82,10 +82,10 @@ describe('DashboardHeader (desktop)', () => {
     });
 
     it('marks only the current section as the current page', () => {
-        renderHeader({ route: '/dashboard/billing' });
+        renderHeader({ route: '/dashboard/settings' });
         const nav = within(screen.getByRole('navigation', { name: 'Dashboard' }));
 
-        expect(nav.getByRole('link', { name: 'Billing' })).toHaveAttribute('aria-current', 'page');
+        expect(nav.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page');
         expect(nav.getByRole('link', { name: 'Visits' })).not.toHaveAttribute('aria-current');
     });
 
@@ -175,10 +175,10 @@ describe('DashboardHeader (desktop): nav highlight', () => {
         renderHeader();
         const { hover } = highlights();
 
-        act(() => screen.getByRole('link', { name: 'Billing' }).focus());
+        act(() => screen.getByRole('link', { name: 'Settings' }).focus());
         expect(hover).toHaveClass('opacity-100');
 
-        act(() => screen.getByRole('link', { name: 'Billing' }).blur());
+        act(() => screen.getByRole('link', { name: 'Settings' }).blur());
         expect(hover).toHaveClass('opacity-0');
     });
 
@@ -230,7 +230,7 @@ describe('DashboardHeader (desktop): account menu', () => {
         expect(menu.queryByText('Verified account')).not.toBeInTheDocument();
     });
 
-    it('links to Billing and Settings only, since the rest is in the nav', async () => {
+    it('links to Settings only, since the rest is in the nav', async () => {
         renderHeader();
         const { menu } = await openAccountMenu();
 

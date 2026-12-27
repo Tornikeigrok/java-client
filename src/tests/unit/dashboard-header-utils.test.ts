@@ -67,7 +67,7 @@ describe('dashboard nav constants', () => {
         routes.forEach((route) => expect(route).toMatch(/^\/dashboard(\/|$)/));
     });
 
-    it('puts only Billing and Settings in the desktop account menu', () => {
-        expect(accountMenuLinks.map((link) => link.label)).toEqual(['Billing', 'Settings']);
+    it('puts only Settings in the desktop account menu', () => {
+        expect(accountMenuLinks.map((link) => link.label)).toEqual(['Settings']);
     });
 });
