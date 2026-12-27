@@ -97,6 +97,7 @@ export const DECLINE_COPY = {
   declining: 'Declining…',
 };
 
+export const DEPOSIT_PAID_TOAST = { id: 'deposit-paid', title: 'Deposit paid.', description: 'Your visit is confirmed.' };
 export const DECLINED_TOAST = { title: 'Quote declined.', description: 'Your visit is cancelled. You’re welcome back any time.' };
 
 export const DECLINE_REASONS: { value: DeclineReason; label: string }[] = [
