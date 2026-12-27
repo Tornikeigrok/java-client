@@ -1,4 +1,4 @@
-import { MAX_FEEDBACK_LENGTH } from '@/components/dashboard/constants/dashboard-feedback-constants';
+import { MAX_FEEDBACK_LENGTH } from '@/components/settings/constants/feedback-constants';
 import { addressValidation, feedbackValidation, loginValidation, otherReasonValidation, registerValidation } from '@/lib/utils/input-validation';
 
 // Returns the first error message per field, or {} when the input is valid.
