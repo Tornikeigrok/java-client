@@ -11,13 +11,13 @@ import { QuotePanel } from './components/quote-panel';
 import { QuoteSteps } from './components/quote-steps';
 import { DEPOSIT_PAID_TOAST, PAYMENT_PARAM, QUOTE_BACK, QUOTE_COPY, QUOTE_ERRORS, QUOTE_HEADING, QUOTE_META, QUOTE_MOTION as MOTION } from './constants/quotes-constants';
 import { useQuote, type Quote } from './hooks/use-quote';
-import { isMissing } from './utils/quotes-utils';
+import { isMissing, quoteStage } from './utils/quotes-utils';
 
 const TEXT_LINK = 'mt-5 inline-block cursor-pointer border-b border-[#1C1A17]/40 pb-0.5 text-[15px] text-[#1C1A17] transition-colors hover:border-[#1C1A17]';
 
 function QuoteContent({ quote, paid }: { quote: Quote; paid: boolean }) {
   const queryClient = useQueryClient();
-  const { status } = quote;
+  const status = quoteStage(quote);
   const { title, accent, body } = QUOTE_HEADING[status];
   const headingRef = useRef<HTMLHeadingElement>(null);
   const shownStatus = useRef(status);
