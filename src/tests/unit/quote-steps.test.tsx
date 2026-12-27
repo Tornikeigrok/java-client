@@ -1,15 +1,16 @@
 import { render, screen } from '@testing-library/react';
 import { QuoteSteps } from '@/components/quotes/components/quote-steps';
 import { QUOTE_COPY, QUOTE_STEPS } from '@/components/quotes/constants/quotes-constants';
-import type { QuoteStatus } from '@/components/quotes/hooks/use-quote';
+import type { QuoteStage } from '@/components/quotes/hooks/use-quote';
 
 const DONE = ' (done)';
 
 describe('QuoteSteps', () => {
-    it.each<[QuoteStatus, number, number]>([
+    it.each<[QuoteStage, number, number]>([
         // status, current step, checked steps
         ['SENT', 1, 1],
         ['ACCEPTED', 2, 3],
+        ['COMPLETED', 2, 3],
         ['DECLINED', 2, 2],
         ['EXPIRED', 2, 2],
     ])('shows how far a %s quote got', (status, current, checked) => {
