@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router';
-import { QUOTE_FORM_COPY as FORM, QUOTE_FORM_ERRORS as ERRORS, QUOTE_REVIEW_COPY as COPY, QUOTE_REVIEW_META } from '@/admin/constants/quote-review-constants';
+import { BALANCE_STATUS, COMPLETE_VISIT_ERRORS, QUOTE_FORM_COPY as FORM, QUOTE_FORM_ERRORS as ERRORS, QUOTE_REVIEW_COPY as COPY, QUOTE_REVIEW_META, VISIT_BALANCE_COPY as BALANCE } from '@/admin/constants/quote-review-constants';
 import type { BookingReview } from '@/admin/hooks/use-get-booking';
 import { QuoteReview } from '@/admin/quote-review';
 import { BOOKING_STATUS } from '@/components/dashboard/constants/dashboard-all-bookings-constants';
@@ -10,6 +10,7 @@ import { renderWithProviders } from '../utils/render';
 
 const BOOKING = '/api/admin/display-booking/7';
 const SEND = '/api/admin/send-quote/7';
+const COMPLETE = '/api/admin/complete-visit/7';
 
 const review = (changes: Partial<BookingReview> = {}): BookingReview => ({
     id: 7,
@@ -20,6 +21,7 @@ const review = (changes: Partial<BookingReview> = {}): BookingReview => ({
     time: '14:00:00',
     status: 'REQUESTED',
     customerNote: 'Ring twice',
+    balance: null,
     rooms: [
         { name: 'Kitchen', imageUrls: ['https://photos.test/k1', 'https://photos.test/k2'] },
         { name: 'Attic', imageUrls: ['https://photos.test/a1'] },
@@ -259,5 +261,68 @@ describe('Quote review: sending a quote', () => {
         expect(await screen.findByText(FORM.sent.title)).toBeInTheDocument();
         await waitFor(() => expect(screen.queryByText(ERRORS.failed)).not.toBeInTheDocument());
         expect(callsTo(fetchMock, SEND)).toHaveLength(2);
+    });
+});
+
+describe('Quote review: completing a visit', () => {
+    const confirmed = { status: 'CONFIRMED', balance: { amount: 160, status: null } } as const;
+    const openDialog = () => userEvent.click(screen.getByRole('button', { name: BALANCE.open }));
+    const charge = () => userEvent.click(screen.getByRole('button', { name: BALANCE.confirm('$160') }));
+
+    it('asks before charging, naming the amount', async () => {
+        await renderLoaded(confirmed);
+        await openDialog();
+
+        expect(screen.getByRole('dialog')).toHaveTextContent(BALANCE.dialogBody('Jane', '$160'));
+        await userEvent.click(screen.getByRole('button', { name: BALANCE.cancel }));
+        expect(callsTo(fetchMock, COMPLETE)).toEqual([]);
+    });
+
+    it('completes the visit once confirmed, and stops offering it', async () => {
+        routes[COMPLETE] = [204];
+        await renderLoaded(confirmed);
+        await openDialog();
+        await charge();
+
+        expect(await screen.findByText(BALANCE_STATUS.PENDING)).toBeInTheDocument();
+        expect(screen.getByText(BOOKING_STATUS.COMPLETED.label)).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: BALANCE.open })).not.toBeInTheDocument();
+        expect(callsTo(fetchMock, COMPLETE)).toEqual([['POST', undefined]]);
+    });
+
+    it('charges once, however often the button is clicked', async () => {
+        routes[COMPLETE] = 'never';
+        await renderLoaded(confirmed);
+        await openDialog();
+        await charge();
+        await userEvent.click(await screen.findByRole('button', { name: BALANCE.pending }));
+
+        expect(callsTo(fetchMock, COMPLETE)).toHaveLength(1);
+    });
+
+    it.each([
+        [400, COMPLETE_VISIT_ERRORS.tooEarly],
+        [409, COMPLETE_VISIT_ERRORS.conflict],
+        [500, COMPLETE_VISIT_ERRORS.failed],
+    ])('explains a %i', async (status, message) => {
+        routes[COMPLETE] = [status, { message: 'raw server text' }];
+        await renderLoaded(confirmed);
+        await openDialog();
+        await charge();
+
+        expect(await screen.findByText(message)).toBeInTheDocument();
+    });
+
+    it('cannot charge without a paid deposit', async () => {
+        await renderLoaded({ status: 'CONFIRMED' });
+
+        expect(screen.getByText(BALANCE.noDeposit)).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: BALANCE.open })).not.toBeInTheDocument();
+    });
+
+    it('says when the card was refused', async () => {
+        await renderLoaded({ status: 'COMPLETED', balance: { amount: 160, status: 'FAILED' } });
+
+        expect(screen.getByText(BALANCE_STATUS.FAILED)).toBeInTheDocument();
     });
 });
