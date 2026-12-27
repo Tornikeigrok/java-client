@@ -12,7 +12,9 @@ export const SETTINGS_ROWS = {
   points: { title: 'Points', description: 'Every visit counts toward a free one.' },
   verification: { title: 'Email verification', description: 'Needed before you book a visit.' },
   address: { title: 'Address', description: 'Where your organizer visits.' },
+  feedback: { title: 'Review', description: 'Tell us how we’re doing.' },
   session: { title: 'Session', description: 'Where you’re signed in.' },
+  stripe_portal: { title: 'Billing', description: 'Your payments and receipts.' },
 };
 
 export const PROFILE_FIELDS = [
@@ -75,6 +77,19 @@ export const EMAIL_CODE_COPY = {
     tooManyCodes: 'You’ve requested too many codes. Use the latest one we sent, or wait 15 minutes.',
     network: 'We couldn’t reach the server. Check your connection and try again.',
   },
+};
+
+export const BILLING_PORTAL_ENDPOINT = '/api/billing/portal';
+
+export const BILLING_COPY = {
+  label: 'Payment history',
+  body: 'Opens securely on Stripe.',
+  open: 'Manage billing',
+  opening: 'Opening…',
+  empty: 'No payments yet',
+  emptyBody: 'They’ll be here after your first deposit.',
+  error: 'We couldn’t open billing. Please try again.',
+  tooMany: 'Too many tries. Please wait 15 minutes and try again.',
 };
 
 export const SESSION_COPY = {
