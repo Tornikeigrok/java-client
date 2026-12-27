@@ -7,7 +7,9 @@ import { ProfileDetails } from './components/profile-details';
 import { PointsPanel } from './components/points-panel';
 import { VerificationPanel } from './components/verification-panel';
 import { AddressPanel } from './components/address-panel';
+import { FeedbackPanel } from './components/feedback-panel';
 import { SessionPanel } from './components/session-panel';
+import { StripePortal } from './components/stripe-portal';
 
 export const Settings = () => {
   const { data: user } = useMe();
@@ -39,7 +41,13 @@ export const Settings = () => {
           <SettingsRow id='address' {...SETTINGS_ROWS.address} step={6}>
             <AddressPanel user={user} />
           </SettingsRow>
-          <SettingsRow id='session' {...SETTINGS_ROWS.session} step={7}>
+          <SettingsRow id='feedback' {...SETTINGS_ROWS.feedback} step={7}>
+            <FeedbackPanel user={user} />
+          </SettingsRow>
+          <SettingsRow id='stripe-portal' {...SETTINGS_ROWS.stripe_portal} step={8}>
+            <StripePortal />
+          </SettingsRow>
+          <SettingsRow id='session' {...SETTINGS_ROWS.session} step={9}>
             <SessionPanel onLogout={() => logout()} isLoggingOut={isLoggingOut} failed={isError} />
           </SettingsRow>
         </div>
