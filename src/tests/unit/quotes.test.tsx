@@ -1,8 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient } from '@tanstack/react-query';
-import { Route, Routes } from 'react-router';
-import { ACCEPT_COPY, DECLINE_COPY, DECLINE_REASONS, DECLINED_TOAST, QUOTE_BACK, QUOTE_COPY, QUOTE_ERRORS, QUOTE_HEADING, QUOTE_META, QUOTE_RESULT, QUOTES_ENDPOINT } from '@/components/quotes/constants/quotes-constants';
+import { Route, Routes, useLocation } from 'react-router';
+import { toast } from 'sonner';
+import { ACCEPT_COPY, DECLINE_COPY, DECLINE_REASONS, DECLINED_TOAST, DEPOSIT_PAID_TOAST, QUOTE_BACK, QUOTE_COPY, QUOTE_ERRORS, QUOTE_HEADING, QUOTE_META, QUOTE_RESULT, QUOTES_ENDPOINT } from '@/components/quotes/constants/quotes-constants';
 import type { Quote, QuoteStatus } from '@/components/quotes/hooks/use-quote';
 import { Quotes } from '@/components/quotes/quotes';
 import { questionLink } from '@/components/quotes/utils/quotes-utils';
@@ -36,10 +37,16 @@ const quote = (changes: Partial<Quote> = {}): Quote => ({
 let routes: Record<string, Reply>;
 let fetchMock: ReturnType<typeof stubFetch>;
 
+const CurrentUrl = () => {
+    const { pathname, search } = useLocation();
+    return <span data-testid='url'>{pathname + search}</span>;
+};
+
 const renderAt = (route: string, client?: QueryClient) =>
     renderWithProviders(
         <>
             <Toaster />
+            <CurrentUrl />
             <Routes>
                 <Route path='/dashboard/quotes/:quoteId' element={<Quotes />} />
                 <Route path='/dashboard/quotes/booking/:bookingId' element={<Quotes />} />
@@ -174,6 +181,47 @@ describe('Quotes: back from Stripe', () => {
         expect(screen.queryByText(QUOTE_COPY.confirmingPayment)).not.toBeInTheDocument();
         expect(screen.getByText(QUOTE_COPY.depositPaid)).toBeInTheDocument();
     }, 10_000);
+
+    it('thanks them only once the payment arrives, then cleans the address', async () => {
+        const success = vi.spyOn(toast, 'success');
+        routes[BY_QUOTE] = [200, quote()];
+        renderAt(PAID);
+        await screen.findByText(QUOTE_COPY.confirmingPayment);
+
+        expect(success).not.toHaveBeenCalled();
+        expect(screen.getByTestId('url')).toHaveTextContent(PAID);
+
+        routes[BY_QUOTE] = [200, quote({ status: 'ACCEPTED' })];
+        await accepted();
+
+        expect(await screen.findAllByText(DEPOSIT_PAID_TOAST.title)).toHaveLength(1);
+        expect(screen.getByText(DEPOSIT_PAID_TOAST.description)).toBeInTheDocument();
+        await waitFor(() => expect(screen.getByTestId('url').textContent).toBe(`/dashboard/quotes/${QUOTE_ID}`));
+        expect(success).toHaveBeenCalledTimes(1);
+        success.mockRestore();
+    }, 10_000);
+
+    it('thanks them when the payment arrived before they did', async () => {
+        routes[BY_QUOTE] = [200, quote({ status: 'ACCEPTED' })];
+        renderAt(PAID);
+
+        expect(await screen.findByText(DEPOSIT_PAID_TOAST.title)).toBeInTheDocument();
+        await waitFor(() => expect(screen.getByTestId('url').textContent).toBe(`/dashboard/quotes/${QUOTE_ID}`));
+    });
+
+    it.each<[string, QuoteStatus, string]>([
+        ['a paid quote is opened later', 'ACCEPTED', `/dashboard/quotes/${QUOTE_ID}`],
+        ['the quote expired before the payment', 'EXPIRED', PAID],
+        ['the quote was declined', 'DECLINED', PAID],
+    ])('does not thank them when %s', async (_, status, route) => {
+        const success = vi.spyOn(toast, 'success');
+        routes[BY_QUOTE] = [200, quote({ status })];
+        renderAt(route);
+        await heading(status);
+
+        expect(success).not.toHaveBeenCalled();
+        success.mockRestore();
+    });
 
     it('offers to pay again when they came back without paying', async () => {
         routes[BY_QUOTE] = [200, quote()];
