@@ -7,13 +7,15 @@ import { DashboardHeader } from '@/components/dashboard/components/dashboard-hea
 import { Settings } from '@/components/settings/settings';
 import { LOGOUT_ENDPOINT } from '@/components/dashboard/constants/dashboard-header-constants';
 import { POINTS_ENDPOINT, SESSION_COPY, SETTINGS_HEADING } from '@/components/settings/constants/settings-constants';
+import { FEEDBACK_COPY, FEEDBACK_ENDPOINT, FEEDBACK_PANEL_COPY } from '@/components/settings/constants/feedback-constants';
 import { renderWithProviders } from '../utils/render';
-import { stubFetch, type Reply } from '../utils/fetch';
+import { callsTo, stubFetch, type Reply } from '../utils/fetch';
 import { testUser } from '../utils/user';
 
 const renderApp = (validate: Reply) => {
-    stubFetch({
+    const fetchMock = stubFetch({
         '/api/auth/validate': validate,
+        [FEEDBACK_ENDPOINT]: [201],
         [LOGOUT_ENDPOINT]: [200, {}],
         [POINTS_ENDPOINT]: [200, { points: 200, pointsPerVisit: 100, freeVisitAt: 500 }],
     });
@@ -29,6 +31,7 @@ const renderApp = (validate: Reply) => {
         </Routes>,
         { route: '/dashboard/settings' },
     );
+    return fetchMock;
 };
 
 const pageHeading = `${SETTINGS_HEADING.title} ${SETTINGS_HEADING.accent}.`;
@@ -64,6 +67,21 @@ describe('Settings page in the app', () => {
 
         expect(await screen.findByText('Sign-in page')).toBeInTheDocument();
         expect(screen.queryByRole('banner')).not.toBeInTheDocument();
+    });
+
+    it('takes a review from settings, once', async () => {
+        const fetchMock = renderApp([200, { ...testUser, feedbackGiven: false }]);
+        await userEvent.click(await screen.findByRole('button', { name: FEEDBACK_PANEL_COPY.open }));
+
+        const modal = within(screen.getByRole('dialog'));
+        await userEvent.click(modal.getByRole('radio', { name: '5 stars' }));
+        await userEvent.type(modal.getByRole('textbox'), 'Loved it');
+        await userEvent.click(modal.getByRole('button', { name: FEEDBACK_COPY.submit }));
+
+        expect(await screen.findByText(FEEDBACK_PANEL_COPY.given)).toBeInTheDocument();
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: FEEDBACK_PANEL_COPY.open })).not.toBeInTheDocument();
+        expect(callsTo(fetchMock, FEEDBACK_ENDPOINT)).toEqual([['POST', { feedback: 'Loved it', stars: 5 }]]);
     });
 
     it('keeps the header nav in the layout when moving to the dashboard home', async () => {
