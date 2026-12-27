@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event';
 import App from '@/App';
 import { BOOKINGS_COPY } from '@/components/dashboard/constants/dashboard-all-bookings-constants';
 import { AVAILABILITY_ENDPOINT, CALENDAR_COPY } from '@/components/dashboard/constants/dashboard-calendar-constants';
-import { FEEDBACK_COPY, FEEDBACK_ENDPOINT, FEEDBACK_SENT_TOAST } from '@/components/dashboard/constants/dashboard-feedback-constants';
+import { dashboardNavLinks } from '@/components/dashboard/constants/dashboard-header-constants';
+import { FEEDBACK_COPY } from '@/components/settings/constants/feedback-constants';
 import { VISIT_CARD_COPY } from '@/components/dashboard/constants/dashboard-visit-card-constants';
 import type { Booking } from '@/components/dashboard/hooks/use-book-visit';
 import { VISITS_HEADING } from '@/components/visits/constants/visits-constants';
@@ -34,6 +35,7 @@ beforeAll(async () => {
         import('@/components/dashboard/components/dashboard-header'),
         import('@/components/dashboard/dashboard'),
         import('@/components/visits/visits'),
+        import('@/components/settings/settings'),
     ]);
 }, 30_000);
 
@@ -81,26 +83,27 @@ describe('Dashboard page in the app', () => {
         expect(await screen.findByRole('heading', { level: 1, name: `${VISITS_HEADING.title} ${VISITS_HEADING.accent}` })).toBeInTheDocument();
     });
 
-    it('takes feedback under the visits, once', async () => {
-        const fetchMock = stubFetch({
+    it('does not ask a new customer for a review', async () => {
+        stubFetch({
             '/api/auth/validate': [200, { ...testUser, feedbackGiven: false }],
             [AVAILABILITY_ENDPOINT]: [200, []],
-            [BOOKINGS]: [200, bookings],
-            [FEEDBACK_ENDPOINT]: [201],
+            [BOOKINGS]: [200, []],
         });
         renderWithProviders(<Suspense fallback={null}><App /></Suspense>, { route: '/dashboard' });
+        await screen.findByRole('region', { name: `${BOOKINGS_COPY.title} ${BOOKINGS_COPY.accent}` });
 
-        const name = `${FEEDBACK_COPY.title} ${FEEDBACK_COPY.accent}`;
-        const feedback = await screen.findByRole('region', { name });
-        const visits = screen.getByRole('region', { name: `${BOOKINGS_COPY.title} ${BOOKINGS_COPY.accent}` });
-        expect(visits.compareDocumentPosition(feedback) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(screen.queryByText(FEEDBACK_COPY.body)).not.toBeInTheDocument();
+        expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    });
 
-        await userEvent.click(within(feedback).getByRole('radio', { name: '5 stars' }));
-        await userEvent.type(within(feedback).getByRole('textbox'), 'Loved it');
-        await userEvent.click(within(feedback).getByRole('button', { name: FEEDBACK_COPY.submit }));
+    it.each(dashboardNavLinks)('has a page behind $label in the menu', async ({ to }) => {
+        stubFetch({
+            '/api/auth/validate': [200, testUser],
+            [AVAILABILITY_ENDPOINT]: [200, []],
+            [BOOKINGS]: [200, bookings],
+        });
+        renderWithProviders(<Suspense fallback={null}><App /></Suspense>, { route: to });
 
-        expect(await screen.findByText(FEEDBACK_SENT_TOAST.title)).toBeInTheDocument();
-        await waitFor(() => expect(screen.queryByRole('region', { name })).not.toBeInTheDocument());
-        expect(callsTo(fetchMock, FEEDBACK_ENDPOINT)).toEqual([['POST', { feedback: 'Loved it', stars: 5 }]]);
+        expect(await screen.findByRole('main')).toBeInTheDocument();
     });
 });
