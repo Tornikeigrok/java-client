@@ -1,10 +1,10 @@
 import { startAt } from '@/components/dashboard/utils/dashboard-booking-shared-components';
 import { CheckIcon } from '@/components/dashboard/utils/dashboard-header-shared-components';
 import { QUOTE_COPY as COPY, QUOTE_MOTION as MOTION, QUOTE_STEPS } from '../constants/quotes-constants';
-import type { QuoteStatus } from '../hooks/use-quote';
+import type { QuoteStage } from '../hooks/use-quote';
 
 // Where the request stands. In a row on a desktop, with the labels under the circles on a phone.
-export function QuoteSteps({ status }: { status: QuoteStatus }) {
+export function QuoteSteps({ status }: { status: QuoteStage }) {
   const steps = QUOTE_STEPS[status];
   const current = status === 'SENT' ? 1 : steps.length - 1;
   const lapsed = status === 'DECLINED' || status === 'EXPIRED';
@@ -13,7 +13,7 @@ export function QuoteSteps({ status }: { status: QuoteStatus }) {
     <ol aria-label={COPY.steps} className='mx-auto flex max-w-[820px]'>
       {steps.map((label, i) => {
         const isCurrent = i === current;
-        const isDone = i < current || (isCurrent && status === 'ACCEPTED');
+        const isDone = i < current || (isCurrent && (status === 'ACCEPTED' || status === 'COMPLETED'));
         const delay = MOTION.steps + i * MOTION.stepGap;
         return (
           <li
