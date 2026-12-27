@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { QueryClient } from '@tanstack/react-query';
 import { Route, Routes, useLocation } from 'react-router';
 import { toast } from 'sonner';
-import { ACCEPT_COPY, DECLINE_COPY, DECLINE_REASONS, DECLINED_TOAST, DEPOSIT_PAID_TOAST, QUOTE_BACK, QUOTE_COPY, QUOTE_ERRORS, QUOTE_HEADING, QUOTE_META, QUOTE_RESULT, QUOTES_ENDPOINT } from '@/components/quotes/constants/quotes-constants';
-import type { Quote, QuoteStatus } from '@/components/quotes/hooks/use-quote';
+import { ACCEPT_COPY, DECLINE_COPY, DECLINE_REASONS, DECLINED_TOAST, DEPOSIT_PAID_TOAST, QUOTE_BACK, QUOTE_BALANCE, QUOTE_COPY, QUOTE_ERRORS, QUOTE_HEADING, QUOTE_META, QUOTE_RESULT, QUOTES_ENDPOINT } from '@/components/quotes/constants/quotes-constants';
+import type { Quote, QuoteStage, QuoteStatus } from '@/components/quotes/hooks/use-quote';
 import { Quotes } from '@/components/quotes/quotes';
 import { questionLink } from '@/components/quotes/utils/quotes-utils';
 import { Toaster } from '@/ui/toaster';
@@ -31,6 +31,8 @@ const quote = (changes: Partial<Quote> = {}): Quote => ({
     date: '2099-01-19',
     time: '14:00:00',
     rooms: [{ name: 'Pantry', imageUrls: [] }],
+    bookingStatus: 'REQUESTED',
+    balanceStatus: null,
     ...changes,
 });
 
@@ -55,7 +57,7 @@ const renderAt = (route: string, client?: QueryClient) =>
         { route, client },
     );
 const renderByBooking = () => renderAt(`/dashboard/quotes/booking/${BOOKING_ID}`);
-const heading = (status: QuoteStatus) => screen.findByRole('heading', { level: 1, name: `${QUOTE_HEADING[status].title} ${QUOTE_HEADING[status].accent}` });
+const heading = (status: QuoteStage) => screen.findByRole('heading', { level: 1, name: `${QUOTE_HEADING[status].title} ${QUOTE_HEADING[status].accent}` });
 
 const accept = async () => {
     await userEvent.click(await screen.findByRole('button', { name: QUOTE_COPY.accept }));
@@ -98,6 +100,16 @@ describe('Quotes: finding the quote', () => {
         expect(await heading(status)).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: QUOTE_COPY.accept })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: QUOTE_COPY.decline })).not.toBeInTheDocument();
+    });
+
+    it.each(['PENDING', 'PAID', 'FAILED'] as const)('shows a completed visit whose balance is %s', async (balanceStatus) => {
+        routes[BY_BOOKING] = [200, quote({ status: 'ACCEPTED', bookingStatus: 'COMPLETED', balanceStatus })];
+        renderByBooking();
+
+        expect(await heading('COMPLETED')).toBeInTheDocument();
+        expect(screen.getByText(QUOTE_BALANCE[balanceStatus]!.label).nextElementSibling).toHaveTextContent('$280');
+        expect(screen.getByText(QUOTE_BALANCE[balanceStatus]!.note)).toBeInTheDocument();
+        expect(screen.queryByText(QUOTE_HEADING.ACCEPTED.title)).not.toBeInTheDocument();
     });
 
     it('explains a booking that has no quote yet, without asking again', async () => {
