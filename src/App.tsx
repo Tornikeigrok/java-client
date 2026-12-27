@@ -1,11 +1,12 @@
 import { Routes, Route, useLocation } from "react-router";
 import { LandingPage } from "./pages/landing-page";
-import React, { lazy } from "react";
+import React, { lazy, Suspense } from "react";
 import { RequireAuth } from "./components/auth/require-auth";
 import { RequireBookingReady } from "./components/dashboard/components/require-booking-ready";
 import { useLayoutEffect } from "react";
 import { useNavigationType } from "react-router";
 import { Toaster } from "./ui/toaster";
+import { Spinner } from "./components/auth/spinner";
 
 
 const Login = lazy(() => import('./components/auth/login').then((m) => ({ default: m.Login })));
@@ -45,6 +46,7 @@ function App() {
     <>
     <ScrollToTop />
     <Toaster />
+    <Suspense fallback={<Spinner />}>
     <Routes>
       {/* ?next= at signin will decide where the user goes. it will be used when they clikc on the email */}
        <Route path="/" element={<LandingPage />} />
@@ -71,6 +73,7 @@ function App() {
         </Route>
        </Route>
     </Routes>
+    </Suspense>
     </>
   )
 }
