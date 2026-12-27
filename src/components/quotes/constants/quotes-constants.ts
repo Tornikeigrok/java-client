@@ -1,7 +1,7 @@
 import { CALENDAR_ID, DASHBOARD_HOME_ROUTE, VISITS_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
 import { DEPOSIT } from '@/constants/deposit';
-import type { DeclineReason, QuoteStatus } from '../hooks/use-quote';
+import type { BalanceStatus, DeclineReason, QuoteStage } from '../hooks/use-quote';
 
 export const QUOTES_ENDPOINT = '/api/quotes';
 // Must be a real inbox before launch: every "contact us" on the quote page goes here.
@@ -12,7 +12,7 @@ export const QUOTE_META = {
   description: `See and answer your ${BRAND_NAME} quote.`,
 };
 
-export const QUOTE_HEADING: Record<QuoteStatus, { title: string; accent: string; body: string }> = {
+export const QUOTE_HEADING: Record<QuoteStage, { title: string; accent: string; body: string }> = {
   SENT: {
     title: 'Your quote',
     accent: 'is ready.',
@@ -22,6 +22,11 @@ export const QUOTE_HEADING: Record<QuoteStatus, { title: string; accent: string;
     title: 'You’re booked,',
     accent: 'see you soon.',
     body: 'Your deposit is paid and your visit is confirmed. We’re emailing you the details. No need to tidy before we arrive.',
+  },
+  COMPLETED: {
+    title: 'All done,',
+    accent: 'enjoy your space.',
+    body: 'Your visit is complete. Thank you for having us.',
   },
   DECLINED: {
     title: 'Quote declined,',
@@ -36,9 +41,10 @@ export const QUOTE_HEADING: Record<QuoteStatus, { title: string; accent: string;
 };
 
 // The steps above the heading. The last one says how it ended.
-export const QUOTE_STEPS: Record<QuoteStatus, string[]> = {
+export const QUOTE_STEPS: Record<QuoteStage, string[]> = {
   SENT: ['Request received', 'Quote ready', 'Confirmed'],
   ACCEPTED: ['Request received', 'Quote accepted', 'Confirmed'],
+  COMPLETED: ['Request received', 'Quote accepted', 'Visit completed'],
   DECLINED: ['Request received', 'Quote ready', 'Declined'],
   EXPIRED: ['Request received', 'Quote ready', 'Expired'],
 };
@@ -66,10 +72,18 @@ export const QUOTE_COPY = {
   photoAlt: (room: string, number: number) => `${room}, photo ${number}`,
 };
 
-export const QUOTE_RESULT: Record<Exclude<QuoteStatus, 'SENT'>, { label: string; link: { label: string; to: string | { pathname: string; hash: string } } }> = {
+export const QUOTE_RESULT: Record<Exclude<QuoteStage, 'SENT'>, { label: string; link: { label: string; to: string | { pathname: string; hash: string } } }> = {
   ACCEPTED: { label: 'Quote accepted', link: { label: 'See your visits', to: VISITS_ROUTE } },
+  COMPLETED: { label: 'Visit completed', link: { label: 'See your visits', to: VISITS_ROUTE } },
   DECLINED: { label: 'Quote declined', link: { label: 'Find another day', to: { pathname: DASHBOARD_HOME_ROUTE, hash: CALENDAR_ID } } },
   EXPIRED: { label: 'Quote expired', link: { label: 'Back to your dashboard', to: DASHBOARD_HOME_ROUTE } },
+};
+
+export const QUOTE_BALANCE: Partial<Record<BalanceStatus, { label: string; note: string }>> = {
+  PENDING: { label: 'Remaining balance', note: 'We’re charging the card you used for your deposit.' },
+  PAID: { label: 'Balance paid', note: 'Paid in full. We charged the card you used for your deposit.' },
+  FAILED: { label: 'Balance due', note: 'Your card didn’t go through. Contact us to pay the balance.' },
+  REFUNDED: { label: 'Balance refunded', note: 'We’ve refunded your balance.' },
 };
 
 export const ACCEPT_COPY = {
