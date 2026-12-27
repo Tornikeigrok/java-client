@@ -3,6 +3,7 @@ import { useParams } from 'react-router';
 import { BOOKING_STATUS } from '@/components/dashboard/constants/dashboard-all-bookings-constants';
 import type { BookingRoom } from '@/components/dashboard/hooks/use-book-visit';
 import { formatTime, fromDateKey } from '@/components/dashboard/utils/dashboard-calendar-utils';
+import { VisitBalance } from './components/visit-balance';
 import { QuoteForm } from './components/quote-form';
 import { QUOTE_REVIEW_COPY as COPY, QUOTE_REVIEW_META } from './constants/quote-review-constants';
 import { useFetchBooking, type BookingReview } from './hooks/use-get-booking';
@@ -39,7 +40,7 @@ function Room({ room: { name, imageUrls } }: { room: BookingRoom }) {
   );
 }
 
-function BookingDetails({ booking: { id, firstName, lastName, email, date, time, status, customerNote, rooms } }: { booking: BookingReview }) {
+function BookingDetails({ booking: { id, firstName, lastName, email, date, time, status, customerNote, rooms, balance } }: { booking: BookingReview }) {
   return (
     <>
       <header>
@@ -77,6 +78,7 @@ function BookingDetails({ booking: { id, firstName, lastName, email, date, time,
             </ul>
           </section>
           {status === 'REQUESTED' && <QuoteForm key={id} bookingId={id} email={email} date={date} time={time} />}
+          {(status === 'CONFIRMED' || status === 'COMPLETED') && <VisitBalance key={id} bookingId={id} name={firstName} status={status} balance={balance} />}
         </div>
       </div>
     </>
