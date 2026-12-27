@@ -14,16 +14,14 @@ export const LOGOUT_ENDPOINT = '/api/auth/logout';
 export const dashboardNavLinks = [
   { label: 'Overview', to: DASHBOARD_HOME_ROUTE, description: 'Your home at a glance' },
   { label: 'Visits', to: VISITS_ROUTE, description: 'Upcoming and past visits' },
-  { label: 'Billing', to: '/dashboard/billing', description: 'Invoices and payment methods' },
-  { label: 'Settings', to: '/dashboard/settings', description: 'Profile, address, preferences' },
+  { label: 'Settings', to: '/dashboard/settings', description: 'Profile, address, billing' },
 ];
 
 export const BOOK_VISIT_LINK = { label: 'Book a visit', to: BOOK_VISIT_ROUTE, description: 'Schedule your next organizing visit' };
 
 export const NEXT_VISIT_COPY = { label: 'Next visit', today: 'Today', none: 'Find a day' };
 
-export const accountMenuLinks = dashboardNavLinks.filter((link) => 
-  link.label === 'Billing' || link.label === 'Settings');
+export const accountMenuLinks = dashboardNavLinks.filter((link) => link.label === 'Settings');
 
 // Scrolled past this (px), the bar turns to frosted glass.
 export const HEADER_GLASS_AFTER = 8;

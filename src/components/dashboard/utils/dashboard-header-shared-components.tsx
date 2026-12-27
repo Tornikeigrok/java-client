@@ -133,7 +133,6 @@ const accountLinkIcon = (to: string): ((props: { className?: string }) => ReactE
   ({
     [DASHBOARD_HOME_ROUTE]: HouseIcon,
     '/dashboard/visits': CalendarIcon,
-    '/dashboard/billing': CardIcon,
     '/dashboard/settings': GearIcon,
     [BOOK_VISIT_ROUTE]: PlusIcon,
   })[to];
@@ -265,10 +264,6 @@ export const LogoutIcon = ({ className = 'size-4' }: { className?: string }) => 
 
 export const CheckIcon = ({ className = 'size-4' }: { className?: string }) => (
   <svg {...ICON_PROPS} className={className}><path d='m5 12.5 4.5 4.5L19 7.5' /></svg>
-);
-
-export const CardIcon = ({ className = 'size-4' }: { className?: string }) => (
-  <svg {...ICON_PROPS} className={className}><rect x='3' y='5' width='18' height='14' rx='2.5' /><path d='M3 10h18M7 15h3' /></svg>
 );
 
 export const GearIcon = ({ className = 'size-4' }: { className?: string }) => (
