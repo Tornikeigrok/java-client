@@ -1,12 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { AVAILABILITY_ENDPOINT } from '@/components/dashboard/constants/dashboard-calendar-constants';
-import type { BookingRoom } from '@/components/dashboard/hooks/use-book-visit';
+import type { BookingRoom, BookingStatus } from '@/components/dashboard/hooks/use-book-visit';
 import { apiRequest, type ApiError } from '@/lib/utils/api-request';
 import { DECLINED_TOAST, PAYMENT_POLL_MS, QUOTE_STALE_MS, QUOTES_ENDPOINT } from '../constants/quotes-constants';
 import { isMissing } from '../utils/quotes-utils';
 
 export type QuoteStatus = 'SENT' | 'ACCEPTED' | 'DECLINED' | 'EXPIRED';
+export type QuoteStage = QuoteStatus | 'COMPLETED';
+export type BalanceStatus = 'PENDING' | 'PAID' | 'CANCELLED' | 'REFUNDED' | 'FAILED';
 export type DeclineReason = 'TOO_EXPENSIVE' | 'TIME_DOES_NOT_WORK' | 'CHANGED_MIND' | 'OTHER';
 
 export interface Quote {
@@ -22,6 +24,8 @@ export interface Quote {
   /** "HH:mm:ss", 24-hour. */
   time: string;
   rooms: BookingRoom[];
+  bookingStatus: BookingStatus;
+  balanceStatus: BalanceStatus | null;
 }
 
 type Decline = { reason?: DeclineReason; note?: string };
