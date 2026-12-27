@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useParams, useSearchParams } from 'react-router';
+import { toast } from 'sonner';
 import { DASHBOARD_HOME_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import { CLIP, startAt } from '@/components/dashboard/utils/dashboard-booking-shared-components';
 import { ArrowIcon } from '@/components/dashboard/utils/dashboard-header-shared-components';
@@ -8,7 +9,7 @@ import { VisitsEmpty } from '@/components/visits/components/visits-section';
 import { QuoteDetails } from './components/quote-details';
 import { QuotePanel } from './components/quote-panel';
 import { QuoteSteps } from './components/quote-steps';
-import { PAYMENT_PARAM, QUOTE_BACK, QUOTE_COPY, QUOTE_ERRORS, QUOTE_HEADING, QUOTE_META, QUOTE_MOTION as MOTION } from './constants/quotes-constants';
+import { DEPOSIT_PAID_TOAST, PAYMENT_PARAM, QUOTE_BACK, QUOTE_COPY, QUOTE_ERRORS, QUOTE_HEADING, QUOTE_META, QUOTE_MOTION as MOTION } from './constants/quotes-constants';
 import { useQuote, type Quote } from './hooks/use-quote';
 import { isMissing } from './utils/quotes-utils';
 
@@ -62,10 +63,21 @@ function QuoteContent({ quote, paid }: { quote: Quote; paid: boolean }) {
 // Where the "your quote is ready" email leads (by quote id) and the visits page (by booking id): the price, what it covers, and the customer's answer.
 export const Quotes = () => {
   const { quoteId, bookingId } = useParams();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const paid = params.get(PAYMENT_PARAM.name) === PAYMENT_PARAM.success;
   const { data: quote, isPending, error, refetch } = useQuote(bookingId ? `booking/${Number(bookingId)}` : `${Number(quoteId)}`, paid);
+  const confirmed = paid && quote?.status === 'ACCEPTED';
   const { notFound, failed } = QUOTE_ERRORS;
+
+  useEffect(() => {
+    if (!confirmed) return;
+    const { id, title, description } = DEPOSIT_PAID_TOAST;
+    toast.success(title, { id, description });
+    setParams((current) => {
+      current.delete(PAYMENT_PARAM.name);
+      return current;
+    }, { replace: true });
+  }, [confirmed, setParams]);
 
   return (
     <main className='min-h-screen bg-[#FBFAF7]'>
