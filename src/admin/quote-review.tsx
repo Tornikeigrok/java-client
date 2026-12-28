@@ -21,7 +21,7 @@ function Room({ room: { name, imageUrls } }: { room: BookingRoom }) {
   return (
     <li className='border-t border-[#1C1A17]/15 pt-5 pb-10'>
       <h3 className='text-[24px] leading-tight font-medium tracking-[-0.03em] wrap-anywhere text-[#1C1A17]'>{name}</h3>
-      <ul className='mt-4 grid gap-3 sm:grid-cols-2'>
+      <ul className='mt-4 grid gap-3 sm:grid-cols-2 2xl:grid-cols-3'>
         {imageUrls.map((url, i) => (
           <li key={url}>
             <a
