@@ -1,8 +1,9 @@
 import { Link } from 'react-router';
+import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import { FOOTER_LEGAL_LINKS } from '@/components/landing/constants/landing-footer-constants';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
-import { ArrowPillLink } from '@/components/landing/utils/arrow-pill-link';
-import { LEGAL_COPY, LEGAL_EMAIL, LEGAL_UPDATED, type LegalBlock, type LegalDocument } from './constants/legal-constants';
+import { SiteHeader } from './components/site-header';
+import { LEGAL_COPY, LEGAL_UPDATED, type LegalBlock, type LegalDocument } from './constants/legal-constants';
 
 const FOCUS = 'rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#5E6E4F]';
 
@@ -27,12 +28,7 @@ export function LegalPage({ document }: { document: LegalDocument }) {
       <title>{meta.title}</title>
       <meta name='description' content={meta.description} />
 
-      <header className='mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10'>
-        <Link to='/' className={`font-serif text-[28px] leading-none tracking-tight ${FOCUS}`} aria-label={`${BRAND_NAME} home`}>
-          Tidy<em className='text-[#5E6E4F]'>haus</em>
-        </Link>
-        <ArrowPillLink to={LEGAL_COPY.bookTo}>{LEGAL_COPY.book}</ArrowPillLink>
-      </header>
+      <SiteHeader />
 
       <main className='mx-auto max-w-7xl px-6 pt-14 pb-24 lg:px-10 lg:pt-24 lg:pb-32'>
         <h1 className='text-[52px] leading-[0.95] font-medium tracking-[-0.045em] sm:text-[72px] lg:text-[96px]'>
@@ -90,9 +86,9 @@ export function LegalPage({ document }: { document: LegalDocument }) {
             <div className='rounded-[28px] bg-[#F1ECE3] p-6 sm:p-10'>
               <p className='font-serif text-[34px] leading-none tracking-[-0.015em]'>{LEGAL_COPY.question}</p>
               <p className='mt-3 text-[16px] text-[#2E2B26]'>{LEGAL_COPY.answer}</p>
-              <a href={`mailto:${LEGAL_EMAIL}`} className={`mt-6 inline-block border-b border-[#1C1A17]/40 pb-0.5 text-[17px] font-medium transition-colors hover:border-[#1C1A17] ${FOCUS}`}>
-                {LEGAL_EMAIL}
-              </a>
+              <Link to={CONTACT_ROUTE} className={`mt-6 inline-block border-b border-[#1C1A17]/40 pb-0.5 text-[17px] font-medium transition-colors hover:border-[#1C1A17] ${FOCUS}`}>
+                {LEGAL_COPY.contact}
+              </Link>
             </div>
           </div>
         </div>
