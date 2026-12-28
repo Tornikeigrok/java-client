@@ -152,7 +152,7 @@ export function BeforeAfter() {
         </m.p>
       </m.div>
 
-      <m.div {...IN_VIEW} variants={FADE_UP} className='mt-12 grid lg:mt-16 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]'>
+      <m.div {...IN_VIEW} variants={FADE_UP} className='mt-12 grid lg:mt-16 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_max(380px,40vw-14rem)]'>
         <div ref={photoRef}>
           <Pantry sorted={sorted} delays={delays} />
         </div>
