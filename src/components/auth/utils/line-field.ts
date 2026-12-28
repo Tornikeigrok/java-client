@@ -15,6 +15,7 @@ export function startLineField(canvas: HTMLCanvasElement, host: HTMLElement) {
   let cursor: { x: number; y: number } | null = null;
   let frame = 0;
   let last = 0;
+  let unit = 1;
   let width = 0;
   let height = 0;
   let introduced = still;
@@ -80,12 +81,13 @@ export function startLineField(canvas: HTMLCanvasElement, host: HTMLElement) {
   };
 
   const layOut = () => {
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
+    unit = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
+    width = canvas.clientWidth / unit;
+    height = canvas.clientHeight / unit;
     if (!width || !height) return;
     const scale = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(width * scale);
-    canvas.height = Math.round(height * scale);
+    canvas.width = Math.round(canvas.clientWidth * scale);
+    canvas.height = Math.round(canvas.clientHeight * scale);
 
     const start = performance.now() + holdMs;
     sticks = [];
@@ -108,7 +110,7 @@ export function startLineField(canvas: HTMLCanvasElement, host: HTMLElement) {
 
   const onMove = (e: PointerEvent) => {
     const rect = canvas.getBoundingClientRect();
-    cursor = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    cursor = { x: (e.clientX - rect.left) / unit, y: (e.clientY - rect.top) / unit };
     wake();
   };
   const onLeave = () => {
