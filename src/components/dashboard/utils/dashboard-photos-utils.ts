@@ -112,5 +112,6 @@ export function sendProblem({ status, code }: ApiError): SendProblem {
   // A 403 without this code comes from the login check, not from the unverified email.
   if (status === 403 && code === 'FORBIDDEN') return SEND_ERRORS.unverified;
   if (status === 403 && code === 'ADDRESS_REQUIRED') return SEND_ERRORS.noAddress;
+  if (status === 403 && code === 'REQUEST_LIMIT') return SEND_ERRORS.tooMany;
   return SEND_ERRORS.failed;
 }
