@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-# Add once the site has its domain: Sitemap: https://DOMAIN/sitemap.xml
+# Add once sitemap.xml exists: Sitemap: https://dwellody.com/sitemap.xml
