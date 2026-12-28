@@ -1,5 +1,6 @@
+import { MAX_CONTACT_MESSAGE_LENGTH } from '@/components/contact/constants/contact-constants';
 import { MAX_FEEDBACK_LENGTH } from '@/components/settings/constants/feedback-constants';
-import { addressValidation, feedbackValidation, loginValidation, otherReasonValidation, registerValidation } from '@/lib/utils/input-validation';
+import { addressValidation, contactValidation, feedbackValidation, loginValidation, otherReasonValidation, registerValidation } from '@/lib/utils/input-validation';
 
 // Returns the first error message per field, or {} when the input is valid.
 const fieldErrors = (result: { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } }) =>
@@ -170,5 +171,34 @@ describe('addressValidation', () => {
             unit: 'Your unit must be 20 characters or fewer.',
             city: 'Your city must be 100 characters or fewer.',
         });
+    });
+});
+
+describe('contactValidation', () => {
+    const valid = { from: 'jane@example.com', message: 'Hello' };
+    const errors = (changes: Partial<typeof valid>) => fieldErrors(contactValidation.safeParse({ ...valid, ...changes }));
+
+    it('accepts an email and a message, and trims the message', () => {
+        expect(contactValidation.parse({ ...valid, message: '  Two\nlines \n' })).toEqual({ ...valid, message: 'Two\nlines' });
+    });
+
+    it.each(['', 'jane', 'jane@', '@example.com'])('refuses the email %j', (from) => {
+        expect(errors({ from })).toEqual({ from: 'Please enter a valid email address.' });
+    });
+
+    it.each(['', '   ', '\n\n'])('refuses the message %j', (message) => {
+        expect(errors({ message })).toEqual({ message: 'Please write a message.' });
+    });
+
+    it('allows a message as long as the field does, and no longer', () => {
+        expect(errors({ message: 'a'.repeat(MAX_CONTACT_MESSAGE_LENGTH) })).toEqual({});
+        expect(errors({ message: 'a'.repeat(MAX_CONTACT_MESSAGE_LENGTH + 1) })).toEqual({
+            message: `Your message must be ${MAX_CONTACT_MESSAGE_LENGTH} characters or fewer.`,
+        });
+    });
+
+    it('refuses an email longer than the API takes', () => {
+        const domain = `${'b'.repeat(60)}.${'c'.repeat(60)}.${'d'.repeat(60)}.com`;
+        expect(errors({ from: `${'a'.repeat(100)}@${domain}` })).toEqual({ from: 'Your email must be 254 characters or fewer.' });
     });
 });

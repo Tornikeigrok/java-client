@@ -74,6 +74,14 @@ describe('apiRequest: failure', () => {
         expect(error).toMatchObject({ message: 'Email already registered', status: 409, error: 'Conflict', code: 'EMAIL_TAKEN' });
     });
 
+    it('reads the reason from a problem detail', async () => {
+        respond(400, { title: 'Bad Request', status: 400, detail: 'Choose a time in the future', code: 'BAD_REQUEST' });
+
+        expect(await catchError(apiRequest('/api/bookings/reschedule', 'POST', {}))).toMatchObject({
+            message: 'Choose a time in the future', status: 400, code: 'BAD_REQUEST',
+        });
+    });
+
     it('falls back to the error field when there is no message', async () => {
         respond(401, { error: 'Unauthorized' });
 
