@@ -11,6 +11,14 @@ export default defineConfig({
     babel({ presets: [reactCompilerPreset()] }),
     tailwindcss()
   ],
+  css: {
+    transformer: 'lightningcss',
+    lightningcss: {
+      visitor: {
+        Length: ({ unit, value }) => (unit === 'px' ? { unit: 'rem', value: value / 16 } : undefined),
+      },
+    },
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
