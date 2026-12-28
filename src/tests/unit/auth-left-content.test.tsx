@@ -27,4 +27,14 @@ describe('AuthLeftContent', () => {
             expect(screen.getByText(point)).toBeInTheDocument();
         }
     });
+
+    it('has no placeholders left', () => {
+        expect(screen.getByRole('complementary')).not.toHaveTextContent(/[[\]]/);
+    });
+
+    it('hides the drawn lines from screen readers and uses no images', () => {
+        const panel = screen.getByRole('complementary');
+        expect(panel.querySelector('canvas')).toHaveAttribute('aria-hidden', 'true');
+        expect(panel.querySelector('img')).not.toBeInTheDocument();
+    });
 });
