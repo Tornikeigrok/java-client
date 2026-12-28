@@ -7,7 +7,7 @@ import type { QuoteStage } from '../hooks/use-quote';
 export function QuoteSteps({ status }: { status: QuoteStage }) {
   const steps = QUOTE_STEPS[status];
   const current = status === 'SENT' ? 1 : steps.length - 1;
-  const lapsed = status === 'DECLINED' || status === 'EXPIRED';
+  const lapsed = status === 'DECLINED' || status === 'EXPIRED' || status === 'CANCELLED';
 
   return (
     <ol aria-label={COPY.steps} className='mx-auto flex max-w-[820px]'>

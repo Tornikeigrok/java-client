@@ -7,9 +7,9 @@ import { QuoteRoom } from './quote-room';
 const SECTION = 'border-[#1C1A17]/15 not-first:border-t not-first:pt-8 motion-safe:animate-item-in';
 
 // What the price is for: the visit, the owner's note and the rooms.
-export function QuoteDetails({ quote: { organizerNote, status, date, time, rooms } }: { quote: Quote }) {
+export function QuoteDetails({ quote: { organizerNote, status, bookingStatus, date, time, rooms } }: { quote: Quote }) {
   const note = organizerNote?.trim();
-  const cancelled = status === 'DECLINED';
+  const cancelled = status === 'DECLINED' || bookingStatus === 'CANCELLED';
   const day = fromDateKey(date);
 
   return (
@@ -21,7 +21,7 @@ export function QuoteDetails({ quote: { organizerNote, status, date, time, rooms
           <div
             aria-hidden='true'
             className={`grid size-20 shrink-0 content-center justify-items-center rounded-xl transition-colors duration-700 sm:size-24 ${
-              status === 'ACCEPTED' ? 'bg-[#3E4A34] text-[#FBFAF7]' : cancelled ? 'bg-[#F1EDE4] text-[#7A7368]' : 'bg-[#E6E7D7] text-[#1C1A17]'
+              cancelled ? 'bg-[#F1EDE4] text-[#7A7368]' : status === 'ACCEPTED' ? 'bg-[#3E4A34] text-[#FBFAF7]' : 'bg-[#E6E7D7] text-[#1C1A17]'
             }`}
           >
             <span className='-mr-[0.2em] text-[12px] font-medium tracking-[0.2em] uppercase sm:text-[13px]'>{day.toLocaleDateString('en-US', { month: 'short' })}</span>
