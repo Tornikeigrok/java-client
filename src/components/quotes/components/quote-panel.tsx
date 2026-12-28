@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import { startAt } from '@/components/dashboard/utils/dashboard-booking-shared-components';
 import { ArrowIcon, CheckIcon } from '@/components/dashboard/utils/dashboard-header-shared-components';
 import { LONG_PRICE_LENGTH, QUOTE_BALANCE, QUOTE_COPY as COPY, QUOTE_EYEBROW, QUOTE_MOTION as MOTION, QUOTE_RESULT } from '../constants/quotes-constants';
 import type { Quote } from '../hooks/use-quote';
-import { daysUntil, formatPrice, questionLink, quoteStage } from '../utils/quotes-utils';
+import { daysUntil, formatPrice, quoteStage } from '../utils/quotes-utils';
 import { AcceptQuote } from './accept-quote';
 import { DeclineQuote } from './decline-quote';
 
@@ -73,7 +74,7 @@ export function QuotePanel({ quote, paid }: { quote: Quote; paid: boolean }) {
   const status = quoteStage(quote);
   const balance = balanceStatus && QUOTE_BALANCE[balanceStatus];
   const amount = formatPrice(price);
-  const lapsed = status === 'DECLINED' || status === 'EXPIRED';
+  const lapsed = status === 'DECLINED' || status === 'EXPIRED' || status === 'CANCELLED';
 
   return (
     <section aria-labelledby='price-title' className='self-start rounded-xl bg-[#F1EDE4] p-6 motion-safe:animate-item-in sm:p-8 lg:sticky lg:top-24 lg:order-last' style={startAt(MOTION.panel)}>
@@ -111,7 +112,7 @@ export function QuotePanel({ quote, paid }: { quote: Quote; paid: boolean }) {
 
       <p className='mt-6 text-center text-[14px] leading-relaxed text-[#6B655B]'>
         {COPY.question}{' '}
-        <a href={questionLink(id)} className='border-b border-[#1C1A17]/40 pb-0.5 whitespace-nowrap text-[#1C1A17] transition-colors hover:border-[#1C1A17]'>{COPY.contactUs}</a>
+        <Link to={CONTACT_ROUTE} state={{ about: COPY.contactAbout(id) }} className='border-b border-[#1C1A17]/40 pb-0.5 whitespace-nowrap text-[#1C1A17] transition-colors hover:border-[#1C1A17]'>{COPY.contactUs}</Link>
       </p>
     </section>
   );
