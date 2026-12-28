@@ -10,7 +10,7 @@ export const SiteHeader = () => (
       className='rounded-sm font-serif text-[28px] leading-none tracking-tight outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#5E6E4F]'
       aria-label={`${BRAND_NAME} home`}
     >
-      Tidy<em className='text-[#5E6E4F]'>haus</em>
+      Dwell<em className='text-[#5E6E4F]'>ody</em>
     </Link>
     <ArrowPillLink to={LEGAL_COPY.bookTo}>{LEGAL_COPY.book}</ArrowPillLink>
   </header>
