@@ -3,10 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { DashboardCalendar } from '@/components/dashboard/components/dashboard-calendar';
 import { ADD_ADDRESS_ROUTE } from '@/components/dashboard/constants/dashboard-address-constants';
 import { AVAILABILITY_ENDPOINT, CALENDAR_COPY, MAX_DAY_DOTS, VERIFY_EMAIL_ROUTE } from '@/components/dashboard/constants/dashboard-calendar-constants';
-import { BOOK_VISIT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
+import { BOOK_VISIT_ROUTE, VISITS_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import type { DayAvailability } from '@/components/dashboard/hooks/use-availability';
 import type { Booking, BookingStatus } from '@/components/dashboard/hooks/use-book-visit';
 import { ME_QUERY_KEY, type SignInResponse } from '@/components/auth/hooks/use-login';
+import { MAX_OPEN_REQUESTS } from '@/constants/open-requests';
 import { noAddress, testAddress } from '../utils/address';
 import { createTestClient, renderWithProviders } from '../utils/render';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
@@ -383,5 +384,52 @@ describe('DashboardCalendar: structure', () => {
         await userEvent.click(dayButton('December 28'));
 
         expect(screen.getByRole('status')).toHaveTextContent(/Monday,\s*December 28/);
+    });
+});
+
+describe('DashboardCalendar: too many open requests', () => {
+    const ready = { ...testUser, ...testAddress };
+    const requests = (count: number, changes: Partial<Booking> = {}): Booking[] =>
+        Array.from({ length: count }, (_, id) => ({ id, date: '2027-01-19', time: '09:00:00', status: 'REQUESTED', customerNote: null, rooms: [], ...changes }));
+    const requestsLink = () => screen.queryByRole('link', { name: CALENDAR_COPY.requests });
+
+    it('explains the limit and leads to the visits, even once a time is picked', async () => {
+        routes['/api/bookings'] = [200, requests(MAX_OPEN_REQUESTS)];
+        await renderLoaded(DAYS, ready);
+        await waitFor(() => expect(requestsLink()).toHaveAttribute('href', VISITS_ROUTE));
+        expect(screen.getByText(CALENDAR_COPY.requestsNote)).toBeInTheDocument();
+
+        await userEvent.click(dayButton('December 28'));
+        await userEvent.click(timeButton('11:00 am'));
+
+        expect(requestsLink()).toBeInTheDocument();
+        expect(bookLink()).not.toBeInTheDocument();
+    });
+
+    it.each([
+        ['one request fewer', requests(MAX_OPEN_REQUESTS - 1)],
+        ['confirmed visits', requests(MAX_OPEN_REQUESTS, { status: 'CONFIRMED' })],
+        ['requests whose day has passed', requests(MAX_OPEN_REQUESTS, { date: '2026-12-01' })],
+    ])('still books with %s', async (_, bookings) => {
+        routes['/api/bookings'] = [200, bookings];
+        const { client } = await renderLoaded(DAYS, ready);
+        await waitFor(() => expect(client.getQueryData(['/api/bookings'])).toEqual(bookings));
+        await userEvent.click(dayButton('December 28'));
+        await userEvent.click(timeButton('11:00 am'));
+
+        expect(bookLink()).toHaveAttribute('href', `${BOOK_VISIT_ROUTE}?slot=5`);
+        expect(requestsLink()).not.toBeInTheDocument();
+        expect(screen.queryByText(CALENDAR_COPY.requestsNote)).not.toBeInTheDocument();
+    });
+
+    it('opens booking again once a request is gone', async () => {
+        routes['/api/bookings'] = [200, requests(MAX_OPEN_REQUESTS)];
+        const { client } = await renderLoaded(DAYS, ready);
+        await waitFor(() => expect(requestsLink()).toBeInTheDocument());
+
+        routes['/api/bookings'] = [200, requests(MAX_OPEN_REQUESTS - 1)];
+        await act(() => client.invalidateQueries({ queryKey: ['/api/bookings'] }));
+
+        await waitFor(() => expect(requestsLink()).not.toBeInTheDocument());
     });
 });
