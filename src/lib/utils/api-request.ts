@@ -29,7 +29,7 @@ export async function apiRequest<T>(path: string, method: methodTypes, body?: un
 
         if (!res.ok) {
             const err = new Error(
-                data?.message || data?.error || `Request failed with status ${status}`
+                data?.message || data?.detail || data?.error || `Request failed with status ${status}`
             ) as ApiError;
             err.status = status;
             err.error = data?.error;
