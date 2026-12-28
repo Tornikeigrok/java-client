@@ -1,12 +1,14 @@
 import { useState, type SubmitEvent } from 'react';
+import { Link } from 'react-router';
 import { FieldError, FormAlert } from '@/components/auth/components/auth-form-parts';
 import { useAuthForm } from '@/components/auth/hooks/use-auth-form';
 import { errorProps } from '@/components/auth/utils/auth-form-utils';
+import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import { otherReasonValidation } from '@/lib/utils/input-validation';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/ui/radix-dialog';
 import { DECLINE_COPY as COPY, DECLINE_REASONS, QUOTE_COPY } from '../constants/quotes-constants';
 import { useDeclineQuote, type DeclineReason } from '../hooks/use-quote';
-import { answerProblem, questionLink } from '../utils/quotes-utils';
+import { answerProblem } from '../utils/quotes-utils';
 
 // Declining cancels the visit, so it asks first.
 export function DeclineQuote({ quoteId }: { quoteId: number }) {
@@ -76,7 +78,7 @@ export function DeclineQuote({ quoteId }: { quoteId: number }) {
             {reason === 'TOO_EXPENSIVE' && (
               <>
                 {COPY.tooExpensive}{' '}
-                <a href={questionLink(quoteId)} className='border-b border-[#1C1A17]/40 pb-0.5 text-[#1C1A17] transition-colors hover:border-[#1C1A17]'>{COPY.tooExpensiveLink}</a>
+                <Link to={CONTACT_ROUTE} state={{ about: QUOTE_COPY.contactAbout(quoteId) }} className='border-b border-[#1C1A17]/40 pb-0.5 text-[#1C1A17] transition-colors hover:border-[#1C1A17]'>{COPY.tooExpensiveLink}</Link>
               </>
             )}
           </p>
