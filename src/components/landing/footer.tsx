@@ -20,7 +20,7 @@ export const Footer = () => {
           <div>
             <Link to='/' className='group inline-flex items-baseline gap-1.5' aria-label={`${BRAND_NAME} home`}>
               <span className='font-serif text-[40px] leading-none tracking-tight text-[#1C1A17]'>
-                Tidy<em className='text-[#5E6E4F]'>haus</em>
+                Dwell<em className='text-[#5E6E4F]'>ody</em>
               </span>
               <span className='size-1.5 rounded-full bg-[#5E6E4F] transition-transform duration-300 group-hover:scale-150' />
             </Link>
