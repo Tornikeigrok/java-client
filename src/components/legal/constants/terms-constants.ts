@@ -117,7 +117,7 @@ export const TERMS: LegalDocument = {
       id: 'damage',
       title: 'If something is damaged',
       body: [
-        `We take care with your home. If you think we damaged something, email ${LEGAL_EMAIL} within [7 days] of the visit, with photos if you can, and we’ll look into it with you.`,
+        `We take care with your home. If you think we damaged something, email ${LEGAL_EMAIL} as soon as you can after the visit, with photos if possible, and we’ll look into it with you.`,
         'We aren’t responsible for damage caused by existing wear or faults, such as a loose shelf or an unstable cabinet, or by hazards you knew about and didn’t mention.',
       ],
     },
@@ -143,16 +143,15 @@ export const TERMS: LegalDocument = {
       title: 'Our responsibility to you',
       body: [
         'We’ll provide our service with reasonable care and skill. We can’t promise a particular result, or that a room will stay organized after we leave.',
-        'As far as the law allows, we aren’t responsible for indirect losses, and our total responsibility for a visit is limited to [liability limit].',
+        'As far as the law allows, we aren’t responsible for indirect losses.',
         'Nothing in these terms limits any right or responsibility that the law doesn’t allow us to limit.',
       ],
     },
     {
       id: 'law',
-      title: 'Disputes and governing law',
+      title: 'Disputes',
       body: [
         `If something goes wrong, please email ${LEGAL_EMAIL} first. Most problems can be solved that way.`,
-        'These terms are governed by the laws of [State], and disputes will be handled by the courts of [County, State], unless the law where you live says otherwise.',
       ],
     },
     {
