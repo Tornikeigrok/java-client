@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router';
 import { AuthLeftContent } from './auth-left-content';
 import { AuthRightContent } from './auth-right-content';
+import { AuthShell } from './components/auth-form-parts';
 import { useMe } from './hooks/use-login';
 import { signedInRoute } from './hooks/use-login';
 import { Navigate } from 'react-router';
@@ -14,9 +15,9 @@ export const Login = () => {
   }
 
   return (
-    <main className='min-h-dvh bg-[#FBFAF7] lg:grid lg:h-dvh lg:grid-cols-[1.1fr_1fr] lg:gap-3 lg:p-3'>
+    <AuthShell>
       <AuthLeftContent />
       <AuthRightContent />
-    </main>
+    </AuthShell>
   );
 };
