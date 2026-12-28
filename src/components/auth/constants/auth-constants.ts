@@ -30,12 +30,12 @@ export const LOGIN_RIGHT = {
   body: 'Manage your visits, reschedule in a tap, and message your organizer.',
   submit: 'Sign in',
   submitting: 'Signing in…',
-  newHere: 'New to Tidyhaus?',
+  newHere: 'New to Dwellody?',
   newHereLink: 'Register to schedule a visit',
 };
 
 export const REGISTER_RIGHT = {
-  eyebrow: 'Join Tidyhaus',
+  eyebrow: 'Join Dwellody',
   title: 'Create',
   accent: 'account',
   body: 'Book visits, keep the same organizer every time, and reschedule in a tap.',
