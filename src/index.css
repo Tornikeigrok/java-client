@@ -192,13 +192,6 @@
     from { transform: translateY(115%); }
   }
 
-  /* Auth pages: branches move in a light breeze (each sets its own duration). Transform only. */
-  --animate-sway: sway 9s ease-in-out infinite alternate;
-  @keyframes sway {
-    from { transform: rotate(-1.8deg); }
-    to { transform: rotate(1.8deg); }
-  }
-
   --animate-letter-in: letter-in 1300ms 200ms backwards;
   @keyframes letter-in {
     from { opacity: 0; transform: translateY(-88px) scale(1.12); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
