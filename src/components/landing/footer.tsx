@@ -10,6 +10,8 @@ import {
 const UNDERLINE =
   'bg-[linear-gradient(currentColor,currentColor)] bg-no-repeat [background-position:0_100%] [background-size:0%_1px] transition-[background-size,color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:[background-size:100%_1px] focus-visible:[background-size:100%_1px]';
 
+const COLUMN_LINK = `text-[16px] text-[#2E2B26] hover:text-[#1C1A17] ${UNDERLINE}`;
+
 export const Footer = () => {
   return (
     <div className='px-4'>
@@ -32,9 +34,11 @@ export const Footer = () => {
                 <ul className={`mt-5 grid gap-x-10 gap-y-3 ${col.links.length > 1 ? 'grid-cols-2' : ''}`}>
                   {col.links.map((link) => (
                     <li key={link.label}>
-                      <a href={link.href} className={`text-[16px] text-[#2E2B26] hover:text-[#1C1A17] ${UNDERLINE}`}>
-                        {link.label}
-                      </a>
+                      {link.href.startsWith('/') ? (
+                        <Link to={link.href} className={COLUMN_LINK}>{link.label}</Link>
+                      ) : (
+                        <a href={link.href} className={COLUMN_LINK}>{link.label}</a>
+                      )}
                     </li>
                   ))}
                 </ul>
