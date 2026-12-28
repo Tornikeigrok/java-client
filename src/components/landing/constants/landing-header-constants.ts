@@ -5,7 +5,7 @@ export const navLinks = [
   { label: 'Reviews', href: '#reviews', description: 'What our clients say' },
 ];
 
-export const BRAND_NAME = 'Tidyhaus';
+export const BRAND_NAME = 'Dwellody';
 export const SCROLL_THRESHOLD = 12;
 
 // Delay (ms) between each mobile menu item's entrance.
