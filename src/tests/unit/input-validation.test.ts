@@ -60,7 +60,7 @@ describe('registerValidation', () => {
         // 72 bytes is bcrypt's input limit; anything longer would be silently truncated.
         expect(registerValidation.safeParse({ ...valid, password: 'a'.repeat(72) }).success).toBe(true);
         expect(fieldErrors(registerValidation.safeParse({ ...valid, password: 'a'.repeat(7) }))).toEqual({
-            password: 'Your password must be at least 8 characters.',
+            password: 'Your password must be at least 8 characters',
         });
         expect(fieldErrors(registerValidation.safeParse({ ...valid, password: 'a'.repeat(73) }))).toEqual({
             password: 'Your password must be 72 characters or fewer.',
