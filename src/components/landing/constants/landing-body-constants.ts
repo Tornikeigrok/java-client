@@ -1,3 +1,4 @@
+import { LATE_CANCELLATION_FEE } from '@/constants/cancellation';
 import { DEPOSIT } from '@/constants/deposit';
 
 // Copy + data for the landing body. Bracketed values are placeholders to replace with real numbers.
@@ -164,7 +165,7 @@ export const FAQ_HEADING = {
 export const FAQ_PROMISES = [
   'Insured, background-checked organizers',
   'Nothing leaves without your OK',
-  'Free rescheduling up to [24 hours] before',
+  'Free rescheduling up to 24 hours before',
   'Donations dropped off for you',
 ];
 export const FAQS = [
@@ -172,8 +173,8 @@ export const FAQS = [
   { q: 'Do I need to be home?', a: 'For the first visit, yes: we edit with you, so nothing leaves without your say. Follow-up visits can happen while you’re out.' },
   { q: 'Do I have to buy bins and containers?', a: 'No. We start with what you already have. If something new would help, we suggest it with a price first and only buy it with your OK.' },
   { q: 'What happens to things I don’t keep?', a: 'We bag donations and drop them off for you, and point you to the right place for anything that needs recycling or resale.' },
-  { q: 'Do I pay anything upfront?', a: `Quotes are free. When you accept one, you pay a ${DEPOSIT} deposit by card to confirm your visit. It counts toward your total.` },
-  { q: 'How do cancellations work?', a: 'Reschedule or cancel for free up to [24 hours] before your visit, right from your account. If you cancel in that time, we’ll refund your deposit.' },
+  { q: 'Do I pay anything upfront?', a: `Quotes are free. When you accept one, you pay a ${DEPOSIT} deposit by card to confirm your visit. It counts toward your total. After your visit, we charge the remaining balance to the same card.` },
+  { q: 'How do cancellations work?', a: `Reschedule or cancel for free up to 24 hours before your visit, right from your account. If you cancel in that time, we’ll refund your deposit. If you cancel later, there’s a ${LATE_CANCELLATION_FEE} fee.` },
 ];
 
 export const CLOSING_CTA = {
