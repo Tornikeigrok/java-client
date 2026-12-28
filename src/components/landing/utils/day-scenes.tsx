@@ -25,7 +25,7 @@ const floorBox = (name: HouseLayer['name']): CSSProperties => {
 const BEDROOM = floorBox('floor-3');
 const LIVING_ROOM = floorBox(HERO_FIRE.layer);
 
-const BULB = 'clamp(0.7px, 0.1vw, 1.6px)';
+const BULB = 'clamp(0.7px, 0.1vw, 0.17rem)';
 const LIGHTS = DAWN_LIGHTS.flatMap((bulbs, i) => [stringLights(bulbs, 0, BULB, -0.9 * i), stringLights(bulbs, 1, BULB, -0.9 * i)]);
 
 const STEAM = 'radial-gradient(closest-side, rgba(255,255,255,0.95), rgba(255,255,255,0.45) 55%, transparent)';
@@ -155,7 +155,7 @@ const NIGHT_STRINGS: { layer: HouseLayer['name']; bulbs: Bulb[] }[] = [
 ];
 const NIGHT_LIGHTS = NIGHT_STRINGS.map(({ layer, bulbs }, i) => ({
   layer,
-  halves: ([0, 1] as const).map((half) => stringLights(bulbs, half, 'min(2.2px, 0.35vw)', -0.7 * i)),
+  halves: ([0, 1] as const).map((half) => stringLights(bulbs, half, 'min(max(0.1375rem, 0.145vw), 0.35vw)', -0.7 * i)),
 }));
 
 // Night: once the rooms downstairs are dark, the lights outside and in the bedroom come up.
