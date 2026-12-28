@@ -21,8 +21,8 @@ export function StepDrawing({ scene, on, className }: { scene: StepScene; on: bo
   return (
     <svg
       viewBox={`0 0 ${SCENE_SIZE.width} ${SCENE_SIZE.height}`}
-      width={SCENE_SIZE.width}
-      height={SCENE_SIZE.height}
+      width={`${SCENE_SIZE.width / 16}rem`}
+      height={`${SCENE_SIZE.height / 16}rem`}
       fill='none'
       stroke={plan ? '#5E6E4F' : '#1C1A17'}
       strokeWidth='1.5'
