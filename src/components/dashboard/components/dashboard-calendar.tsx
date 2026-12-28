@@ -4,10 +4,10 @@ import { useMe } from '@/components/auth/hooks/use-login';
 import { splitVisits } from '@/components/visits/utils/visits-utils';
 import { ADD_ADDRESS_ROUTE } from '../constants/dashboard-address-constants';
 import { CALENDAR_COPY, DAY_PARTS, MAX_DAY_DOTS, VERIFY_EMAIL_ROUTE, WEEKDAYS } from '../constants/dashboard-calendar-constants';
-import { BOOK_VISIT_ROUTE, CALENDAR_ID } from '../constants/dashboard-header-constants';
+import { BOOK_VISIT_ROUTE, CALENDAR_ID, VISITS_ROUTE } from '../constants/dashboard-header-constants';
 import { useAvailability, type DayAvailability, type Slot } from '../hooks/use-availability';
 import { useFetchAllBookings } from '../hooks/use-book-visit';
-import { bookingBlocker, type BookingBlocker } from '../utils/dashboard-booking-gate-utils';
+import { bookingBlocker, hasMaxRequests, type BookingBlocker } from '../utils/dashboard-booking-gate-utils';
 import { formatTime, fromDateKey, minutesOf, monthOf, monthStart, toDateKey, upcoming, weeksOf } from '../utils/dashboard-calendar-utils';
 import { ArrowIcon, ChevronIcon } from '../utils/dashboard-header-shared-components';
 
@@ -16,6 +16,7 @@ const PANEL_ACTION = 'flex h-13 w-full items-center justify-center gap-2.5 round
 const BLOCKER_LINKS: Record<BookingBlocker, { label: string; to: string }> = {
   email: { label: CALENDAR_COPY.verify, to: VERIFY_EMAIL_ROUTE },
   address: { label: CALENDAR_COPY.address, to: ADD_ADDRESS_ROUTE },
+  requests: { label: CALENDAR_COPY.requests, to: VISITS_ROUTE },
 };
 const openTimes = (count: number) => `${count} open ${count === 1 ? 'time' : 'times'}`;
 
@@ -142,11 +143,10 @@ function TimePicker({ slots, picked, onPick }: { slots: Slot[]; picked?: Slot; o
   });
 }
 
-function DayPanel({ day, isNext, picked, onPick, blocker }: { day: DayAvailability; isNext: boolean; picked?: Slot; onPick: (id: number) => void; blocker: BookingBlocker | null }) {
+type CalendarAction = (day: DayAvailability, picked?: Slot) => ReactNode;
+
+function DayPanel({ day, isNext, picked, onPick, action }: { day: DayAvailability; isNext: boolean; picked?: Slot; onPick: (id: number) => void; action: CalendarAction }) {
   const date = fromDateKey(day.date);
-  const action = blocker
-    ? BLOCKER_LINKS[blocker]
-    : picked && { label: `${CALENDAR_COPY.book} ${formatTime(picked.time)}`, to: `${BOOK_VISIT_ROUTE}?slot=${picked.id}` };
 
   return (
     <>
@@ -161,17 +161,7 @@ function DayPanel({ day, isNext, picked, onPick, blocker }: { day: DayAvailabili
       <TimePicker slots={day.slots} picked={picked} onPick={onPick} />
 
       <div className='mt-6'>
-        {!action ? (
-          <p className={`${PANEL_ACTION} bg-[#1C1A17]/[0.05] text-[#6B655B]`}>{CALENDAR_COPY.pickTime}</p>
-        ) : (
-          <Link
-            to={action.to}
-            className={`group ${PANEL_ACTION} bg-[#1C1A17] font-medium text-[#FBFAF7] transition-colors duration-300 hover:bg-[#4E5D41] ${FOCUS}`}
-          >
-            {action.label}
-            <ArrowIcon className='size-4 transition-transform duration-300 group-hover:translate-x-0.5' />
-          </Link>
-        )}
+        {action(day, picked) ?? <p className={`${PANEL_ACTION} bg-[#1C1A17]/[0.05] text-[#6B655B]`}>{CALENDAR_COPY.pickTime}</p>}
       </div>
     </>
   );
@@ -188,8 +178,7 @@ function PanelMessage({ title, body, children }: { title: string; body: string; 
 }
 
 // Open visit days by month, with the chosen day's times beside them. Starts on the next opening.
-export const DashboardCalendar = () => {
-  const { data: user } = useMe();
+export function VisitCalendar({ action }: { action: CalendarAction }) {
   const { data, isPending, isError, refetch } = useAvailability();
   const { data: bookings } = useFetchAllBookings();
   const [now] = useState(() => new Date());
@@ -216,61 +205,90 @@ export const DashboardCalendar = () => {
   };
 
   return (
+    <div className='mt-6 grid gap-10 border-y border-[#1C1A17]/15 py-6 lg:mt-8 lg:grid-cols-[1fr_360px] lg:gap-10 lg:py-8 xl:grid-cols-[1fr_400px]'>
+      <div className='min-w-0'>
+        <div className='mb-4 flex items-center justify-between'>
+          <p id='calendar-month' aria-live='polite' className='text-[22px] font-medium tracking-[-0.025em] text-[#1C1A17]'>
+            {monthStart(month).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+          </p>
+          <div className='flex gap-1'>
+            <MonthButton label='Previous month' onClick={() => setChosenMonth(month - 1)} disabled={month <= firstMonth} className='rotate-90' />
+            <MonthButton label='Next month' onClick={() => setChosenMonth(month + 1)} disabled={month >= lastMonth} className='-rotate-90' />
+          </div>
+        </div>
+
+        <Month month={month} days={days} visitDates={visitDates} today={today} selected={day?.date} onSelect={chooseDay} />
+
+        <div className='flex gap-6 border-t border-[#1C1A17]/12 pt-4 text-[14px] text-[#6B655B]'>
+          {days.length > 0 && (
+            <p className='flex items-center gap-2'>
+              <span aria-hidden='true' className='size-1.5 rounded-full bg-[#5E6E4F]' />
+              <span>{CALENDAR_COPY.legend}</span>
+            </p>
+          )}
+          {visitDates.size > 0 && (
+            <p className='flex items-center gap-2'>
+              <VisitMark />
+              <span>{CALENDAR_COPY.legendVisit}</span>
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className='flex min-h-[420px] flex-col max-lg:border-t max-lg:border-[#1C1A17]/15 max-lg:pt-8 lg:border-l lg:border-[#1C1A17]/15 lg:pl-10'>
+        {day ? (
+          <DayPanel day={day} isNext={day === days[0]} picked={slot} onPick={setChosenSlot} action={action} />
+        ) : isPending ? (
+          <p role='status' className='my-auto text-[15px] text-[#6B655B]'>{CALENDAR_COPY.loading}</p>
+        ) : isError ? (
+          <PanelMessage title={CALENDAR_COPY.error.title} body={CALENDAR_COPY.error.body}>
+            <button
+              type='button'
+              onClick={() => refetch()}
+              className='mt-5 cursor-pointer border-b border-[#1C1A17]/40 pb-0.5 text-[15px] text-[#1C1A17] transition-colors hover:border-[#1C1A17]'
+            >
+              {CALENDAR_COPY.error.retry}
+            </button>
+          </PanelMessage>
+        ) : (
+          <PanelMessage {...CALENDAR_COPY.empty} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+export const DashboardCalendar = () => {
+  const { data: user } = useMe();
+  const { data: bookings } = useFetchAllBookings();
+  const [today] = useState(() => toDateKey(new Date()));
+  const blocker = user ? bookingBlocker(user, hasMaxRequests(bookings ?? [], today)) : 'email';
+
+  return (
     <section id={CALENDAR_ID} aria-labelledby='calendar-title' className='scroll-mt-4 mx-auto max-w-7xl px-4 pt-14 pb-16 lg:px-8 lg:pt-16 lg:pb-20'>
       <h2 id='calendar-title' className='text-[30px] leading-[1.05] font-medium tracking-[-0.04em] text-[#1C1A17] lg:text-[40px]'>
         {CALENDAR_COPY.title} <em className='font-serif font-normal tracking-[-0.01em] text-[#5E6E4F]'>{CALENDAR_COPY.accent}</em>
       </h2>
 
-      <div className='mt-6 grid gap-10 border-y border-[#1C1A17]/15 py-6 lg:mt-8 lg:grid-cols-[1fr_360px] lg:gap-10 lg:py-8 xl:grid-cols-[1fr_400px]'>
-        <div className='min-w-0'>
-          <div className='mb-4 flex items-center justify-between'>
-            <p id='calendar-month' aria-live='polite' className='text-[22px] font-medium tracking-[-0.025em] text-[#1C1A17]'>
-              {monthStart(month).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
-            </p>
-            <div className='flex gap-1'>
-              <MonthButton label='Previous month' onClick={() => setChosenMonth(month - 1)} disabled={month <= firstMonth} className='rotate-90' />
-              <MonthButton label='Next month' onClick={() => setChosenMonth(month + 1)} disabled={month >= lastMonth} className='-rotate-90' />
-            </div>
-          </div>
-
-          <Month month={month} days={days} visitDates={visitDates} today={today} selected={day?.date} onSelect={chooseDay} />
-
-          <div className='flex gap-6 border-t border-[#1C1A17]/12 pt-4 text-[14px] text-[#6B655B]'>
-            {days.length > 0 && (
-              <p className='flex items-center gap-2'>
-                <span aria-hidden='true' className='size-1.5 rounded-full bg-[#5E6E4F]' />
-                <span>{CALENDAR_COPY.legend}</span>
-              </p>
-            )}
-            {visitDates.size > 0 && (
-              <p className='flex items-center gap-2'>
-                <VisitMark />
-                <span>{CALENDAR_COPY.legendVisit}</span>
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className='flex min-h-[420px] flex-col max-lg:border-t max-lg:border-[#1C1A17]/15 max-lg:pt-8 lg:border-l lg:border-[#1C1A17]/15 lg:pl-10'>
-          {day ? (
-            <DayPanel day={day} isNext={day === days[0]} picked={slot} onPick={setChosenSlot} blocker={user ? bookingBlocker(user) : 'email'} />
-          ) : isPending ? (
-            <p role='status' className='my-auto text-[15px] text-[#6B655B]'>{CALENDAR_COPY.loading}</p>
-          ) : isError ? (
-            <PanelMessage title={CALENDAR_COPY.error.title} body={CALENDAR_COPY.error.body}>
-              <button
-                type='button'
-                onClick={() => refetch()}
-                className='mt-5 cursor-pointer border-b border-[#1C1A17]/40 pb-0.5 text-[15px] text-[#1C1A17] transition-colors hover:border-[#1C1A17]'
+      <VisitCalendar
+        action={(_, picked) => {
+          const link = blocker
+            ? BLOCKER_LINKS[blocker]
+            : picked && { label: `${CALENDAR_COPY.book} ${formatTime(picked.time)}`, to: `${BOOK_VISIT_ROUTE}?slot=${picked.id}` };
+          return link && (
+            <>
+              {blocker === 'requests' && <p className='mb-4 text-[15px] leading-relaxed text-pretty text-[#5F594F]'>{CALENDAR_COPY.requestsNote}</p>}
+              <Link
+                to={link.to}
+                className={`group ${PANEL_ACTION} bg-[#1C1A17] font-medium text-[#FBFAF7] transition-colors duration-300 hover:bg-[#4E5D41] ${FOCUS}`}
               >
-                {CALENDAR_COPY.error.retry}
-              </button>
-            </PanelMessage>
-          ) : (
-            <PanelMessage {...CALENDAR_COPY.empty} />
-          )}
-        </div>
-      </div>
+                {link.label}
+                <ArrowIcon className='size-4 transition-transform duration-300 group-hover:translate-x-0.5' />
+              </Link>
+            </>
+          );
+        }}
+      />
     </section>
   );
 };
