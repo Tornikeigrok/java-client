@@ -44,7 +44,7 @@ export const PRICING_PLANS: {
     maxSpaces: Infinity,
     oneTime: '$1,249',
     recurring: null,
-    features: ['All rooms and storage', 'Donation drop-off', 'Container shopping on request'],
+    features: ['All rooms and storage', 'Donation guidance', 'Container shopping on request'],
   },
 ];
 
