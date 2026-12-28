@@ -28,7 +28,7 @@ export const PRIVACY: LegalDocument = {
           'Photos of the rooms you want organized',
           'Your answers to quotes, and messages you send us',
         ],
-        'When you pay a deposit, Stripe, our payment provider, collects your card details. We share your email address and the amount with Stripe, and we keep a record of the payment, but we never see or store your full card number.',
+        'When you pay a deposit, Stripe, our payment provider, collects your card details. We share your email address and the amount with Stripe, and we keep a record of the payment, but we never see or store your full card number. Stripe saves your card so we can charge the remaining balance to it after your visit.',
         'We also keep a record of your visits, quotes and points. When you use our website, our systems may receive basic technical information, such as your IP address and browser type.',
       ],
     },
