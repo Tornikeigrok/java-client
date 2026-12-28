@@ -56,8 +56,13 @@ export function GlideNav() {
 
   // Measure after layout so the marker lands under the active link before paint, without a flash.
   useLayoutEffect(() => {
-    const el = linkRefs.current[dashboardNavLinks.findIndex((link) => link.to === pathname)];
-    setActive(el ? slotOf(el) : null);
+    const measure = () => {
+      const el = linkRefs.current[dashboardNavLinks.findIndex((link) => link.to === pathname)];
+      setActive(el ? slotOf(el) : null);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
   }, [pathname]);
 
   return (
@@ -69,7 +74,7 @@ export function GlideNav() {
         className={`absolute -bottom-1.5 h-[3px] w-4 rounded-full bg-[#5E6E4F] transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           active ? 'opacity-100' : 'opacity-0'
         }`}
-        style={{ transform: `translateX(${active ? active.left + active.width / 2 - 8 : 0}px)` }}
+        style={{ transform: `translateX(calc(${active ? active.left + active.width / 2 : 0}px - 0.5rem))` }}
       />
 
       {dashboardNavLinks.map((link, i) => (
