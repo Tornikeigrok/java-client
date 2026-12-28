@@ -12,6 +12,7 @@ import {
 import {
   BOOK_VISIT_LINK,
   BOOK_VISIT_ROUTE,
+  CONTACT_ROUTE,
   DASHBOARD_HOME_ROUTE,
   GREETINGS,
   accountMenuLinks,
@@ -134,6 +135,7 @@ const accountLinkIcon = (to: string): ((props: { className?: string }) => ReactE
     [DASHBOARD_HOME_ROUTE]: HouseIcon,
     '/dashboard/visits': CalendarIcon,
     '/dashboard/settings': GearIcon,
+    [CONTACT_ROUTE]: MailIcon,
     [BOOK_VISIT_ROUTE]: PlusIcon,
   })[to];
 
@@ -272,6 +274,10 @@ export const GearIcon = ({ className = 'size-4' }: { className?: string }) => (
 
 export const HouseIcon = ({ className = 'size-4' }: { className?: string }) => (
   <svg {...ICON_PROPS} className={className}><path d='M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z' /></svg>
+);
+
+export const MailIcon = ({ className = 'size-4' }: { className?: string }) => (
+  <svg {...ICON_PROPS} className={className}><rect x='3' y='5' width='18' height='14' rx='2.5' /><path d='m4 7.5 8 6 8-6' /></svg>
 );
 
 export const CalendarIcon = ({ className = 'size-4' }: { className?: string }) => (
