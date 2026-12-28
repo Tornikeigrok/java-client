@@ -4,21 +4,27 @@ import type { UseFormRegisterReturn } from 'react-hook-form';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
 import { FIELD, ROW, ROW_INPUT, ROW_LABEL, enter, errorProps } from '../utils/auth-form-utils';
 
-const SERIF = 'font-serif';
+export function AuthShell({ children }: { children: ReactNode }) {
+  return (
+    <main className='bg-[#FBFAF7] lg:h-dvh lg:p-4'>
+      <div className='relative isolate flex min-h-dvh flex-col overflow-hidden lg:h-full lg:min-h-0 lg:flex-row lg:rounded-[28px] lg:bg-[#F1ECE3] lg:p-3'>
+        {children}
+      </div>
+    </main>
+  );
+}
 
-// The form side of every auth page: top bar plus a centered column.
 export function AuthPanel({ children }: { children: ReactNode }) {
   return (
-    <section className='flex min-h-dvh flex-col px-6 py-6 sm:px-10 lg:min-h-0 lg:py-4'>
-      {/* Top bar: wordmark on mobile (left panel is hidden there), back link always */}
-      <div className='flex items-center justify-between lg:justify-end'>
+    <section className='flex flex-1 flex-col bg-[#FBFAF7] lg:shadow-[0_12px_40px_-16px_rgba(28,26,23,0.16)] px-6 sm:px-10 lg:min-w-0 lg:overflow-y-auto lg:rounded-[18px] lg:py-4'>
+      <div className='flex items-center justify-between pt-5 lg:-mr-5 lg:justify-end lg:pt-0'>
         <Link to='/' className='inline-flex items-baseline gap-1 lg:hidden' aria-label={`${BRAND_NAME} home`}>
-          <span className={`${SERIF} text-[26px] leading-none tracking-tight text-[#1C1A17]`}>
+          <span className='font-serif text-[28px] leading-none tracking-tight text-[#1C1A17]'>
             Tidy<em className='text-[#5E6E4F]'>haus</em>
           </span>
           <span className='size-1.5 rounded-full bg-[#5E6E4F]' />
         </Link>
-        <Link to='/' className='group inline-flex h-10 items-center gap-2 rounded-full px-4 text-[14px] text-[#4A463F] transition-colors hover:bg-[#F3F0E9] hover:text-[#1C1A17]'>
+        <Link to='/' className='group -mr-4 inline-flex h-10 items-center gap-2 rounded-full px-4 text-[14px] text-[#4A463F] transition-colors outline-none hover:text-[#1C1A17] focus-visible:ring-2 focus-visible:ring-[#5E6E4F] lg:mr-0 lg:hover:bg-[#F1ECE3]'>
           <svg viewBox='0 0 24 24' className='size-4 transition-transform duration-300 group-hover:-translate-x-0.5' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
             <path d='M19 12H5M11 18l-6-6 6-6' />
           </svg>
@@ -26,42 +32,35 @@ export function AuthPanel({ children }: { children: ReactNode }) {
         </Link>
       </div>
 
-      <div className='mx-auto flex w-full max-w-[380px] flex-1 flex-col justify-center py-8'>
+      <div className='mx-auto flex w-full max-w-[360px] flex-1 flex-col justify-center py-8 lg:py-6'>
         {children}
       </div>
     </section>
   );
 }
 
-// Clips a word while it rises into view. The padding leaves room for descenders and the italic's overhang.
-const CLIP = '-mx-[0.06em] inline-block overflow-hidden px-[0.06em] pb-[0.18em] align-bottom';
-
 // compact: for longer titles and fuller forms.
 export function FormHeading({ eyebrow, title, accent, body, compact = false }:
     { eyebrow: string; title: string; accent: string; body: string; compact?: boolean }) {
   return (
     <>
-      <p className='text-[15px] text-[#5E6E4F] motion-safe:animate-item-in' style={enter(0)}>{eyebrow}</p>
+      <p className='text-[12px] font-semibold tracking-[0.18em] text-[#5E6E4F] uppercase motion-safe:animate-item-in' style={enter(0)}>{eyebrow}</p>
       <h1
-        className={`mt-3 font-serif leading-[0.95] tracking-[-0.025em] text-[#1C1A17] ${
-          compact ? 'text-[48px] sm:text-[56px] short:text-[48px]' : 'text-[76px] sm:text-[96px] short:text-[76px]'
+        className={`mt-3 leading-[0.95] font-medium tracking-[-0.045em] text-[#1C1A17] motion-safe:animate-item-in ${
+          compact ? 'text-[38px] sm:text-[42px]' : 'text-[48px] sm:text-[56px] short:text-[52px]'
         }`}
+        style={enter(1)}
       >
-        <span className={CLIP}>
-          <span className='block motion-safe:animate-rise-in' style={enter(1)}>{title}</span>
-        </span>{' '}
-        <em className={`${CLIP} text-[#5E6E4F]`}>
-          <span className='block motion-safe:animate-rise-in' style={enter(2)}>{accent}</span>
-        </em>
+        {title} <em className='font-serif font-normal tracking-[-0.01em] text-[#5E6E4F]'>{accent}</em>
       </h1>
-      <p className='mt-1 max-w-sm text-[16px] leading-relaxed text-pretty text-[#4A463F] motion-safe:animate-item-in' style={enter(3)}>
+      <p className='mt-3 max-w-sm text-[15px] leading-relaxed text-pretty text-[#4A463F] motion-safe:animate-item-in' style={enter(2)}>
         {body}
       </p>
     </>
   );
 }
 
-// A label and its input on one line, with the error under it. The hint's id is `${id}-hint`.
+// A label and its input in one rounded box, with the error under it. The hint's id is `${id}-hint`.
 export function Field({ id, label, hint, error, step, children }:
     { id: string; label: string; hint?: string; error?: string; step: number; children: ReactNode }) {
   return (
@@ -158,19 +157,21 @@ export function SubmitButton({ label, pendingLabel, pending, step }:
       type='submit'
       disabled={pending}
       aria-busy={pending}
-      className='group mt-4 flex h-14 w-full cursor-pointer items-center justify-between rounded-xl bg-[#1C1A17] px-5 text-[16px] font-medium text-[#FBFAF7] transition-[background-color,scale] duration-300 hover:bg-[#2E2B26] active:scale-[0.98] focus-visible:ring-4 focus-visible:ring-[#5E6E4F]/30 focus-visible:outline-none disabled:cursor-wait disabled:bg-[#2E2B26] motion-safe:animate-item-in'
+      className='group mt-3 flex h-12 w-full cursor-pointer items-center justify-between rounded-full bg-[#1C1A17] pr-1.5 pl-5 text-[15px] font-medium text-[#FBFAF7] transition-[background-color,scale] duration-300 hover:bg-[#2E2B26] active:scale-[0.98] focus-visible:ring-4 focus-visible:ring-[#5E6E4F]/30 focus-visible:outline-none disabled:cursor-wait disabled:bg-[#2E2B26] motion-safe:animate-item-in'
       style={enter(step)}
     >
       {pending ? pendingLabel : label}
-      {pending ? (
-        <svg viewBox='0 0 24 24' className='size-4 motion-safe:animate-spin' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' aria-hidden='true'>
-          <path d='M21 12a9 9 0 1 1-9-9' />
-        </svg>
-      ) : (
-        <svg viewBox='0 0 24 24' className='size-4 transition-transform duration-300 group-hover:-rotate-45' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-          <path d='M5 12h14M13 6l6 6-6 6' />
-        </svg>
-      )}
+      <span className='grid size-9 place-items-center overflow-hidden rounded-full bg-[#FBFAF7] text-[#1C1A17]'>
+        {pending ? (
+          <svg viewBox='0 0 24 24' className='size-4 motion-safe:animate-spin' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' aria-hidden='true'>
+            <path d='M21 12a9 9 0 1 1-9-9' />
+          </svg>
+        ) : (
+          <svg viewBox='0 0 24 24' className='size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-rotate-45' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+            <path d='M5 12h14M13 6l6 6-6 6' />
+          </svg>
+        )}
+      </span>
     </button>
   );
 }
