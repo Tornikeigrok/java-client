@@ -1,5 +1,6 @@
+import { MAX_OPEN_REQUESTS } from '@/constants/open-requests';
 import { ADD_ADDRESS_ROUTE } from './dashboard-address-constants';
-import { DASHBOARD_HOME_ROUTE } from './dashboard-header-constants';
+import { DASHBOARD_HOME_ROUTE, VISITS_ROUTE } from './dashboard-header-constants';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
 
 export const PHOTOS_META = {
@@ -60,6 +61,10 @@ export const SEND_ERRORS = {
   unchecked: { text: 'We couldn’t check your time. Check your connection, then try again.' },
   unverified: { text: 'Please verify your email before you book.', link: { label: 'Verify email', to: '/dashboard/settings' } },
   noAddress: { text: 'Please add your home address before you book.', link: { label: 'Add address', to: ADD_ADDRESS_ROUTE } },
+  tooMany: {
+    text: `You already have ${MAX_OPEN_REQUESTS} requests waiting, so we couldn’t send this one. Accept or cancel one first.`,
+    link: { label: 'See your visits', to: VISITS_ROUTE },
+  },
   failed: { text: 'We couldn’t send your request. Your photos are still here, so please try again.' },
 } satisfies Record<string, SendProblem>;
 
