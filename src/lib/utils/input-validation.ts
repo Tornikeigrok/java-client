@@ -2,7 +2,7 @@ import { z } from "zod";
 
 
 const email = z.email('Please enter a valid email address.');
-const newPassword = z.string().min(8, 'Your password must be at least 8 characters.');
+const newPassword = z.string().min(8, 'Your password must be at least 8 characters');
 
 export const loginValidation = z.object({
     email,
