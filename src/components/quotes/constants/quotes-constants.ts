@@ -88,7 +88,7 @@ export const QUOTE_BALANCE: Partial<Record<BalanceStatus, { label: string; note:
 
 export const ACCEPT_COPY = {
   title: 'Accept this quote?',
-  body: `You accept by paying a ${DEPOSIT} deposit, which counts toward your total. Once it goes through, your visit is confirmed.`,
+  body: `You accept by paying a ${DEPOSIT} deposit, which counts toward your total. Once it goes through, your visit is confirmed. After your visit, we’ll charge the remaining balance to the same card.`,
   visit: 'Your visit',
   price: 'Your total',
   deposit: `Deposit due now (${DEPOSIT})`,
