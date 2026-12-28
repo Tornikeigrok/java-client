@@ -29,8 +29,8 @@ function LoginForm({ onSwitch }: { onSwitch: () => void }) {
     <>
       <FormHeading {...LOGIN_RIGHT} />
 
-      <form noValidate onSubmit={onSubmit} className='mt-12 flex flex-col short:mt-7'>
-        <div className='flex flex-col gap-8 short:gap-5'>
+      <form noValidate onSubmit={onSubmit} className='mt-7 flex flex-col short:mt-6'>
+        <div className='flex flex-col gap-3'>
           <Field id='login-email' label='Email' error={errors.email?.message} step={4}>
             <EmailInput {...register('email')} id='login-email' error={errors.email?.message} />
           </Field>
@@ -42,7 +42,7 @@ function LoginForm({ onSwitch }: { onSwitch: () => void }) {
         {/* After the fields, so Tab goes from email straight to password. */}
         <Link
           to={FORGOT_PASSWORD_ROUTE}
-          className='mt-4 mb-6 self-end rounded-sm text-[13px] text-[#5E6E4F] underline decoration-transparent underline-offset-4 transition-colors duration-300 outline-none hover:decoration-current focus-visible:ring-2 focus-visible:ring-[#5E6E4F] focus-visible:ring-offset-4 focus-visible:ring-offset-[#FBFAF7] motion-safe:animate-item-in short:mb-2'
+          className='mt-3 mb-4 self-end rounded-sm text-[13px] text-[#5E6E4F] underline decoration-transparent underline-offset-4 transition-colors duration-300 outline-none hover:decoration-current focus-visible:ring-2 focus-visible:ring-[#5E6E4F] focus-visible:ring-offset-4 focus-visible:ring-offset-[#FBFAF7] motion-safe:animate-item-in short:mb-2'
           style={enter(5)}
         >
           Forgot password?
@@ -65,8 +65,8 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
     <>
       <FormHeading {...REGISTER_RIGHT} compact />
 
-      <form noValidate onSubmit={onSubmit} className='mt-9 flex flex-col gap-6 short:mt-5 short:gap-4'>
-        <div className='grid grid-cols-2 gap-6'>
+      <form noValidate onSubmit={onSubmit} className='mt-7 flex flex-col gap-3 short:mt-5 short:gap-3'>
+        <div className='grid grid-cols-2 gap-3'>
           <Field id='register-first-name' label='First name' error={errors.firstName?.message} step={4}>
             <TextInput {...register('firstName')} id='register-first-name' error={errors.firstName?.message} autoComplete='given-name' placeholder='Jane' />
           </Field>
@@ -84,7 +84,7 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
         <FormAlert message={error && authErrorMessage(error, 'register')} />
         <SubmitButton label={REGISTER_RIGHT.submit} pendingLabel={REGISTER_RIGHT.submitting} pending={isPending} step={7} />
 
-        <p className='-mt-2 text-[13px] leading-relaxed text-[#7A7368] motion-safe:animate-item-in' style={enter(8)}>
+        <p className='text-[12px] leading-relaxed text-[#7A7368] motion-safe:animate-item-in' style={enter(8)}>
           By creating an account you agree to our{' '}
           <Link to='/terms' target='_blank' className='underline underline-offset-4 hover:text-[#1C1A17]'>Terms</Link> and{' '}
           <Link to='/privacy' target='_blank' className='underline underline-offset-4 hover:text-[#1C1A17]'>Privacy Policy</Link>.
