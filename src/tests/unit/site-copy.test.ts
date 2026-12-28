@@ -1,5 +1,6 @@
 import * as quoteReview from '@/admin/constants/quote-review-constants';
 import * as auth from '@/components/auth/constants/auth-constants';
+import * as contact from '@/components/contact/constants/contact-constants';
 import * as dashboardAddress from '@/components/dashboard/constants/dashboard-address-constants';
 import * as dashboardAllBookings from '@/components/dashboard/constants/dashboard-all-bookings-constants';
 import * as dashboardCalendar from '@/components/dashboard/constants/dashboard-calendar-constants';
@@ -24,7 +25,7 @@ import { DEPOSIT } from '@/constants/deposit';
 
 // Tidyhaus is home organizing only. Guards against cleaning / moving copy creeping back into any user-facing text.
 describe('site copy', () => {
-    const modules = { address, auth, dashboardAddress, dashboardAllBookings, dashboardCalendar, dashboardFeedback, dashboardHeader, dashboardPhotos, dashboardRoomSelection, dashboardVisitCard, dashboardWelcome, body, day, footer, header, hero, quoteReview, quotes, settings, visits };
+    const modules = { address, auth, contact, dashboardAddress, dashboardAllBookings, dashboardCalendar, dashboardFeedback, dashboardHeader, dashboardPhotos, dashboardRoomSelection, dashboardVisitCard, dashboardWelcome, body, day, footer, header, hero, quoteReview, quotes, settings, visits };
 
     it.each(Object.entries(modules))('%s copy is organizing only', (_, mod) => {
         const text = JSON.stringify(mod);
@@ -80,5 +81,20 @@ describe('deposit copy', () => {
 
         expect(collect).toMatch(/Stripe/);
         expect(collect).toMatch(/never see or store your full card number/);
+    });
+});
+
+describe.each([
+    ['terms', TERMS],
+    ['privacy policy', PRIVACY],
+])('%s: regressions', (_, legal) => {
+    const text = JSON.stringify(legal);
+
+    it('has no blanks left to fill in', () => {
+        expect(text).not.toMatch(/\[[a-z0-9][^\]"]*\]/i);
+    });
+
+    it('gives out the support inbox and no other', () => {
+        expect(new Set(text.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g))).toEqual(new Set(['tidyhauss.support@gmail.com']));
     });
 });

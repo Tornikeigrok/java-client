@@ -1,8 +1,9 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import { FOOTER_LEGAL_LINKS } from '@/components/landing/constants/landing-footer-constants';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
-import { LEGAL_COPY, LEGAL_EMAIL, LEGAL_UPDATED } from '@/components/legal/constants/legal-constants';
+import { LEGAL_COPY, LEGAL_UPDATED } from '@/components/legal/constants/legal-constants';
 import { PRIVACY } from '@/components/legal/constants/privacy-constants';
 import { TERMS } from '@/components/legal/constants/terms-constants';
 import { PrivacyPage } from '@/pages/privacy-page';
@@ -67,10 +68,10 @@ describe.each([
         });
     });
 
-    it('links home, to booking, to both legal pages and to the inbox', () => {
+    it('links home, to booking, to both legal pages and to the contact page', () => {
         expect(screen.getByRole('link', { name: `${BRAND_NAME} home` })).toHaveAttribute('href', '/');
         expect(screen.getByRole('link', { name: LEGAL_COPY.book })).toHaveAttribute('href', '/signin');
-        expect(screen.getByRole('link', { name: LEGAL_EMAIL })).toHaveAttribute('href', `mailto:${LEGAL_EMAIL}`);
+        expect(screen.getByRole('link', { name: LEGAL_COPY.contact })).toHaveAttribute('href', CONTACT_ROUTE);
         const legal = within(screen.getByRole('navigation', { name: LEGAL_COPY.legalNav }));
         for (const link of FOOTER_LEGAL_LINKS) {
             expect(legal.getByRole('link', { name: link.label })).toHaveAttribute('href', link.to);
