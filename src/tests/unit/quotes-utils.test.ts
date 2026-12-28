@@ -1,5 +1,6 @@
-import { QUOTE_CONTACT_EMAIL, QUOTE_COPY, QUOTE_ERRORS } from '@/components/quotes/constants/quotes-constants';
-import { answerProblem, daysUntil, formatPrice, isMissing, questionLink } from '@/components/quotes/utils/quotes-utils';
+import { QUOTE_COPY, QUOTE_ERRORS } from '@/components/quotes/constants/quotes-constants';
+import { answerProblem, daysUntil, formatPrice, isMissing, quoteStage } from '@/components/quotes/utils/quotes-utils';
+import type { Quote, QuoteStage } from '@/components/quotes/hooks/use-quote';
 import type { ApiError } from '@/lib/utils/api-request';
 
 const failure = (status?: number) => Object.assign(new Error('raw server text'), { status }) as ApiError;
@@ -42,18 +43,6 @@ describe('daysLeft', () => {
     });
 });
 
-describe('questionLink', () => {
-    // An unescaped "#" would cut the subject off.
-    it('writes to us with the quote number in the subject', () => {
-        const link = new URL(questionLink(5));
-
-        expect(link.protocol).toBe('mailto:');
-        expect(link.pathname).toBe(QUOTE_CONTACT_EMAIL);
-        expect(link.searchParams.get('subject')).toBe(QUOTE_COPY.emailSubject(5));
-        expect(link.hash).toBe('');
-    });
-});
-
 describe('quote failures', () => {
     it.each([
         [404, true],
@@ -71,5 +60,18 @@ describe('quote failures', () => {
         [undefined, QUOTE_ERRORS.answer],
     ])('explains a %s when answering', (status, message) => {
         expect(answerProblem(failure(status))).toBe(message);
+    });
+});
+
+describe('quoteStage', () => {
+    it.each<[Quote['status'], Quote['bookingStatus'], QuoteStage]>([
+        ['SENT', 'REQUESTED', 'SENT'],
+        ['ACCEPTED', 'CONFIRMED', 'ACCEPTED'],
+        ['ACCEPTED', 'COMPLETED', 'COMPLETED'],
+        ['ACCEPTED', 'CANCELLED', 'CANCELLED'],
+        ['DECLINED', 'CANCELLED', 'DECLINED'],
+        ['EXPIRED', 'CANCELLED', 'EXPIRED'],
+    ])('puts a %s quote for a %s visit at %s', (status, bookingStatus, stage) => {
+        expect(quoteStage({ status, bookingStatus })).toBe(stage);
     });
 });

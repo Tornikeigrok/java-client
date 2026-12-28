@@ -13,6 +13,7 @@ describe('QuoteSteps', () => {
         ['COMPLETED', 2, 3],
         ['DECLINED', 2, 2],
         ['EXPIRED', 2, 2],
+        ['CANCELLED', 2, 2],
     ])('shows how far a %s quote got', (status, current, checked) => {
         render(<QuoteSteps status={status} />);
         const steps = screen.getAllByRole('listitem');
