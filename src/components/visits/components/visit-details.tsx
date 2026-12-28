@@ -4,7 +4,9 @@ import { CLIP, startAt } from '@/components/dashboard/utils/dashboard-booking-sh
 import { daysBetween, formatTime, fromDateKey } from '@/components/dashboard/utils/dashboard-calendar-utils';
 import { DETAILS_COPY as COPY, VISITS_MOTION as MOTION } from '../constants/visits-constants';
 import { isUpcoming } from '../utils/visits-utils';
+import { CancelVisit } from './cancel-visit';
 import { QuoteLink } from './quote-link';
+import { RescheduleVisit } from './reschedule-visit';
 import { VisitProgress } from './visit-progress';
 import { VisitRoom } from './visit-room';
 
@@ -30,6 +32,12 @@ export function VisitDetails({ visit, next, today }: { visit: Booking; next: boo
           </p>
         </div>
         {upcoming && <VisitProgress visit={visit} />}
+        {upcoming && (
+          <div className='mt-5 flex flex-wrap gap-2'>
+            {status === 'CONFIRMED' && <RescheduleVisit visit={visit} />}
+            <CancelVisit visit={visit} />
+          </div>
+        )}
       </div>
 
       <div className='mt-10 motion-safe:animate-item-in sm:mt-12' style={startAt(MOTION.rooms)}>
