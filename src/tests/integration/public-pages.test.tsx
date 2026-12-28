@@ -11,7 +11,7 @@ import { stubFetch } from '../utils/fetch';
 import { renderWithProviders } from '../utils/render';
 import { setMobile } from '../utils/viewport';
 
-const PUBLIC_ROUTES = ['/', '/signin', '/terms', '/privacy'];
+const PUBLIC_ROUTES = ['/', '/signin', '/terms', '/privacy', '/contact'];
 
 const renderApp = (route: string) => renderWithProviders(<Suspense fallback={null}><App /></Suspense>, { route });
 const pageHeading = (name: RegExp) => screen.findByRole('heading', { level: 1, name });
