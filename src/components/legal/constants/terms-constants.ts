@@ -36,7 +36,7 @@ export const TERMS: LegalDocument = {
           'Sort and edit your belongings with you',
           'Group, arrange, fold and label what you keep',
           'Set up layouts and storage for closets, kitchens, pantries and other rooms',
-          'Bag the things you choose to donate and drop them off',
+          'Suggest places to donate, recycle or resell the things you don’t keep',
         ],
       ],
     },
@@ -48,7 +48,7 @@ export const TERMS: LegalDocument = {
         [
           'Cleaning of any kind, including housekeeping, deep cleaning and laundry',
           'Moving, packing for a move, move-in or move-out services',
-          'Junk hauling, or handling hazardous, moldy or infested items',
+          'Junk hauling, donation drop-off, or handling hazardous, moldy or infested items',
           'Repairs, assembly, electrical work, or mounting things to walls',
           'Lifting heavy furniture or appliances',
           'Appraising or selling your belongings',
@@ -110,7 +110,7 @@ export const TERMS: LegalDocument = {
       title: 'Your belongings and donations',
       body: [
         'You decide what stays and what goes. We won’t donate, recycle or throw anything away without your OK.',
-        'Please check donation bags before they leave. Once items have been dropped off, we can’t get them back.',
+        'We can suggest places to donate, recycle or resell what you don’t keep, but taking items there, or arranging a pickup, is up to you.',
       ],
     },
     {
