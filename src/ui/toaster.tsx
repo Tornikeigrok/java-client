@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Toaster as Sonner } from 'sonner';
 
 const mark = (color: string) => (
@@ -24,5 +25,5 @@ const CLASS_NAMES = {
 
 // The app's only toaster: with a second one on the page, every message would show twice.
 export const Toaster = () => (
-  <Sonner position='bottom-left' expand closeButton duration={6000} icons={ICONS} toastOptions={{ unstyled: true, classNames: CLASS_NAMES }} />
+  <Sonner position='bottom-left' style={{ '--width': '22.25rem' } as CSSProperties} expand closeButton duration={6000} icons={ICONS} toastOptions={{ unstyled: true, classNames: CLASS_NAMES }} />
 );
