@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import type { QuoteStatus } from '@/components/quotes/hooks/use-quote';
 import { apiRequest, type ApiError } from '@/lib/utils/api-request';
@@ -30,11 +30,13 @@ function Body(data: BookVisitBody) {
 }
 
 export function useBookVisit() {
+    const queryClient = useQueryClient();
     return useMutation<unknown, ApiError, BookVisitBody>({
         mutationFn: (data) => apiRequest("/api/bookings/schedule", "POST", Body(data)),
         // Here and not on the page, so it still shows if they leave while the photos upload.
         onSuccess: () => {
             toast.success(REQUEST_SENT_TOAST.title, { description: REQUEST_SENT_TOAST.description });
+            queryClient.invalidateQueries({ queryKey: ['/api/bookings'] });
         },
     })
 }
@@ -56,6 +58,7 @@ export interface Booking {
   /** Missing until a quote is sent. */
   quoteStatus?: QuoteStatus | null;
   customerNote: string | null;
+  reschedulesLeft?: number;
   rooms: BookingRoom[];
 }
 
