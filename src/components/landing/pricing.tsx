@@ -153,7 +153,7 @@ export function Pricing() {
       </m.div>
 
       <m.div {...IN_VIEW} variants={FADE_UP} className='mt-12 grid items-center gap-10 lg:mt-16 lg:grid-cols-12 lg:gap-12'>
-        <div className='lg:col-span-7'>
+        <div className='mx-auto w-full lg:col-span-7 lg:max-w-[52rem]'>
           <FloorPlan picked={picked} wholeHome={wholeHome} onToggle={toggle} />
           <button
             type='button'
@@ -165,12 +165,12 @@ export function Pricing() {
         </div>
 
         {/* The visit as one of the organizer's own hang tags: cut corners, a reinforced hole and its string. */}
-        <div className='relative pt-8 lg:col-span-5'>
+        <div className='relative pt-8 lg:col-span-5 lg:ml-auto lg:w-full lg:max-w-[36rem]'>
           <svg viewBox='0 0 80 72' className='absolute top-0 left-1/2 z-10 h-[72px] w-20 -translate-x-1/2' fill='none' aria-hidden='true'>
             <circle cx='40' cy='58' r='9' className='fill-[#FBFAF7] stroke-[#5E6E4F]' strokeWidth='4' />
             <path d='M40 58C30 40 14 26 18 12S44 2 46 16S42 44 40 58' className='stroke-[#1C1A17]' strokeWidth='1.5' strokeLinecap='round' />
           </svg>
-          <div className='rounded-b-[24px] bg-[#F1ECE3] px-6 pt-14 pb-7 [clip-path:polygon(44px_0,calc(100%-44px)_0,100%_44px,100%_100%,0_100%,0_44px)] sm:px-8'>
+          <div className='rounded-b-[24px] bg-[#F1ECE3] px-6 pt-14 pb-7 [clip-path:polygon(2.75rem_0,calc(100%-2.75rem)_0,100%_2.75rem,100%_100%,0_100%,0_2.75rem)] sm:px-8'>
             <div className='mt-3 flex items-baseline justify-between text-[13px]'>
               <p className='font-semibold tracking-[0.18em] text-[#5E6E4F] uppercase'>{VISIT_LABEL.eyebrow}</p>
               <p className='text-[#6B655B] tabular-nums'>
