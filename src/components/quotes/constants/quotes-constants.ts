@@ -4,8 +4,6 @@ import { DEPOSIT } from '@/constants/deposit';
 import type { BalanceStatus, DeclineReason, QuoteStage } from '../hooks/use-quote';
 
 export const QUOTES_ENDPOINT = '/api/quotes';
-// Must be a real inbox before launch: every "contact us" on the quote page goes here.
-export const QUOTE_CONTACT_EMAIL = 'hello@tidyhaus.com';
 
 export const QUOTE_META = {
   title: `Your quote · ${BRAND_NAME}`,
@@ -28,6 +26,11 @@ export const QUOTE_HEADING: Record<QuoteStage, { title: string; accent: string; 
     accent: 'enjoy your space.',
     body: 'Your visit is complete. Thank you for having us.',
   },
+  CANCELLED: {
+    title: 'Visit cancelled,',
+    accent: 'maybe next time.',
+    body: 'This visit won’t go ahead, and there’s nothing more to do. You’re welcome back any time.',
+  },
   DECLINED: {
     title: 'Quote declined,',
     accent: 'thanks for telling us.',
@@ -45,6 +48,7 @@ export const QUOTE_STEPS: Record<QuoteStage, string[]> = {
   SENT: ['Request received', 'Quote ready', 'Confirmed'],
   ACCEPTED: ['Request received', 'Quote accepted', 'Confirmed'],
   COMPLETED: ['Request received', 'Quote accepted', 'Visit completed'],
+  CANCELLED: ['Request received', 'Quote accepted', 'Cancelled'],
   DECLINED: ['Request received', 'Quote ready', 'Declined'],
   EXPIRED: ['Request received', 'Quote ready', 'Expired'],
 };
@@ -65,7 +69,7 @@ export const QUOTE_COPY = {
   confirmingPayment: 'Confirming your payment…',
   question: 'Questions about this quote?',
   contactUs: 'Contact us',
-  emailSubject: (id: number) => `Question about quote #${id}`,
+  contactAbout: (id: number) => `Question about quote #${id}`,
   note: `A note from ${BRAND_NAME}`,
   visit: 'Your visit',
   rooms: 'What’s included',
@@ -75,6 +79,7 @@ export const QUOTE_COPY = {
 export const QUOTE_RESULT: Record<Exclude<QuoteStage, 'SENT'>, { label: string; link: { label: string; to: string | { pathname: string; hash: string } } }> = {
   ACCEPTED: { label: 'Quote accepted', link: { label: 'See your visits', to: VISITS_ROUTE } },
   COMPLETED: { label: 'Visit completed', link: { label: 'See your visits', to: VISITS_ROUTE } },
+  CANCELLED: { label: 'Visit cancelled', link: { label: 'Find another day', to: { pathname: DASHBOARD_HOME_ROUTE, hash: CALENDAR_ID } } },
   DECLINED: { label: 'Quote declined', link: { label: 'Find another day', to: { pathname: DASHBOARD_HOME_ROUTE, hash: CALENDAR_ID } } },
   EXPIRED: { label: 'Quote expired', link: { label: 'Back to your dashboard', to: DASHBOARD_HOME_ROUTE } },
 };
