@@ -1,5 +1,3 @@
-import { QUOTE_CONTACT_EMAIL } from '@/components/quotes/constants/quotes-constants';
-
 export type LegalBlock = string | string[];
 export type LegalSection = { id: string; title: string; body: LegalBlock[] };
 export type LegalDocument = {
@@ -11,7 +9,7 @@ export type LegalDocument = {
   sections: LegalSection[];
 };
 
-export const LEGAL_EMAIL = QUOTE_CONTACT_EMAIL;
+export const LEGAL_EMAIL = 'tidyhauss.support@gmail.com';
 export const LEGAL_UPDATED = 'December, 2026';
 
 export const LEGAL_COPY = {
@@ -23,4 +21,5 @@ export const LEGAL_COPY = {
   bookTo: '/signin',
   question: 'Something unclear?',
   answer: 'Write to us and a person will reply.',
+  contact: 'Contact us',
 };
