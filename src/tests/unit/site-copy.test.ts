@@ -24,7 +24,7 @@ import * as settings from '@/components/settings/constants/settings-constants';
 import * as visits from '@/components/visits/constants/visits-constants';
 import { DEPOSIT } from '@/constants/deposit';
 
-// Tidyhaus is home organizing only. Guards against cleaning / moving copy creeping back into any user-facing text.
+// Dwellody is home organizing only. Guards against cleaning / moving copy creeping back into any user-facing text.
 describe('site copy', () => {
     const modules = { address, auth, contact, dashboardAddress, dashboardAllBookings, dashboardCalendar, dashboardFeedback, dashboardHeader, dashboardPhotos, dashboardRoomSelection, dashboardVisitCard, dashboardWelcome, body, day, footer, header, hero, quoteReview, quotes, settings, visits };
 
@@ -116,6 +116,6 @@ describe.each([
     });
 
     it('gives out the support inbox and no other', () => {
-        expect(new Set(text.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g))).toEqual(new Set(['tidyhauss.support@gmail.com']));
+        expect(new Set(text.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g))).toEqual(new Set(['dwellody.support@gmail.com']));
     });
 });
