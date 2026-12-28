@@ -9,7 +9,7 @@ export type LegalDocument = {
   sections: LegalSection[];
 };
 
-export const LEGAL_EMAIL = 'tidyhauss.support@gmail.com';
+export const LEGAL_EMAIL = 'dwellody.support@gmail.com';
 export const LEGAL_UPDATED = 'December, 2026';
 
 export const LEGAL_COPY = {
