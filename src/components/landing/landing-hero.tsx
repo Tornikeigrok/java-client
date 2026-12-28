@@ -25,7 +25,6 @@ import {
   HERO_STAGGER_MS,
   HERO_SUBTEXT,
   HERO_TAGLINE,
-  HERO_WELCOME,
   type HouseLayer as HouseLayerData,
   type SnowSheet,
 } from './constants/landing-hero-constants';
@@ -387,11 +386,6 @@ export const LandingHero = () => {
                 </li>
               ))}
             </ul>
-
-            <div className='mt-6 max-w-sm motion-safe:animate-item-in' style={enter(4)}>
-              <p className='text-[20px] leading-snug tracking-[-0.01em] text-[#1C1A17]'>{HERO_WELCOME.title}</p>
-              <p className='mt-2 text-[15px] leading-relaxed text-[#4A463F]'>{HERO_WELCOME.text}</p>
-            </div>
           </div>
 
           {/* House */}
