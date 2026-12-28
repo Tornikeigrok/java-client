@@ -35,7 +35,7 @@ const enter = (step: number) => ({ animationDelay: `${step * HERO_STAGGER_MS}ms`
 const GRID_STYLE = {
   backgroundImage:
     'linear-gradient(to right, rgba(28,26,23,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(28,26,23,0.06) 1px, transparent 1px)',
-  backgroundSize: '56px 56px',
+  backgroundSize: '3.5rem 3.5rem',
   maskImage: 'radial-gradient(ellipse at center, black 35%, transparent 75%)',
 };
 
@@ -43,7 +43,7 @@ function Callout({ label, x, y, active }: { label: string; x: number; y: number;
   return (
     <div
       className={`pointer-events-none absolute -left-10 flex -translate-y-1/2 items-center transition-opacity duration-500 ${active ? 'opacity-0' : ''}`}
-      style={{ top: `${y}%`, width: `calc(${x}% + 2.5rem + 4px)` }}
+      style={{ top: `${y}%`, width: `calc(${x}% + 2.75rem)` }}
       aria-hidden='true'
     >
       {/* Solid pill so the label reads over vines and busy rooms alike. */}
@@ -61,7 +61,7 @@ const srcSet = (name: string, widths: number[], ext: 'avif' | 'webp') =>
 
 // The stacked box is 7/12 of the max-w-7xl card plus its right padding on desktop (~716px) and full width below lg; each layer is a share of it.
 const layerSizes = (share: number) =>
-  `(min-width: 1280px) ${Math.round(7.2 * share)}px, (min-width: 1024px) ${(0.55 * share).toFixed(1)}vw, ${share}vw`;
+  `(min-width: 1512px) min(${(0.476 * share).toFixed(1)}vw, ${Math.round(10 * share)}px), (min-width: 1280px) ${Math.round(7.2 * share)}px, (min-width: 1024px) ${(0.55 * share).toFixed(1)}vw, ${share}vw`;
 
 // Shared by a floor and its hotspot overlay so both slide out together.
 const STEP_MOTION =
@@ -100,7 +100,7 @@ const SMOKE_PUFF = 'radial-gradient(closest-side, rgba(128,136,150,0.26), rgba(1
 
 // Each string is a little out of step with the next.
 const LIGHT_SETS = HERO_LIGHTS.flatMap(({ layer, bulbs }, group) =>
-  ([0, 1] as const).map((half) => ({ key: `${group}-${half}`, layer, style: stringLights(bulbs, half, 'min(1px, 0.17vw)', -0.7 * group) })),
+  ([0, 1] as const).map((half) => ({ key: `${group}-${half}`, layer, style: stringLights(bulbs, half, 'min(0.0625rem, 0.17vw)', -0.7 * group) })),
 );
 
 // Fire, string lights and chimney smoke, riding with their layer. Decorative: off for reduced motion, and content-visibility
@@ -391,7 +391,9 @@ export const LandingHero = () => {
           {/* House */}
           <div className='relative -mx-3 py-6 lg:col-span-7 lg:mx-0 lg:-mr-8 lg:py-10'>
             <div className='pointer-events-none absolute -inset-6' style={GRID_STYLE} aria-hidden='true' />
-            <HeroHouse />
+            <div className='mx-auto max-w-[52rem]'>
+              <HeroHouse />
+            </div>
           </div>
         </div>
 
