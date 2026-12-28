@@ -82,8 +82,8 @@ export const PRIVACY: LegalDocument = {
       id: 'keep',
       title: 'How long we keep it',
       body: [
-        'We keep your account details while your account is open. We keep room photos for up to [90 days] after your visit, or after a request that didn’t go ahead.',
-        'We keep booking and payment records for [7 years], or as long as tax and accounting law requires.',
+        'We keep your account details while your account is open. We keep room photos for as long as we need them for your quote, your visit and any questions afterward.',
+        'We keep booking and payment records for as long as tax and accounting law requires.',
       ],
     },
     {
