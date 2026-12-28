@@ -40,6 +40,13 @@ export const feedbackValidation = z.object({
     feedback: z.string().trim().min(1, 'Please write a few words.').max(1000, 'Your feedback must be 1000 characters or fewer.'),
 });
 
+export const contactValidation = z.object({
+    from: email.max(254, 'Your email must be 254 characters or fewer.'),
+    message: z.string().trim().min(1, 'Please write a message.').max(1900, 'Your message must be 1900 characters or fewer.'),
+});
+
+export type ContactValidationType = z.infer<typeof contactValidation>;
+
 export type otherReasonValidationSchema = z.infer<typeof otherReasonValidation>;
 
 
