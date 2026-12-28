@@ -24,7 +24,7 @@ export function RequestCodeForm({ onSent }: { onSent: (email: string) => void })
     <>
       <FormHeading {...REQUEST.heading} compact />
 
-      <form noValidate onSubmit={onSubmit} className='mt-10 flex flex-col gap-6 short:mt-7'>
+      <form noValidate onSubmit={onSubmit} className='mt-7 flex flex-col gap-3'>
         <Field id='forgot-email' label='Email' error={errors.email?.message} step={4}>
           <EmailInput {...register('email')} id='forgot-email' error={errors.email?.message} />
         </Field>
@@ -76,7 +76,7 @@ export function ResetPasswordForm({ email, onDone, onChangeEmail }: ResetPasswor
     <>
       <FormHeading {...RESET.heading} body={RESET.body(email)} compact />
 
-      <form noValidate onSubmit={onSubmit} className='mt-10 flex flex-col gap-7 short:mt-6 short:gap-5'>
+      <form noValidate onSubmit={onSubmit} className='mt-7 flex flex-col gap-3 short:mt-6'>
         {/* Tells password managers which account the new password belongs to. */}
         <input type='email' autoComplete='username' value={email} readOnly hidden />
 
@@ -130,7 +130,7 @@ export function ResetDone() {
         ref={focusOnMount}
         to={SIGNIN_ROUTE}
         replace
-        className='mt-10 inline-flex h-14 w-full items-center justify-center rounded-xl bg-[#1C1A17] text-[16px] font-medium text-[#FBFAF7] transition-colors duration-300 hover:bg-[#2E2B26] focus-visible:ring-4 focus-visible:ring-[#5E6E4F]/30 focus-visible:outline-none motion-safe:animate-item-in'
+        className='mt-7 inline-flex h-12 w-full items-center justify-center rounded-full bg-[#1C1A17] text-[15px] font-medium text-[#FBFAF7] transition-colors duration-300 hover:bg-[#2E2B26] focus-visible:ring-4 focus-visible:ring-[#5E6E4F]/30 focus-visible:outline-none motion-safe:animate-item-in'
         style={enter(4)}
       >
         {DONE.signIn}
