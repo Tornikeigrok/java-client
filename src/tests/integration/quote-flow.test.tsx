@@ -6,7 +6,7 @@ import { QUOTE_FORM_COPY } from '@/admin/constants/quote-review-constants';
 import type { Booking } from '@/components/dashboard/hooks/use-book-visit';
 import { ACCEPT_COPY, DECLINE_COPY, DECLINED_TOAST, QUOTE_COPY, QUOTE_HEADING, QUOTE_RESULT } from '@/components/quotes/constants/quotes-constants';
 import type { Quote, QuoteStatus } from '@/components/quotes/hooks/use-quote';
-import { DETAILS_COPY, INDEX_COPY, QUOTE_LINK_LABEL, VISIT_STEPS, VISITS_HEADING } from '@/components/visits/constants/visits-constants';
+import { CANCEL_COPY, DETAILS_COPY, INDEX_COPY, QUOTE_LINK_LABEL, VISIT_STEPS, VISITS_HEADING } from '@/components/visits/constants/visits-constants';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
 import { renderWithProviders } from '../utils/render';
 import { testUser } from '../utils/user';
@@ -121,6 +121,26 @@ describe('From a visit to its quote and back', () => {
         expect(await past.findByText('Cancelled')).toBeInTheDocument();
         // They can still look back at what they declined.
         expect(quoteLinks()).toHaveLength(1);
+    });
+
+    it('cancels a booked visit, and its quote stops saying it is booked', async () => {
+        routes[QUOTE] = [200, { ...quote, status: 'ACCEPTED', bookingStatus: 'CONFIRMED' }];
+        routes[BOOKINGS] = [200, [booking({ status: 'CONFIRMED', quoteStatus: 'ACCEPTED' })]];
+        renderApp('/dashboard/quotes/booking/7');
+        await quotePage('ACCEPTED');
+        await userEvent.click(screen.getByRole('link', { name: QUOTE_RESULT.ACCEPTED.link.label }));
+        await userEvent.click(await screen.findByRole('button', { name: CANCEL_COPY.open }));
+
+        routes['/api/bookings/7/cancel'] = [200, { fee: 0, refund: 70 }];
+        routes[BOOKINGS] = [200, [booking({ status: 'CANCELLED', quoteStatus: 'ACCEPTED' })]];
+        routes[QUOTE] = [200, { ...quote, status: 'ACCEPTED', bookingStatus: 'CANCELLED' }];
+        await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: CANCEL_COPY.confirm }));
+
+        const past = within(await screen.findByRole('region', { name: INDEX_COPY.past.title }));
+        expect(await past.findByText('Cancelled')).toBeInTheDocument();
+        await userEvent.click(screen.getByRole('link', { name: `${QUOTE_LINK_LABEL} for January 19` }));
+
+        expect(await pageTitle(QUOTE_HEADING.CANCELLED)).toBeInTheDocument();
     });
 
     // Regression: the button was there before there was anything to see.

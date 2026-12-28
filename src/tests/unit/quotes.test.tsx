@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { ACCEPT_COPY, DECLINE_COPY, DECLINE_REASONS, DECLINED_TOAST, DEPOSIT_PAID_TOAST, QUOTE_BACK, QUOTE_BALANCE, QUOTE_COPY, QUOTE_ERRORS, QUOTE_HEADING, QUOTE_META, QUOTE_RESULT, QUOTES_ENDPOINT } from '@/components/quotes/constants/quotes-constants';
 import type { Quote, QuoteStage, QuoteStatus } from '@/components/quotes/hooks/use-quote';
 import { Quotes } from '@/components/quotes/quotes';
-import { questionLink } from '@/components/quotes/utils/quotes-utils';
+import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import { Toaster } from '@/ui/toaster';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
 import { renderWithProviders } from '../utils/render';
@@ -110,6 +110,18 @@ describe('Quotes: finding the quote', () => {
         expect(screen.getByText(QUOTE_BALANCE[balanceStatus]!.label).nextElementSibling).toHaveTextContent('$280');
         expect(screen.getByText(QUOTE_BALANCE[balanceStatus]!.note)).toBeInTheDocument();
         expect(screen.queryByText(QUOTE_HEADING.ACCEPTED.title)).not.toBeInTheDocument();
+    });
+
+    it('no longer says a cancelled visit is booked', async () => {
+        routes[BY_BOOKING] = [200, quote({ status: 'ACCEPTED', bookingStatus: 'CANCELLED' })];
+        renderByBooking();
+
+        expect(await heading('CANCELLED')).toBeInTheDocument();
+        expect(screen.queryByText(QUOTE_HEADING.ACCEPTED.title)).not.toBeInTheDocument();
+        expect(screen.queryByText(QUOTE_COPY.depositPaid)).not.toBeInTheDocument();
+        expect(screen.getByText('$350')).toHaveClass('line-through');
+        expect(screen.getByRole('region', { name: QUOTE_COPY.visit }).querySelector('time')).toHaveClass('line-through');
+        expect(screen.getByRole('link', { name: QUOTE_RESULT.CANCELLED.link.label })).toHaveAttribute('href', '/dashboard#calendar');
     });
 
     it('explains a booking that has no quote yet, without asking again', async () => {
@@ -372,7 +384,7 @@ describe('Quotes: page', () => {
         expect(visit).toHaveTextContent('Tuesday, January 19 2:00 pm');
         expect(visit).toHaveAttribute('datetime', '2027-01-19T14:00:00');
         expect(screen.getByRole('link', { name: QUOTE_BACK.label })).toHaveAttribute('href', '/dashboard/visits');
-        expect(screen.getByRole('link', { name: QUOTE_COPY.contactUs })).toHaveAttribute('href', questionLink(QUOTE_ID));
+        expect(screen.getByRole('link', { name: QUOTE_COPY.contactUs })).toHaveAttribute('href', CONTACT_ROUTE);
     });
 
     it.each([
@@ -533,7 +545,7 @@ describe('Quotes: answering, either way', () => {
         expect(dialog.queryByRole('link', { name: DECLINE_COPY.tooExpensiveLink })).not.toBeInTheDocument();
 
         await userEvent.click(dialog.getByRole('radio', { name: expensive.label }));
-        expect(dialog.getByRole('link', { name: DECLINE_COPY.tooExpensiveLink })).toHaveAttribute('href', questionLink(QUOTE_ID));
+        expect(dialog.getByRole('link', { name: DECLINE_COPY.tooExpensiveLink })).toHaveAttribute('href', CONTACT_ROUTE);
 
         await userEvent.click(dialog.getByRole('radio', { name: time.label }));
         expect(dialog.queryByRole('link', { name: DECLINE_COPY.tooExpensiveLink })).not.toBeInTheDocument();
