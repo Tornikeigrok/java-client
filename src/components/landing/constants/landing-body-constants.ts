@@ -56,7 +56,7 @@ export const PRICING_EXTRAS = [
 const PANTRY_PHOTO = {
   src: '/pantry-before-after.webp',
   srcSet: '/pantry-before-after-960.webp 960w, /pantry-before-after-1600.webp 1600w, /pantry-before-after-2400.webp 2400w, /pantry-before-after.webp 3168w',
-  sizes: '(min-width: 1280px) 1740px, (min-width: 1024px) 134vw, 190vw',
+  sizes: '(min-width: 1512px) 115vw, (min-width: 1280px) 1740px, (min-width: 1024px) 134vw, 190vw',
   width: 3168,
   height: 990,
 };
