@@ -15,6 +15,7 @@ import * as day from '@/components/landing/constants/landing-day-constants';
 import * as footer from '@/components/landing/constants/landing-footer-constants';
 import * as header from '@/components/landing/constants/landing-header-constants';
 import * as hero from '@/components/landing/constants/landing-hero-constants';
+import * as pricing from '@/components/landing/constants/landing-pricing-constants';
 import * as quotes from '@/components/quotes/constants/quotes-constants';
 import { PRIVACY } from '@/components/legal/constants/privacy-constants';
 import { TERMS } from '@/components/legal/constants/terms-constants';
@@ -32,6 +33,26 @@ describe('site copy', () => {
         expect(text).not.toMatch(/\bclean(s|ed|ing|er)?\b/i);
         expect(text).not.toMatch(/\bmove[- ]?(in|out)\b/i);
         expect(text).not.toMatch(/\bcrews?\b/i);
+    });
+});
+
+describe('donation copy', () => {
+    const terms = (id: string) => JSON.stringify(TERMS.sections.find((section) => section.id === id));
+    const places = {
+        'the landing page': JSON.stringify(body),
+        'the pricing': JSON.stringify(pricing),
+        'what we do in the terms': terms('service'),
+        'belongings in the terms': terms('belongings'),
+    };
+
+    it.each(Object.entries(places))('%s never offers to bag or deliver donations', (_, text) => {
+        expect(text).toMatch(/donat/i);
+        expect(text).not.toMatch(/\bwe bag\b|\bbagged\b|taken away|donation drop-?off|drop(ped)? (them )?off/i);
+    });
+
+    it('says plainly that items are not dropped off, in the FAQ and the terms', () => {
+        expect(body.FAQS.find(({ q }) => /don’t keep/i.test(q))!.a).toContain('We don’t haul or drop items off.');
+        expect(terms('not-included')).toMatch(/donation drop-off/i);
     });
 });
 
