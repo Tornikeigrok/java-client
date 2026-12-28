@@ -124,3 +124,19 @@ describe('useFetchAllBookings', () => {
         expect(result.current.data).toBeUndefined();
     });
 });
+
+describe('useBookVisit: the list of visits', () => {
+    it.each<[string, number, boolean]>([
+        ['is out of date once a request is in', 201, true],
+        ['stays as it is when the request failed', 500, false],
+    ])('%s', async (_, status, invalidated) => {
+        stubFetch({ [SCHEDULE]: [status, {}] });
+        const { client, wrapper } = createWrapper();
+        client.setQueryData([BOOKINGS], []);
+        const { result } = renderHook(() => useBookVisit(), { wrapper });
+        act(() => result.current.mutate(visit));
+
+        await waitFor(() => expect(result.current.isPending || result.current.isIdle).toBe(false));
+        expect(client.getQueryState([BOOKINGS])?.isInvalidated).toBe(invalidated);
+    });
+});
