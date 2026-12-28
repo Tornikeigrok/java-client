@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { Footer } from '@/components/landing/footer';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
-import { QUOTE_CONTACT_EMAIL } from '@/components/quotes/constants/quotes-constants';
+import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import {
     FOOTER_BACK_TO_TOP,
     FOOTER_COLUMNS,
@@ -35,8 +35,8 @@ describe('Footer', () => {
         }
     });
 
-    it('offers the same inbox as the quote page, and no phone number', () => {
-        expect(screen.getByRole('link', { name: QUOTE_CONTACT_EMAIL })).toHaveAttribute('href', `mailto:${QUOTE_CONTACT_EMAIL}`);
+    it('links to the contact page, with no phone number', () => {
+        expect(screen.getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', CONTACT_ROUTE);
         for (const link of screen.getAllByRole('link')) expect(link.getAttribute('href')).not.toMatch(/^tel:/);
     });
 
