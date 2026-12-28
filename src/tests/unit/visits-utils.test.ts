@@ -1,5 +1,7 @@
 import type { Booking, BookingStatus } from '@/components/dashboard/hooks/use-book-visit';
-import { photoCount, roomNames, splitVisits } from '@/components/visits/utils/visits-utils';
+import { CANCELLED_TOAST, CHANGE_ERROR } from '@/components/visits/constants/visits-constants';
+import { cancellationResult, changeProblem, isLateChange, photoCount, rescheduleBlocker, roomNames, splitVisits, visitTime } from '@/components/visits/utils/visits-utils';
+import type { ApiError } from '@/lib/utils/api-request';
 
 const TODAY = '2026-12-23';
 
@@ -85,5 +87,69 @@ describe('roomNames', () => {
         [['Kitchen', 'Pantry', 'Attic'], 'Kitchen, Pantry, and Attic'],
     ])('joins %j as a sentence would', (names, text) => {
         expect(roomNames(names.map((name) => ({ name, imageUrls: [] })))).toBe(text);
+    });
+});
+
+describe('visitTime', () => {
+    it.each([
+        ['2026-12-28', '13:00:00', 'Monday, December 28 at 1:00 pm'],
+        ['2027-01-01', '09:30', 'Friday, January 1 at 9:30 am'],
+    ])('writes %s %s as "%s"', (date, time, text) => {
+        expect(visitTime(date, time)).toBe(text);
+    });
+});
+
+describe('isLateChange', () => {
+    const now = new Date(2026, 11, 31, 14, 0);
+
+    it.each([
+        ['a second more than 24 hours ahead', '2027-01-01', '14:00:01', false],
+        ['exactly 24 hours ahead', '2027-01-01', '14:00:00', false],
+        ['a second less than 24 hours ahead', '2027-01-01', '13:59:59', true],
+        ['later today', '2026-12-31', '18:00:00', true],
+        ['already started', '2026-12-31', '13:00:00', true],
+    ])('judges a visit %s', (_, date, time, late) => {
+        expect(isLateChange({ date, time }, now)).toBe(late);
+    });
+});
+
+describe('changeProblem', () => {
+    it.each([
+        [400, 'from the server'],
+        [409, 'from the server'],
+        [401, CHANGE_ERROR],
+        [404, CHANGE_ERROR],
+        [500, CHANGE_ERROR],
+        [undefined, CHANGE_ERROR],
+    ])('explains a %s', (status, message) => {
+        expect(changeProblem(Object.assign(new Error('from the server'), { status }) as ApiError)).toBe(message);
+    });
+});
+
+describe('cancellationResult', () => {
+    it.each([
+        ['nothing was paid', { fee: 0, refund: 0 }, CANCELLED_TOAST.none],
+        ['everything comes back', { fee: 0, refund: 70 }, CANCELLED_TOAST.refund('$70')],
+        ['part of it comes back', { fee: 35, refund: 14.9 }, CANCELLED_TOAST.partial('$35', '$14.90')],
+        ['the fee took all of it', { fee: 20, refund: 0 }, CANCELLED_TOAST.fee('$20')],
+    ])('says so when %s', (_, result, text) => {
+        expect(cancellationResult(result)).toBe(text);
+    });
+});
+
+describe('rescheduleBlocker', () => {
+    const now = new Date(2026, 11, 23, 14, 0);
+    const visit = (date: string, reschedulesLeft?: number): Booking => ({
+        id: 1, date, time: '13:00:00', status: 'CONFIRMED', customerNote: null, rooms: [], reschedulesLeft,
+    });
+
+    it.each([
+        ['with moves left', '2026-12-28', 1, null],
+        ['before the server says how many moves are left', '2026-12-28', undefined, null],
+        ['with no moves left', '2026-12-28', 0, 'limit'],
+        ['less than 24 hours ahead', '2026-12-24', 1, 'late'],
+        ['less than 24 hours ahead with no moves left', '2026-12-24', 0, 'late'],
+    ])('judges a visit %s', (_, date, left, blocker) => {
+        expect(rescheduleBlocker(visit(date, left), now)).toBe(blocker);
     });
 });

@@ -393,12 +393,12 @@ describe('Visits: room photos', () => {
         await renderLoaded(booking({ rooms: [room('Attic', 0)] }));
 
         expect(within(details()).getByText('Attic')).toBeInTheDocument();
-        expect(within(details()).queryByRole('button')).not.toBeInTheDocument();
+        expect(within(details()).queryByRole('button', { name: /photo/ })).not.toBeInTheDocument();
     });
 
     it('ties each button to its own photos, even for two rooms with one name', async () => {
         await renderLoaded(booking({ rooms: [room('Bedroom', 1), room('Bedroom', 2)] }));
-        const buttons = within(details()).getAllByRole('button');
+        const buttons = within(details()).getAllByRole('button', { name: /photo/ });
         expect(buttons[0]).not.toHaveAttribute('aria-controls');
 
         for (const button of buttons) await userEvent.click(button);
