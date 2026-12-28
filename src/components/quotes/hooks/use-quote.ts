@@ -7,7 +7,7 @@ import { DECLINED_TOAST, PAYMENT_POLL_MS, QUOTE_STALE_MS, QUOTES_ENDPOINT } from
 import { isMissing } from '../utils/quotes-utils';
 
 export type QuoteStatus = 'SENT' | 'ACCEPTED' | 'DECLINED' | 'EXPIRED';
-export type QuoteStage = QuoteStatus | 'COMPLETED';
+export type QuoteStage = QuoteStatus | 'COMPLETED' | 'CANCELLED';
 export type BalanceStatus = 'PENDING' | 'PAID' | 'CANCELLED' | 'REFUNDED' | 'FAILED';
 export type DeclineReason = 'TOO_EXPENSIVE' | 'TIME_DOES_NOT_WORK' | 'CHANGED_MIND' | 'OTHER';
 

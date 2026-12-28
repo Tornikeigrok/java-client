@@ -1,5 +1,5 @@
 import type { ApiError } from '@/lib/utils/api-request';
-import { QUOTE_CONTACT_EMAIL, QUOTE_COPY, QUOTE_ERRORS } from '../constants/quotes-constants';
+import { QUOTE_ERRORS } from '../constants/quotes-constants';
 import type { Quote, QuoteStage } from '../hooks/use-quote';
 
 const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
@@ -14,10 +14,7 @@ export function daysUntil(end: Date, now: Date) {
 }
 
 export const quoteStage = ({ status, bookingStatus }: Pick<Quote, 'status' | 'bookingStatus'>): QuoteStage =>
-  bookingStatus === 'COMPLETED' ? 'COMPLETED' : status;
-
-export const questionLink = (quoteId: number) =>
-  `mailto:${QUOTE_CONTACT_EMAIL}?subject=${encodeURIComponent(QUOTE_COPY.emailSubject(quoteId))}`;
+  bookingStatus === 'COMPLETED' ? 'COMPLETED' : bookingStatus === 'CANCELLED' && status === 'ACCEPTED' ? 'CANCELLED' : status;
 
 // 400 is an id that isn't a number, so there's no such quote either.
 export const isMissing = ({ status }: ApiError) => status === 404 || status === 400;
