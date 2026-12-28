@@ -23,7 +23,7 @@ function Shelf({ active, answers, onPick }: { active: number; answers: Answers; 
         return (
           <li key={thing.name}>
             <button type='button' aria-pressed={on} onClick={() => onPick(i)} className='group flex w-full cursor-pointer flex-col items-center outline-none'>
-              <span className='relative block w-full px-[5%]'>
+              <span className='relative block w-full px-[5%] lg:max-w-56'>
                 <span
                   className={`absolute inset-x-[10%] bottom-0 h-2 rounded-[50%] bg-[#1C1A17]/45 blur-[5px] transition-opacity duration-500 ${on ? 'opacity-100' : 'opacity-40'}`}
                   aria-hidden='true'
@@ -74,7 +74,7 @@ function HangTag({ thing, answer }: { thing: (typeof HARD_THINGS)[number]; answe
       </svg>
       <div
         aria-live='polite'
-        className={`${STACK} rounded-b-[24px] bg-[#F1ECE3] px-6 pt-20 pb-8 [clip-path:polygon(44px_0,calc(100%-44px)_0,100%_44px,100%_100%,0_100%,0_44px)] sm:px-8`}
+        className={`${STACK} rounded-b-[24px] bg-[#F1ECE3] px-6 pt-20 pb-8 [clip-path:polygon(2.75rem_0,calc(100%-2.75rem)_0,100%_2.75rem,100%_100%,0_100%,0_2.75rem)] sm:px-8`}
       >
         <div className={`flex flex-col justify-between gap-8 ${shown(!answer)}`}>
           <p className='text-[16px] text-[#5F594F]'>{HARD_THINGS_LABELS.blank}</p>
@@ -178,7 +178,7 @@ export function HardThings() {
                   )}
                 </div>
               </div>
-              <div className='lg:col-span-5'>
+              <div className='lg:col-span-5 lg:ml-auto lg:w-full lg:max-w-[36rem]'>
                 <HangTag thing={thing} answer={answer} />
               </div>
             </div>
