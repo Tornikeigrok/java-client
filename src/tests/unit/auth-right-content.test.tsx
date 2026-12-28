@@ -30,6 +30,12 @@ describe('AuthRightContent: login (default)', () => {
         expect(screen.getByText(LOGIN_RIGHT.body)).toBeInTheDocument();
     });
 
+    it('brings the title in like the fields, not rising from below', () => {
+        const heading = screen.getByRole('heading', { level: 1 });
+        expect(heading).toHaveClass('motion-safe:animate-item-in');
+        expect(heading.innerHTML).not.toContain('animate-rise-in');
+    });
+
     it('has an email field that password managers recognise', () => {
         const email = screen.getByLabelText('Email');
         expect(email).toHaveAttribute('type', 'email');
