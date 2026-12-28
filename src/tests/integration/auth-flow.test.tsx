@@ -172,17 +172,17 @@ describe('Auth flow: register validation', () => {
         expect(await screen.findByText('Please fill in your first name')).toBeInTheDocument();
         expect(screen.getByText('Please fill in your last name')).toBeInTheDocument();
         expect(screen.getByText('Please enter a valid email address.')).toBeInTheDocument();
-        expect(screen.getByText('Your password must be at least 8 characters.')).toBeInTheDocument();
+        expect(screen.getByText('Your password must be at least 8 characters')).toBeInTheDocument();
         expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it('keeps the password hint and adds the error to its description', async () => {
         await createAccount({ password: 'short' });
 
-        await screen.findByText('Your password must be at least 8 characters.');
+        await screen.findByText('Your password must be at least 8 characters');
         const password = screen.getByLabelText('Password');
         expect(password).toHaveAttribute('aria-invalid', 'true');
-        expect(password).toHaveAccessibleDescription(`${REGISTER_RIGHT.passwordHint} Your password must be at least 8 characters.`);
+        expect(password).toHaveAccessibleDescription(`${REGISTER_RIGHT.passwordHint} Your password must be at least 8 characters`);
     });
 
     it('rejects passwords longer than 72 characters', async () => {
