@@ -18,10 +18,11 @@ const RANGES = LENGTHS.map((len, i) => {
 const REACH = [0, 2, 4].map((seg) => RANGES[seg][0] + 0.02);
 
 const LINE_PX = 1.5;
+const rem = (px: number) => `${px / 16}rem`;
 const SEGMENTS = STEP_TREADS_PX.flatMap((top, i) => {
   const left = `${(i / STEP_TREADS_PX.length) * 100}%`;
-  const tread = { axis: 'scaleX', origin: 'origin-left', box: { left, top, height: LINE_PX, width: `${100 / STEP_TREADS_PX.length}%` } };
-  const riser = { axis: 'scaleY', origin: 'origin-bottom', box: { left, top, width: LINE_PX, height: RISE + LINE_PX } };
+  const tread = { axis: 'scaleX', origin: 'origin-left', box: { left, top: rem(top), height: rem(LINE_PX), width: `${100 / STEP_TREADS_PX.length}%` } };
+  const riser = { axis: 'scaleY', origin: 'origin-bottom', box: { left, top: rem(top), width: rem(LINE_PX), height: rem(RISE + LINE_PX) } };
   return i ? [riser, tread] : [tread];
 });
 
@@ -53,7 +54,7 @@ export function HowItWorks() {
       <div ref={routeRef} className='relative mx-auto my-24 max-w-7xl overflow-hidden rounded-[28px] bg-[#F1ECE3] px-6 py-14 lg:my-28 lg:p-0'>
         <div className='pointer-events-none absolute inset-0 hidden lg:block' aria-hidden='true'>
           {STEP_TREADS_PX.map((top, i) => (
-            <span key={top} className='absolute bottom-0 w-[33.4%] bg-[#E6E7D7]' style={{ top, left: `${(i / STEP_TREADS_PX.length) * 100}%` }} />
+            <span key={top} className='absolute bottom-0 w-[33.4%] bg-[#E6E7D7]' style={{ top: rem(top), left: `${(i / STEP_TREADS_PX.length) * 100}%` }} />
           ))}
           {SEGMENTS.map((_, i) => (
             <Segment key={i} progress={progress} index={i} />
@@ -84,7 +85,7 @@ export function HowItWorks() {
                 key={step.title}
                 data-active={on}
                 className='relative border-l border-[#1C1A17]/15 pl-6 lg:border-l-0 lg:pt-[calc(var(--tread)+1.75rem)] lg:pr-8 lg:pl-12'
-                style={{ '--tread': `${STEP_TREADS_PX[i]}px` } as CSSProperties}
+                style={{ '--tread': rem(STEP_TREADS_PX[i]) } as CSSProperties}
               >
                 <span
                   className={`absolute top-[7px] left-0 size-3 -translate-x-1/2 rounded-full border-[1.5px] transition-colors duration-500 lg:top-(--tread) lg:left-[54px] lg:-translate-y-1/2 ${
