@@ -1,4 +1,5 @@
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
+import { LATE_CANCELLATION_FEE } from '@/constants/cancellation';
 import { DEPOSIT } from '@/constants/deposit';
 import { LEGAL_EMAIL, type LegalDocument } from './legal-constants';
 
@@ -14,6 +15,7 @@ export const TERMS: LegalDocument = {
     'We organize homes. We don’t clean them, and we don’t move them.',
     'Your price depends on your rooms, how disorganized they are and how long the work will take.',
     `You see your price in a quote first. Nothing is confirmed until you accept it and pay a ${DEPOSIT} deposit.`,
+    'After your visit, we charge the remaining balance to the card you used for your deposit.',
     'Nothing leaves your home without your OK.',
   ],
   sections: [
@@ -76,7 +78,8 @@ export const TERMS: LegalDocument = {
       title: 'Payment',
       body: [
         `To accept a quote, you pay a deposit of ${DEPOSIT} of its total by card. The deposit counts toward your total; it isn’t an extra charge. Card payments are handled by Stripe, our payment provider.`,
-        'You agree to pay the total in the quote you accepted, plus any extra work or items you approved. The balance left after your deposit is due [when the visit is complete], by [accepted payment methods].',
+        'You agree to pay the total in the quote you accepted, plus any extra work or items you approved.',
+        'When your visit is complete, we’ll charge the remaining balance to the card you used for your deposit. By paying the deposit, you allow us to save that card with Stripe and make this charge. If the payment doesn’t go through, we’ll contact you to arrange another way to pay.',
         'Containers and other products are not included unless your quote says so. If something new would help, we’ll tell you the price first and buy it only with your OK.',
       ],
     },
@@ -84,7 +87,7 @@ export const TERMS: LegalDocument = {
       id: 'changes',
       title: 'Rescheduling and cancellations',
       body: [
-        'You can reschedule or cancel for free up to [24 hours] before your visit. If you cancel in that time, we’ll refund your deposit in full. If you cancel later than that, or we can’t get in at the agreed time, we may charge [late cancellation fee].',
+        `You can reschedule or cancel for free up to 24 hours before your visit. If you cancel in that time, we’ll refund your deposit in full. If you cancel later than that, or we can’t get in at the agreed time, we’ll charge a ${LATE_CANCELLATION_FEE} late cancellation fee.`,
         'If we need to move or cancel your visit, we’ll tell you as soon as we can and offer another time. If no other time works, we’ll refund your deposit and anything else you’ve paid for that visit.',
       ],
     },
