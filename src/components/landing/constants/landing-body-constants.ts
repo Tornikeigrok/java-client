@@ -99,12 +99,12 @@ export const STEPS = [
 ];
 export const STEP_TREADS_PX = [356, 268, 180];
 
-export const ROOMS_HEADING = { eyebrow: 'What’s included', title: 'Nothing left to guess.', note: 'Labels, dividers and donation drop-off included.' };
+export const ROOMS_HEADING = { eyebrow: 'What’s included', title: 'Nothing left to guess.', note: 'Labels, dividers and donation guidance included.' };
 export const ROOM_PHASES = { edit: 'Sort & edit', order: 'Set in order' };
 export const ROOMS = [
   {
     name: 'Closet',
-    edit: ['Wardrobe edited with you, piece by piece', 'Donations bagged and taken away'],
+    edit: ['Wardrobe edited with you, piece by piece', 'Pieces to donate set aside'],
     order: ['Grouped by type and colour', 'Matching hangers throughout', 'Drawers folded file-style', 'Seasonal pieces boxed and labelled'],
   },
   {
@@ -166,13 +166,12 @@ export const FAQ_PROMISES = [
   'Insured, background-checked organizers',
   'Nothing leaves without your OK',
   'Free rescheduling up to 24 hours before',
-  'Donations dropped off for you',
+  'Guidance on where to donate',
 ];
 export const FAQS = [
-  { q: 'Are your organizers insured and vetted?', a: 'Yes. Every organizer is background-checked, trained in-house and covered by our liability insurance.' },
-  { q: 'Do I need to be home?', a: 'For the first visit, yes: we edit with you, so nothing leaves without your say. Follow-up visits can happen while you’re out.' },
+  { q: 'Do I need to be home?', a: 'For the first visit, yes: we edit with you, so nothing leaves without your say-so. We suggest being home for follow-up visits as well.' },
   { q: 'Do I have to buy bins and containers?', a: 'No. We start with what you already have. If something new would help, we suggest it with a price first and only buy it with your OK.' },
-  { q: 'What happens to things I don’t keep?', a: 'We bag donations and drop them off for you, and point you to the right place for anything that needs recycling or resale.' },
+  { q: 'What happens to things I don’t keep?', a: 'They’re yours to pass on, but we help you decide where. We point you to local places to donate, recycle or resell, so less ends up in the trash. We don’t haul or drop items off.' },
   { q: 'Do I pay anything upfront?', a: `Quotes are free. When you accept one, you pay a ${DEPOSIT} deposit by card to confirm your visit. It counts toward your total. After your visit, we charge the remaining balance to the same card.` },
   { q: 'How do cancellations work?', a: `Reschedule or cancel for free up to 24 hours before your visit, right from your account. If you cancel in that time, we’ll refund your deposit. If you cancel later, there’s a ${LATE_CANCELLATION_FEE} fee.` },
 ];
