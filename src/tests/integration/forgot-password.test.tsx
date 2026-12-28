@@ -72,7 +72,7 @@ describe('Forgot password', () => {
         await submitReset('123', 'short');
 
         expect(await screen.findByText('Please enter the 6-digit code.')).toBeInTheDocument();
-        expect(screen.getByText('Your password must be at least 8 characters.')).toBeInTheDocument();
+        expect(screen.getByText('Your password must be at least 8 characters')).toBeInTheDocument();
         expect(callsTo(fetchMock, RESET_PASSWORD_ENDPOINT)).toEqual([]);
     });
 
