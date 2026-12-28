@@ -2,7 +2,7 @@ type methodTypes = 'POST' | 'GET' | 'DELETE' | 'PATCH' | 'PUT';
 
 export type ApiError = Error & { status?: number, error?: string, code?: string };
 
-const baseUrl = 'http://localhost:3001';
+const baseUrl = import.meta.env.PROD ? 'https://api.dwellody.com' : 'http://localhost:3001';
 
 /**
  * 
