@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AuthLeftContent } from './auth-left-content';
-import { AuthPanel } from './components/auth-form-parts';
+import { AuthPanel, AuthShell } from './components/auth-form-parts';
 import { RequestCodeForm, ResetDone, ResetPasswordForm } from './components/forgot-password-steps';
 import { FORGOT_PASSWORD_META } from './constants/auth-constants';
 
@@ -10,7 +10,7 @@ export const ForgotPassword = () => {
   const [done, setDone] = useState(false);
 
   return (
-    <main className='min-h-dvh bg-[#FBFAF7] lg:grid lg:h-dvh lg:grid-cols-[1.1fr_1fr] lg:gap-3 lg:p-3'>
+    <AuthShell>
       <title>{FORGOT_PASSWORD_META.title}</title>
       <meta name='description' content={FORGOT_PASSWORD_META.description} />
       <meta name='robots' content='noindex, nofollow' />
@@ -25,6 +25,6 @@ export const ForgotPassword = () => {
           <RequestCodeForm onSent={setEmail} />
         )}
       </AuthPanel>
-    </main>
+    </AuthShell>
   );
 };
