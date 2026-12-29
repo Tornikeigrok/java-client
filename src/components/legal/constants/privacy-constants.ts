@@ -28,6 +28,7 @@ export const PRIVACY: LegalDocument = {
           'Photos of the rooms you want organized',
           'Your answers to quotes, and messages you send us',
         ],
+        'If you continue with Google, Google shares your name and email address with us. We use them to create your account and sign you in. We never see your Google password.',
         'When you pay a deposit, Stripe, our payment provider, collects your card details. We share your email address and the amount with Stripe, and we keep a record of the payment, but we never see or store your full card number. Stripe saves your card so we can charge the remaining balance to it after your visit.',
         'We also keep a record of your visits, quotes and points. When you use our website, our systems may receive basic technical information, such as your IP address and browser type.',
       ],
@@ -64,7 +65,7 @@ export const PRIVACY: LegalDocument = {
         'We don’t sell your personal information, and we don’t share it for targeted advertising. We share it only with:',
         [
           'The organizer and team members working on your visit',
-          'Companies that help us run the service, such as hosting, photo storage, email and payment providers',
+          'Companies that help us run the service, such as hosting, photo storage, email, payment and analytics providers',
           'Authorities or advisers, when the law requires it or to protect someone’s safety or rights',
           'A new owner, if our business is sold or merged, under the promises in this policy',
         ],
@@ -75,7 +76,8 @@ export const PRIVACY: LegalDocument = {
       title: 'Cookies and browser storage',
       body: [
         'We use a cookie to keep you signed in. We also store small details in your browser to make features work, such as how long to wait after too many code attempts.',
-        'We don’t use advertising or analytics cookies. If that changes, we’ll update this policy and ask for your consent where the law requires it.',
+        'We use Google Analytics to understand how people use our website. It sets cookies and sends Google information such as the pages you visit, your approximate location, and your browser and device type. You can block or delete these cookies in your browser settings, and the site will still work.',
+        'We don’t use advertising cookies.',
       ],
     },
     {
