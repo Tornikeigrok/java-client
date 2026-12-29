@@ -128,7 +128,7 @@ describe('LandingBody: room checklist', () => {
     const panel = () => screen.getByRole('tabpanel');
     const items = (room: (typeof ROOMS)[number]) => [...room.edit, ...room.order];
 
-    it('starts on the featured room', () => {
+    it('starts on the first room', () => {
         expect(tab(ROOMS[ROOMS_START].name)).toHaveAttribute('aria-selected', 'true');
         for (const item of items(ROOMS[ROOMS_START])) {
             expect(within(panel()).getByText(item)).toBeInTheDocument();
