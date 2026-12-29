@@ -25,8 +25,10 @@ export interface SignInResponse {
     feedbackGiven?: boolean;
 }
 
+const isQuoteId = (quoteId: number) => Number.isInteger(quoteId) && quoteId > 0;
+
 export function signedInRoute(quoteId = 0) {
-  return Number.isInteger(quoteId) && quoteId > 0 ? `/dashboard/quotes/${quoteId}` : '/dashboard';
+  return isQuoteId(quoteId) ? `/dashboard/quotes/${quoteId}` : '/dashboard';
 }
 
 export function useLogin(quoteId: number = 0) {
@@ -79,4 +81,14 @@ export function useLogout() {
       navigate(SIGNIN_ROUTE, { replace: true });
     },
   });
+}
+
+export function useContinueWithGoogle(quoteId: number = 0) {
+    const query = isQuoteId(quoteId) ? `?quoteId=${quoteId}` : '';
+    return useMutation({
+        mutationFn: () => apiRequest<{ url: string }>(`/api/auth/oauth/google/authorization${query}`, "POST"),
+        onSuccess: ({ url }) => {
+            window.location.href = url;
+        }
+    })
 }
