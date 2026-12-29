@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { loginValidation, registerValidation } from '@/lib/utils/input-validation';
-import { AuthPanel, EmailInput, Field, FormAlert, FormHeading, PasswordInput, SubmitButton, TextInput } from './components/auth-form-parts';
-import { FORGOT_PASSWORD_ROUTE, LOGIN_RIGHT, REGISTER_RIGHT, type AuthMode } from './constants/auth-constants';
+import { AuthPanel, EmailInput, Field, FormAlert, FormHeading, GoogleButton, OrDivider, PasswordInput, SubmitButton, TextInput } from './components/auth-form-parts';
+import { AUTH_ERRORS, FORGOT_PASSWORD_ROUTE, LOGIN_RIGHT, REGISTER_RIGHT, type AuthMode } from './constants/auth-constants';
 import { useAuthForm } from './hooks/use-auth-form';
-import { useLogin, useRegister } from './hooks/use-login';
+import { useLogin, useRegister, useContinueWithGoogle } from './hooks/use-login';
 import { SWITCH_LINK, SWITCH_ROW, authErrorMessage, enter } from './utils/auth-form-utils';
 import { useSearchParams } from 'react-router';
 
-function SwitchPrompt({ text, action, onClick, step }: { text: string; action: string; onClick: () => void; step: number }) {
+function SwitchPrompt({ text, action, onClick, step }: 
+  { text: string; action: string; onClick: () => void; step: number }) {
   return (
     <p className={SWITCH_ROW} style={enter(step)}>
       {text}{' '}
@@ -22,14 +23,21 @@ function SwitchPrompt({ text, action, onClick, step }: { text: string; action: s
 // ---- Forms ----
 function LoginForm({ onSwitch }: { onSwitch: () => void }) {
   const [params] = useSearchParams();
-  const { mutate, isPending, error } = useLogin(Number(params.get('next')));
+  const quoteId = Number(params.get('next'));
+  const { mutate, isPending, error, reset } = useLogin(quoteId);
   const { register, onSubmit, errors } = useAuthForm(loginValidation, mutate);
+  const google = useContinueWithGoogle(quoteId);
+  const failure = error ?? google.error;
+  const returnedFromGoogle = params.get('error') === 'google' ? AUTH_ERRORS.google : null;
 
   return (
     <>
       <FormHeading {...LOGIN_RIGHT} />
 
-      <form noValidate onSubmit={onSubmit} className='mt-7 flex flex-col short:mt-6'>
+      <GoogleButton onClick={() => { reset(); google.mutate(); }} pending={google.isPending} step={3} />
+      <OrDivider step={3} />
+
+      <form noValidate onSubmit={onSubmit} className='flex flex-col'>
         <div className='flex flex-col gap-3'>
           <Field id='login-email' label='Email' error={errors.email?.message} step={4}>
             <EmailInput {...register('email')} id='login-email' error={errors.email?.message} />
@@ -48,7 +56,7 @@ function LoginForm({ onSwitch }: { onSwitch: () => void }) {
           Forgot password?
         </Link>
 
-        <FormAlert message={error && authErrorMessage(error, 'login')} />
+        <FormAlert message={failure ? authErrorMessage(failure, 'login') : returnedFromGoogle} />
         <SubmitButton label={LOGIN_RIGHT.submit} pendingLabel={LOGIN_RIGHT.submitting} pending={isPending} step={6} />
       </form>
 
