@@ -44,12 +44,14 @@ export const REGISTER_RIGHT = {
   passwordHint: 'At least 8 characters',
   haveAccount: 'Already have an account?',
   haveAccountLink: 'Sign in',
+  legal: 'By creating an account you agree to our',
 };
 
 export const GOOGLE_SIGN_IN = {
   label: 'Continue with Google',
   pending: 'Opening Google…',
   divider: 'or',
+  legal: 'By continuing with Google you agree to our',
 };
 
 export type AuthMode = 'login' | 'register';
