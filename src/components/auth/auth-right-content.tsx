@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { loginValidation, registerValidation } from '@/lib/utils/input-validation';
 import { AuthPanel, EmailInput, Field, FormAlert, FormHeading, GoogleButton, OrDivider, PasswordInput, SubmitButton, TextInput } from './components/auth-form-parts';
-import { AUTH_ERRORS, FORGOT_PASSWORD_ROUTE, LOGIN_RIGHT, REGISTER_RIGHT, type AuthMode } from './constants/auth-constants';
+import { AUTH_ERRORS, FORGOT_PASSWORD_ROUTE, GOOGLE_SIGN_IN, LOGIN_RIGHT, REGISTER_RIGHT, type AuthMode } from './constants/auth-constants';
 import { useAuthForm } from './hooks/use-auth-form';
 import { useLogin, useRegister, useContinueWithGoogle } from './hooks/use-login';
 import { SWITCH_LINK, SWITCH_ROW, authErrorMessage, enter } from './utils/auth-form-utils';
@@ -16,6 +16,16 @@ function SwitchPrompt({ text, action, onClick, step }:
       <button type='button' onClick={onClick} className={SWITCH_LINK}>
         {action}
       </button>
+    </p>
+  );
+}
+
+function LegalNotice({ lead, step, className = '' }: { lead: string; step: number; className?: string }) {
+  return (
+    <p className={`text-[12px] leading-relaxed text-[#7A7368] motion-safe:animate-item-in ${className}`} style={enter(step)}>
+      {lead}{' '}
+      <Link to='/terms' target='_blank' className='underline underline-offset-4 hover:text-[#1C1A17]'>Terms</Link> and{' '}
+      <Link to='/privacy' target='_blank' className='underline underline-offset-4 hover:text-[#1C1A17]'>Privacy Policy</Link>.
     </p>
   );
 }
@@ -35,6 +45,7 @@ function LoginForm({ onSwitch }: { onSwitch: () => void }) {
       <FormHeading {...LOGIN_RIGHT} />
 
       <GoogleButton onClick={() => { reset(); google.mutate(); }} pending={google.isPending} step={3} />
+      <LegalNotice lead={GOOGLE_SIGN_IN.legal} step={3} className='mt-3 text-center' />
       <OrDivider step={3} />
 
       <form noValidate onSubmit={onSubmit} className='flex flex-col'>
@@ -56,7 +67,7 @@ function LoginForm({ onSwitch }: { onSwitch: () => void }) {
           Forgot password?
         </Link>
 
-        <FormAlert message={failure ? authErrorMessage(failure, 'login') : returnedFromGoogle} />
+        <FormAlert message={isPending || google.isPending ? null : failure ? authErrorMessage(failure, 'login') : returnedFromGoogle} />
         <SubmitButton label={LOGIN_RIGHT.submit} pendingLabel={LOGIN_RIGHT.submitting} pending={isPending} step={6} />
       </form>
 
@@ -92,11 +103,7 @@ function RegisterForm({ onSwitch }: { onSwitch: () => void }) {
         <FormAlert message={error && authErrorMessage(error, 'register')} />
         <SubmitButton label={REGISTER_RIGHT.submit} pendingLabel={REGISTER_RIGHT.submitting} pending={isPending} step={7} />
 
-        <p className='text-[12px] leading-relaxed text-[#7A7368] motion-safe:animate-item-in' style={enter(8)}>
-          By creating an account you agree to our{' '}
-          <Link to='/terms' target='_blank' className='underline underline-offset-4 hover:text-[#1C1A17]'>Terms</Link> and{' '}
-          <Link to='/privacy' target='_blank' className='underline underline-offset-4 hover:text-[#1C1A17]'>Privacy Policy</Link>.
-        </p>
+        <LegalNotice lead={REGISTER_RIGHT.legal} step={8} />
       </form>
 
       <SwitchPrompt text={REGISTER_RIGHT.haveAccount} action={REGISTER_RIGHT.haveAccountLink} onClick={onSwitch} step={9} />
