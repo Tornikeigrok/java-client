@@ -24,8 +24,8 @@ import {
 } from './constants/landing-body-constants';
 import { HERO_CTA } from './constants/landing-hero-constants';
 import { BeforeAfter } from './before-after';
-import { DayInOrder } from './day-in-order';
 import { HowItWorks } from './how-it-works';
+import { ThingsYouSay } from './things-you-say';
 
 const loadMotionFeatures = () => import('./utils/motion-features').then((mod) => mod.default);
 
@@ -466,8 +466,10 @@ export const LandingBody = () => {
         <BeforeAfter />
         <HowItWorks />
         <RoomChecklist />
-        <DayInOrder />
-        <Reviews />
+        <ThingsYouSay />
+        <div className='relative z-10'>
+          <Reviews />
+        </div>
         <Faq />
       </MotionConfig>
     </LazyMotion>
