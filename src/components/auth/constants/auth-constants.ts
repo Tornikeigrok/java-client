@@ -44,6 +44,14 @@ export const REGISTER_RIGHT = {
   passwordHint: 'At least 8 characters',
   haveAccount: 'Already have an account?',
   haveAccountLink: 'Sign in',
+  legal: 'By creating an account you agree to our',
+};
+
+export const GOOGLE_SIGN_IN = {
+  label: 'Continue with Google',
+  pending: 'Opening Google…',
+  divider: 'or',
+  legal: 'By continuing with Google you agree to our',
 };
 
 export type AuthMode = 'login' | 'register';
@@ -53,6 +61,7 @@ export const AUTH_ERRORS = {
   invalidCredentials: 'Incorrect email or password. Please try again.',
   emailTaken: 'An account with this email already exists. Try signing in instead.',
   tooManyAttempts: 'Too many attempts. Please wait a moment and try again.',
+  google: "Google sign-in didn't go through. Please try again or use your email.",
   network: "We couldn't reach the server. Check your connection and try again.",
   generic: 'Something went wrong on our end. Please try again.',
 };

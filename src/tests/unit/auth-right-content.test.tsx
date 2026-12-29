@@ -3,7 +3,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AuthRightContent } from '@/components/auth/auth-right-content';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
-import { LOGIN_RIGHT, REGISTER_RIGHT } from '@/components/auth/constants/auth-constants';
+import { GOOGLE_SIGN_IN, LOGIN_RIGHT, REGISTER_RIGHT } from '@/components/auth/constants/auth-constants';
 import { renderWithProviders } from '../utils/render';
 
 const goToRegister = async () => {
@@ -83,6 +83,36 @@ describe('AuthRightContent: login (default)', () => {
     });
 });
 
+describe('AuthRightContent: Google button', () => {
+    it('is a real button that does not submit the email form', () => {
+        const button = screen.getByRole('button', { name: GOOGLE_SIGN_IN.label });
+        expect(button).toHaveAttribute('type', 'button');
+        expect(button.closest('form')).toBeNull();
+        expect(button).toBeEnabled();
+    });
+
+    it('hides the logo from screen readers', () => {
+        const button = screen.getByRole('button', { name: GOOGLE_SIGN_IN.label });
+        expect(button.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    it('shows the terms and privacy policy next to it, opening in a new tab', () => {
+        expect(screen.getByText(GOOGLE_SIGN_IN.legal, { exact: false })).toBeInTheDocument();
+        for (const [name, href] of [['Terms', '/terms'], ['Privacy Policy', '/privacy']]) {
+            const link = screen.getByRole('link', { name });
+            expect(link).toHaveAttribute('href', href);
+            expect(link).toHaveAttribute('target', '_blank');
+        }
+    });
+
+    it('comes before the email field, separated by a divider', () => {
+        const button = screen.getByRole('button', { name: GOOGLE_SIGN_IN.label });
+        const divider = screen.getByText(GOOGLE_SIGN_IN.divider);
+        expect(button.compareDocumentPosition(divider)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+        expect(divider.compareDocumentPosition(screen.getByLabelText('Email'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+});
+
 describe('AuthRightContent: register', () => {
     it('switches to the register form', async () => {
         await goToRegister();
@@ -125,6 +155,11 @@ describe('AuthRightContent: register', () => {
     it.each(['Terms', 'Privacy Policy'])('opens %s in a new tab, so a half-filled form is not lost', async (name) => {
         await goToRegister();
         expect(screen.getByRole('link', { name })).toHaveAttribute('target', '_blank');
+    });
+
+    it('leaves Google to the sign-in form', async () => {
+        await goToRegister();
+        expect(screen.queryByRole('button', { name: GOOGLE_SIGN_IN.label })).not.toBeInTheDocument();
     });
 
     it('has a submit button and no forgot-password link', async () => {

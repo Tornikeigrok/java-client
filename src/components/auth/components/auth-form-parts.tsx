@@ -2,6 +2,7 @@ import { useState, type ComponentProps, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { UseFormRegisterReturn } from 'react-hook-form';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
+import { GOOGLE_SIGN_IN } from '../constants/auth-constants';
 import { FIELD, ROW, ROW_INPUT, ROW_LABEL, enter, errorProps } from '../utils/auth-form-utils';
 
 export function AuthShell({ children }: { children: ReactNode }) {
@@ -173,5 +174,42 @@ export function SubmitButton({ label, pendingLabel, pending, step }:
         )}
       </span>
     </button>
+  );
+}
+
+export function GoogleButton({ onClick, pending, step }: { onClick: () => void; pending: boolean; step: number }) {
+  return (
+    <button
+      type='button'
+      onClick={onClick}
+      disabled={pending}
+      aria-busy={pending}
+      className='mt-7 flex h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-[#1C1A17]/20 bg-white text-[15px] font-medium text-[#1C1A17] transition-[background-color,border-color,box-shadow,scale] duration-300 outline-none hover:border-[#1C1A17]/40 hover:shadow-[0_6px_20px_-10px_rgba(28,26,23,0.35)] active:scale-[0.98] focus-visible:ring-4 focus-visible:ring-[#5E6E4F]/30 disabled:cursor-wait disabled:bg-[#F1ECE3] motion-safe:animate-item-in short:mt-5'
+      style={enter(step)}
+    >
+      {pending ? (
+        <svg viewBox='0 0 24 24' className='size-[18px] motion-safe:animate-spin' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' aria-hidden='true'>
+          <path d='M21 12a9 9 0 1 1-9-9' />
+        </svg>
+      ) : (
+        <svg viewBox='0 0 48 48' className='size-[18px]' aria-hidden='true'>
+          <path fill='#EA4335' d='M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z' />
+          <path fill='#4285F4' d='M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z' />
+          <path fill='#FBBC05' d='M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z' />
+          <path fill='#34A853' d='M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z' />
+        </svg>
+      )}
+      {pending ? GOOGLE_SIGN_IN.pending : GOOGLE_SIGN_IN.label}
+    </button>
+  );
+}
+
+export function OrDivider({ step }: { step: number }) {
+  return (
+    <div className='my-5 flex items-center gap-4 text-[13px] text-[#7A7368] motion-safe:animate-item-in short:my-3' style={enter(step)}>
+      <span className='h-px flex-1 bg-[#1C1A17]/12' />
+      {GOOGLE_SIGN_IN.divider}
+      <span className='h-px flex-1 bg-[#1C1A17]/12' />
+    </div>
   );
 }
