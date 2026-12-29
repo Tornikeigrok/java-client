@@ -80,7 +80,13 @@ export const STEPS = [
   { meta: 'Every visit after', title: 'Same organizer, every visit', body: 'A familiar face for every follow-up, who already knows your home. Reschedule anytime for free.' },
 ];
 
-export const ROOMS_HEADING = { eyebrow: 'What’s included', title: 'Nothing left to guess.', note: 'Labels, dividers and donation guidance included.' };
+export const ROOMS_HEADING = {
+  eyebrow: 'What’s included',
+  title: 'Nothing left',
+  accent: 'to guess.',
+  more: { lead: 'Any room you have.', text: 'Garage, attic, laundry room, home office and more. If it’s in your house, we can organize it.' },
+  note: 'Labels, dividers and donation guidance included.',
+};
 export const ROOM_PHASES = { edit: 'Sort & edit', order: 'Set in order' };
 export const ROOMS = [
   {
@@ -103,8 +109,15 @@ export const ROOMS = [
     edit: ['Shelves and media edited', 'Surfaces left clear'],
     order: ['Baskets for throws, toys and remotes', 'Paper and mail given a home', 'Entryway drop zone set up', 'Cords tidied out of sight'],
   },
+  {
+    name: 'Anywhere',
+    edit: ['Everything taken out and sorted with you', 'Pieces to donate set aside'],
+    order: ['A layout planned around how you use it', 'What you use most within reach', 'Everything grouped and labelled', 'The rest stored out of the way'],
+  },
 ];
-export const ROOMS_START = 2;
+export const ROOMS_START = 0;
+export const ROOM_AUTOPLAY_MS = 3500;
+export const LETTER_SORT = { glideMs: 1100, leaveMs: 420, riseMs: 1000, riseAfterMs: 260, gapMs: 35, arc: 0.12 };
 
 export const REVIEWS_HEADING = { eyebrow: 'Reviews', title: 'Words', accent: 'from home.' };
 // highlight = the closing words of the quote that get the sage underline (must end the quote).
