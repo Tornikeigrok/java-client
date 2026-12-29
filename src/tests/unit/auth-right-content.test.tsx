@@ -96,6 +96,15 @@ describe('AuthRightContent: Google button', () => {
         expect(button.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     });
 
+    it('shows the terms and privacy policy next to it, opening in a new tab', () => {
+        expect(screen.getByText(GOOGLE_SIGN_IN.legal, { exact: false })).toBeInTheDocument();
+        for (const [name, href] of [['Terms', '/terms'], ['Privacy Policy', '/privacy']]) {
+            const link = screen.getByRole('link', { name });
+            expect(link).toHaveAttribute('href', href);
+            expect(link).toHaveAttribute('target', '_blank');
+        }
+    });
+
     it('comes before the email field, separated by a divider', () => {
         const button = screen.getByRole('button', { name: GOOGLE_SIGN_IN.label });
         const divider = screen.getByText(GOOGLE_SIGN_IN.divider);
