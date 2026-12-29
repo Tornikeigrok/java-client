@@ -13,7 +13,7 @@ import {
     SERVICES,
     STEPS,
 } from '@/components/landing/constants/landing-body-constants';
-import { DAY_HEADING } from '@/components/landing/constants/landing-day-constants';
+import { PHRASES_HEADING } from '@/components/landing/constants/landing-phrases-constants';
 import { navLinks } from '@/components/landing/constants/landing-header-constants';
 
 const renderBody = () => {
@@ -197,15 +197,14 @@ describe('LandingBody: pricing', () => {
     });
 });
 
-describe('LandingBody: ordinary day', () => {
-    // Its behaviour is covered in day-in-order.test.tsx; this checks it is on the page, in its place.
+describe('LandingBody: things you say', () => {
     it('sits between the room checklist and the reviews', () => {
-        const day = screen.getByRole('region', { name: `${DAY_HEADING.title} ${DAY_HEADING.accent}` });
+        const phrases = screen.getByRole('region', { name: `${PHRASES_HEADING.title} ${PHRASES_HEADING.accent}` });
         const checklist = screen.getByRole('tablist', { name: 'Rooms' });
         const reviews = document.getElementById('reviews')!;
 
-        expect(checklist.compareDocumentPosition(day) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-        expect(day.compareDocumentPosition(reviews) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(checklist.compareDocumentPosition(phrases) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(phrases.compareDocumentPosition(reviews) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 });
 
