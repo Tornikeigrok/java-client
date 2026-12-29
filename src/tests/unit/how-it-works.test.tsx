@@ -2,8 +2,7 @@ import { act, render, screen, within } from '@testing-library/react';
 import { LazyMotion, domAnimation, motionValue, type MotionValue } from 'motion/react';
 import { MemoryRouter } from 'react-router';
 import { HowItWorks } from '@/components/landing/how-it-works';
-import { STEPS, STEP_TREADS_PX } from '@/components/landing/constants/landing-body-constants';
-import { STEP_SCENES } from '@/components/landing/constants/landing-steps-constants';
+import { STEPS } from '@/components/landing/constants/landing-body-constants';
 
 const motion = vi.hoisted(() => ({ progress: null as unknown as MotionValue<number>, reduced: false }));
 vi.mock('motion/react', async (importOriginal) => ({
@@ -28,7 +27,7 @@ const scrollTo = (progress: number) => act(() => motion.progress.set(progress));
 const steps = () => within(screen.getByRole('region', { name: /simple by design/i })).getAllByRole('listitem');
 const litSteps = () => steps().flatMap((step, i) => (step.dataset.active === 'true' ? [i] : []));
 
-describe('HowItWorks: scrolling up the stairs', () => {
+describe('HowItWorks: scrolling along the thread', () => {
     it('lights the steps one by one as the line reaches them', () => {
         renderSteps();
         expect(litSteps()).toEqual([]);
@@ -41,11 +40,11 @@ describe('HowItWorks: scrolling up the stairs', () => {
         expect(litSteps()).toEqual([0, 1, 2]);
     });
 
-    it('dims them again on the way back up the page', () => {
+    it('keeps them lit on the way back up the page', () => {
         renderSteps();
         scrollTo(1);
         scrollTo(0.1);
-        expect(litSteps()).toEqual([0]);
+        expect(litSteps()).toEqual([0, 1, 2]);
     });
 
     it('lights every step at once for reduced motion', () => {
@@ -59,18 +58,5 @@ describe('HowItWorks: scrolling up the stairs', () => {
             expect(within(steps()[i]).getByRole('heading', { level: 3, name: step.title })).toBeInTheDocument();
             expect(within(steps()[i]).getByText(step.body)).toBeInTheDocument();
         });
-    });
-});
-
-describe('HowItWorks: staircase data', () => {
-    it('has one tread and one drawing per step', () => {
-        expect(STEP_TREADS_PX).toHaveLength(STEPS.length);
-        expect(STEP_SCENES).toHaveLength(STEPS.length);
-    });
-
-    it('climbs by the same height each time, or the line breaks between steps', () => {
-        const rises = STEP_TREADS_PX.slice(1).map((top, i) => STEP_TREADS_PX[i] - top);
-        expect(rises[0]).toBeGreaterThan(0);
-        expect(new Set(rises).size).toBe(1);
     });
 });
