@@ -6,7 +6,7 @@ export const PRIVACY: LegalDocument = {
   meta: PAGE_META.privacy,
   title: 'Privacy',
   accent: 'policy.',
-  intro: `You let us into your home, so we’re careful with what we learn about it. This policy explains what ${BRAND_NAME} (“we”, “us”) collects, why, and the choices you have.`,
+  intro: `You let us into your home or workplace, so we’re careful with what we learn about it. This policy explains what ${BRAND_NAME} (“we”, “us”) collects, why, and the choices you have.`,
   summary: [
     'We collect what we need to quote, plan and carry out your visit.',
     'Your room photos are for your quote and your visit, not for our marketing.',
@@ -21,7 +21,8 @@ export const PRIVACY: LegalDocument = {
         'Information you give us:',
         [
           'Account details: your name, email address and password',
-          'Your home address, so your organizer knows where to go',
+          'Your address, so your organizer knows where to go',
+          'For workplace visits, the business name and the address of the visit',
           'Booking details: rooms, dates, times and any notes you leave',
           'Photos of the rooms you want organized',
           'Your answers to quotes, and messages you send us',
@@ -49,11 +50,11 @@ export const PRIVACY: LegalDocument = {
     },
     {
       id: 'photos',
-      title: 'Photos of your home',
+      title: 'Photos of your space',
       body: [
         'We use your room photos to prepare your quote and plan your visit. Only the people who need them for that work, and the providers that store them for us, have access.',
         'We won’t use your photos in advertising, on social media or on our website unless you give us separate permission.',
-        'Before you take a photo, please move anything private out of view, such as documents, medication or pictures of other people.',
+        'Before you take a photo, please move anything private out of view, such as documents, medication or pictures of other people. At a workplace, please keep staff, customers, screens, patient information and confidential papers out of the photo.',
       ],
     },
     {

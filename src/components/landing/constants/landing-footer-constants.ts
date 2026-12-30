@@ -3,7 +3,7 @@ import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header
 import { SERVICE_AREA } from '@/constants/service-area';
 import { navLinks } from './landing-header-constants';
 
-export const FOOTER_TAGLINE = `Home organizing in ${SERVICE_AREA}, by the same organizer every visit.`;
+export const FOOTER_TAGLINE = `Home and workplace organizing in ${SERVICE_AREA}, by the same organizer every visit.`;
 
 export const FOOTER_COLUMNS = [
   { title: 'Explore', links: navLinks.map(({ label, href }) => ({ label, href })) },

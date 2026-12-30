@@ -78,7 +78,7 @@ export const STEPS_HEADING = { eyebrow: 'How it works', title: 'Simple by', acce
 export const STEPS = [
   { meta: 'Under 2 minutes', title: 'Book online', body: `Choose your spaces and a time that works for you, and send a few photos. We’ll reply with a clear quote, and a ${DEPOSIT} deposit confirms it.` },
   { meta: 'First visit', title: 'Walkthrough', body: 'Your organizer learns how you actually use your space before anything moves.' },
-  { meta: 'Every visit after', title: 'Same organizer, every visit', body: 'A familiar face for every follow-up, who already knows your home. Reschedule anytime for free.' },
+  { meta: 'Every visit after', title: 'Same organizer, every visit', body: 'A familiar face for every follow-up, who already knows your space. Reschedule anytime for free.' },
 ];
 
 export const ROOMS_HEADING = {
@@ -170,6 +170,7 @@ export const FAQS = [
   { q: 'What happens to things I don’t keep?', a: 'They’re yours to pass on, but we help you decide where. We point you to local places to donate, recycle or resell, so less ends up in the trash. We don’t haul or drop items off.' },
   { q: 'Do I pay anything upfront?', a: `Quotes are free. When you accept one, you pay a ${DEPOSIT} deposit by card to confirm your visit. It counts toward your total. After your visit, we charge the remaining balance to the same card.` },
   { q: 'How do cancellations work?', a: `Reschedule or cancel for free up to 24 hours before your visit, right from your account. If you cancel in that time, we’ll refund your deposit. If you cancel later, there’s a ${LATE_CANCELLATION_FEE} fee.` },
+  { q: 'Do you organize offices and other workplaces?', a: 'Yes. We organize offices, shops, studios and schools, and the non-clinical spaces of clinics and hospitals, such as reception, break rooms and supply rooms. Choose Workplace when you book, or contact us about a larger project.' },
 ];
 
 export const CLOSING_CTA = {

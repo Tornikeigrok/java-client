@@ -15,6 +15,7 @@ import * as day from '@/components/landing/constants/landing-day-constants';
 import * as footer from '@/components/landing/constants/landing-footer-constants';
 import * as header from '@/components/landing/constants/landing-header-constants';
 import * as hero from '@/components/landing/constants/landing-hero-constants';
+import * as workplaces from '@/components/landing/constants/landing-workplaces-constants';
 import * as pricing from '@/components/landing/constants/landing-pricing-constants';
 import * as quotes from '@/components/quotes/constants/quotes-constants';
 import { PRIVACY } from '@/components/legal/constants/privacy-constants';
@@ -26,7 +27,7 @@ import { DEPOSIT } from '@/constants/deposit';
 
 // Dwellody is home organizing only. Guards against cleaning / moving copy creeping back into any user-facing text.
 describe('site copy', () => {
-    const modules = { address, auth, contact, dashboardAddress, dashboardAllBookings, dashboardCalendar, dashboardFeedback, dashboardHeader, dashboardPhotos, dashboardRoomSelection, dashboardVisitCard, dashboardWelcome, body, day, footer, header, hero, quoteReview, quotes, settings, visits };
+    const modules = { address, auth, contact, dashboardAddress, dashboardAllBookings, dashboardCalendar, dashboardFeedback, dashboardHeader, dashboardPhotos, dashboardRoomSelection, dashboardVisitCard, dashboardWelcome, body, day, footer, header, hero, quoteReview, quotes, settings, visits, workplaces };
 
     it.each(Object.entries(modules))('%s copy is organizing only', (_, mod) => {
         const text = JSON.stringify(mod);
@@ -117,5 +118,37 @@ describe.each([
 
     it('gives out the support inbox and no other', () => {
         expect(new Set(text.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g))).toEqual(new Set(['dwellody.support@gmail.com']));
+    });
+});
+
+describe('workplace copy', () => {
+    const terms = (id: string) => JSON.stringify(TERMS.sections.find((section) => section.id === id));
+
+    it('keeps homes first and mentions workplaces, in the hero and the footer', () => {
+        for (const text of [hero.HERO_SUBTEXT, footer.FOOTER_TAGLINE]) expect(text).toMatch(/home.*workplace/i);
+    });
+
+    it.each([
+        ['the landing section', workplaces.WORKPLACES_NOTE],
+        ['the FAQ', JSON.stringify(body.FAQS)],
+        ['the booking page', dashboardRoomSelection.WORKPLACE_COPY.clinical],
+    ])('limits healthcare to non-clinical spaces in %s', (_, text) => {
+        expect(text).toMatch(/non-clinical/);
+    });
+
+    it('covers workplaces in the terms: who may book, and what is left out', () => {
+        expect(TERMS.summary[0]).toMatch(/homes and workplaces/);
+        expect(terms('agreement')).toMatch(/business has authorized you/);
+        expect(terms('not-included')).toMatch(/patient records/);
+        expect(terms('not-included')).toMatch(/confidential files/);
+    });
+
+    it('covers workplaces in the privacy policy: what is collected, and what to keep out of photos', () => {
+        expect(JSON.stringify(PRIVACY.sections.find(({ id }) => id === 'collect'))).toMatch(/business name and the address of the visit/);
+        expect(JSON.stringify(PRIVACY.sections.find(({ id }) => id === 'photos'))).toMatch(/patient information/);
+    });
+
+    it('asks for an address, not a home address, before booking', () => {
+        expect(JSON.stringify([dashboardAddress, dashboardPhotos, address])).not.toMatch(/home address/i);
     });
 });

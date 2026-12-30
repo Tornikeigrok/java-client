@@ -43,7 +43,7 @@ beforeEach(() => {
     routes = {
         [AVAILABILITY_ENDPOINT]: [200, [{ date: '2026-12-28', slots: [{ id: 5, time: '11:00' }] }]],
         '/api/bookings': [200, []],
-        [POINTS_ENDPOINT]: [200, { points: 0, pointsPerVisit: 100, freeVisitAt: 500 }],
+        [POINTS_ENDPOINT]: [200, { points: 0, pointsPerVisit: 100, pointsPerWorkplaceVisit: 75, freeVisitAt: 500 }],
         [SAVE_ADDRESS_ENDPOINT]: [200],
     };
     fetchMock = stubFetch(routes);

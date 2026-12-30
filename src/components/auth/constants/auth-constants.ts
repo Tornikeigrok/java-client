@@ -2,7 +2,7 @@
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
 
 export const AUTH_LEFT = {
-  quote: 'Your home,',
+  quote: 'Your space,',
   quoteAccent: 'finally in order',
   proof: ['Quote in 48 hours', 'Nothing leaves without your OK'],
 };

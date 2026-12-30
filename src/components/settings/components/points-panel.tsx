@@ -2,7 +2,7 @@ import { POINTS_COPY as COPY } from '../constants/settings-constants';
 import { usePoints, type Points } from '../hooks/use-points';
 import { enter, pointsHeadline } from '../utils/settings-utils';
 
-function PointsProgress({ points, pointsPerVisit, freeVisitAt }: Points) {
+function PointsProgress({ points, pointsPerVisit, pointsPerWorkplaceVisit, freeVisitAt }: Points) {
   const steps = Math.ceil(freeVisitAt / pointsPerVisit);
   const earned = points >= freeVisitAt;
 
@@ -37,7 +37,7 @@ function PointsProgress({ points, pointsPerVisit, freeVisitAt }: Points) {
         })}
       </div>
 
-      <p className='mt-4 max-w-[60ch] text-[13px] leading-relaxed text-pretty text-[#6B655B]'>{COPY.rules(pointsPerVisit, freeVisitAt)}</p>
+      <p className='mt-4 max-w-[60ch] text-[13px] leading-relaxed text-pretty text-[#6B655B]'>{COPY.rules(pointsPerVisit, pointsPerWorkplaceVisit, freeVisitAt)}</p>
     </>
   );
 }

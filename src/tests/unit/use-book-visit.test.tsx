@@ -12,7 +12,9 @@ const BOOKINGS = '/api/bookings';
 
 afterEach(() => vi.unstubAllGlobals());
 
-const visit = {
+type VisitBody = Parameters<ReturnType<typeof useBookVisit>['mutate']>[0];
+
+const visit: VisitBody = {
     date: '2026-12-28',
     time: '11:00',
     rooms: [
@@ -20,6 +22,7 @@ const visit = {
         { name: 'Attic', images: [photoFile('a1.jpg')] },
     ],
     customerNote: 'Ring twice',
+    place: 'HOME',
 };
 
 const send = async (body = visit) => {
@@ -48,7 +51,17 @@ describe('useBookVisit', () => {
             ['rooms[1].name', 'Attic'],
             ['rooms[1].images', 'a1.jpg'],
             ['customerNote', 'Ring twice'],
+            ['place', 'HOME'],
         ]);
+    });
+
+    it('sends a workplace in fields of its own, and the note as written', async () => {
+        const [[, form]] = await send({ ...visit, place: 'WORKPLACE', businessName: 'Maple Dental', visitAddress: '40 Oak Ave, New York, NY 10001' });
+
+        expect(form.get('place')).toBe('WORKPLACE');
+        expect(form.get('businessName')).toBe('Maple Dental');
+        expect(form.get('visitAddress')).toBe('40 Oak Ave, New York, NY 10001');
+        expect(form.get('customerNote')).toBe('Ring twice');
     });
 
     it('says the request is in', async () => {

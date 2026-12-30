@@ -2,7 +2,7 @@ import { DEPOSIT } from '@/constants/deposit';
 import { HOME_BASE, SERVICE_AREA } from '@/constants/service-area';
 
 export const HERO_EYEBROW = `Home organizing in ${HOME_BASE}, MD`;
-export const HERO_SUBTEXT = `Professional in-home organizing for a calmer, more functional home in ${SERVICE_AREA}.`;
+export const HERO_SUBTEXT = `Professional in-home organizing for a calmer, more functional home in ${SERVICE_AREA}. We organize offices and workplaces, too.`;
 export const HERO_TAGLINE = { title: 'A little more room for', accent: 'life.' };
 export const HERO_CTA = { label: 'Plan your visit', to: '/signin' };
 export const HERO_HOUSE_LABEL = 'Cutaway of a three-storey home with a tidy closet, kitchen and living space';

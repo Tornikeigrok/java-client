@@ -5,6 +5,7 @@ import { POINTS_ENDPOINT } from '../constants/settings-constants';
 export interface Points {
   points: number;
   pointsPerVisit: number;
+  pointsPerWorkplaceVisit: number;
   freeVisitAt: number;
 }
 

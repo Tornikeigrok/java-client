@@ -13,10 +13,10 @@ export const PAGE_META = {
   },
   terms: {
     title: `Terms of Service | ${BRAND_NAME}`,
-    description: `The terms for booking a home organizing visit with ${BRAND_NAME}: prices, quotes, the ${DEPOSIT} deposit, cancellations and your belongings.`,
+    description: `The terms for booking a home or workplace organizing visit with ${BRAND_NAME}: prices, quotes, the ${DEPOSIT} deposit, cancellations and your belongings.`,
   },
   privacy: {
     title: `Privacy Policy | ${BRAND_NAME}`,
-    description: `What ${BRAND_NAME} collects when you book a home organizing visit, how we use your details and room photos, and the choices you have.`,
+    description: `What ${BRAND_NAME} collects when you book a home or workplace organizing visit, how we use your details and room photos, and the choices you have.`,
   },
 } satisfies Record<string, PageMeta>;

@@ -476,3 +476,47 @@ describe('Photos: page', () => {
         expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
     });
 });
+
+describe('Photos: a workplace', () => {
+    const WORKPLACE = {
+        rooms: ['Private offices', 'Reception'],
+        otherRoom: '',
+        customerNote: 'Ask for Sam',
+        businessName: 'Maple Dental',
+        visitAddress: '40 Oak Ave, New York, NY 10001',
+        counts: { 'Private offices': 6, Reception: 1 },
+    };
+
+    it('asks to keep people and private papers out of the photos', async () => {
+        await renderLoaded(WORKPLACE);
+        expect(screen.getByText(COPY.workplacePrivacy)).toBeInTheDocument();
+    });
+
+    it('does not say so for a home', async () => {
+        await renderLoaded();
+        expect(screen.queryByText(COPY.workplacePrivacy)).not.toBeInTheDocument();
+    });
+
+    it('asks for a typical one of several, and describes a single space as usual', async () => {
+        await renderLoaded(WORKPLACE);
+        expect(within(roomItem('Private offices')).getByText(COPY.typical(6))).toBeInTheDocument();
+        expect(within(roomItem('Reception')).getByText('Front desk, waiting area')).toBeInTheDocument();
+    });
+
+    it('sends how many in the room name, and the workplace in fields of its own', async () => {
+        await renderLoaded(WORKPLACE);
+        await addPhotos('Private offices', 'p1.jpg');
+        await addPhotos('Reception', 'r1.jpg');
+        await send();
+
+        await waitFor(() => expect(requests()).toHaveLength(1));
+        const [[, form]] = requests();
+        expect(form.get('rooms[0].name')).toBe('Private offices × 6');
+        expect((form.get('rooms[0].images') as File).name).toBe('p1.jpg');
+        expect(form.get('rooms[1].name')).toBe('Reception');
+        expect(form.get('place')).toBe('WORKPLACE');
+        expect(form.get('businessName')).toBe('Maple Dental');
+        expect(form.get('visitAddress')).toBe('40 Oak Ave, New York, NY 10001');
+        expect(form.get('customerNote')).toBe('Ask for Sam');
+    });
+});

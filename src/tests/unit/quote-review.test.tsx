@@ -78,6 +78,25 @@ describe('Quote review: the booking', () => {
         expect(callsTo(fetchMock, BOOKING)).toEqual([['GET', undefined]]);
     });
 
+    it('shows the workplace and where to go', async () => {
+        await renderLoaded({ businessName: 'Maple Dental', visitAddress: '40 Oak Ave, New York, NY 10001' });
+
+        expect(screen.getByText(COPY.workplace).nextElementSibling).toHaveTextContent('Maple Dental');
+        expect(screen.getByText(COPY.address).nextElementSibling).toHaveTextContent('40 Oak Ave, New York, NY 10001');
+    });
+
+    it('shows only the address for a home', async () => {
+        await renderLoaded({ businessName: null, visitAddress: '12 Main St, New York, NY 10001' });
+
+        expect(screen.getByText('12 Main St, New York, NY 10001')).toBeInTheDocument();
+        expect(screen.queryByText(COPY.workplace)).not.toBeInTheDocument();
+    });
+
+    it('leaves the address out when the booking has none', async () => {
+        await renderLoaded({ businessName: null, visitAddress: null });
+        expect(screen.queryByText(COPY.address)).not.toBeInTheDocument();
+    });
+
     it.each([null, '', '  \n '])('says so when the note is %j', async (customerNote) => {
         await renderLoaded({ customerNote });
         expect(screen.getByText(COPY.noNote)).toBeInTheDocument();
