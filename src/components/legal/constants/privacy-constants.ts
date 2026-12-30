@@ -3,6 +3,7 @@ import { PAGE_META } from '@/constants/page-meta';
 import { LEGAL_EMAIL, type LegalDocument } from './legal-constants';
 
 export const PRIVACY: LegalDocument = {
+  path: '/privacy',
   meta: PAGE_META.privacy,
   title: 'Privacy',
   accent: 'policy.',

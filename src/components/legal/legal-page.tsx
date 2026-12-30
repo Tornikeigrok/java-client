@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
+import { SITE_URL } from '@/constants/site';
 import { SiteFooter } from './components/site-footer';
 import { SiteHeader } from './components/site-header';
 import { LEGAL_COPY, LEGAL_FOCUS, LEGAL_UPDATED, type LegalBlock, type LegalDocument } from './constants/legal-constants';
@@ -18,12 +19,13 @@ function Block({ block }: { block: LegalBlock }) {
 }
 
 export function LegalPage({ document }: { document: LegalDocument }) {
-  const { meta, title, accent, intro, summary, sections } = document;
+  const { path, meta, title, accent, intro, summary, sections } = document;
 
   return (
     <div className='min-h-screen bg-[#FBFAF7] text-[#1C1A17]'>
       <title>{meta.title}</title>
       <meta name='description' content={meta.description} />
+      <link rel='canonical' href={`${SITE_URL}${path}`} />
 
       <SiteHeader />
 

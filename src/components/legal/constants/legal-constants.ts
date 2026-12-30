@@ -1,6 +1,7 @@
 export type LegalBlock = string | string[];
 export type LegalSection = { id: string; title: string; body: LegalBlock[] };
 export type LegalDocument = {
+  path: string;
   meta: { title: string; description: string };
   title: string;
   accent: string;

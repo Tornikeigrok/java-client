@@ -5,6 +5,7 @@ import { PAGE_META } from '@/constants/page-meta';
 import { LEGAL_EMAIL, type LegalDocument } from './legal-constants';
 
 export const TERMS: LegalDocument = {
+  path: '/terms',
   meta: PAGE_META.terms,
   title: 'Terms of',
   accent: 'service.',
