@@ -1,11 +1,11 @@
 import { z } from 'zod';
+import { PO_BOX, PO_BOX_ERROR, tidy } from '@/lib/utils/input-validation';
 import {
   MAX_SPACE_COUNT,
   OTHER_ROOM,
   ROOM_ERRORS,
+  VISIT_ADDRESS_MAX_LENGTH,
   WORKPLACE_ERRORS,
-  WORKPLACE_NOTE_LABELS,
-  WORKPLACE_NOTES_MAX_LENGTH,
   type Place,
 } from '../constants/dashboard-room-selection-constants';
 
@@ -45,17 +45,20 @@ export const draftFromForm = (form: HTMLFormElement) => {
   });
 };
 
-const STREET_TO_ZIP = /\d.*\p{L}.*[\s,]\d{5}(-\d{4})?$/u;
+const STREET_TO_ZIP = /^(?=\D*\d\P{L}*\p{L}).*[ ,](?!00000)\d{5}(-\d{4})?$/u;
 
 const roomSelectionSchema = bookingDraftSchema
   .extend({
     rooms: z.array(z.string()).min(1, ROOM_ERRORS.none),
     businessName: z.string().trim().min(1, WORKPLACE_ERRORS.businessName).optional(),
-    visitAddress: z.string().trim().regex(STREET_TO_ZIP, WORKPLACE_ERRORS.visitAddress).optional(),
+    visitAddress: z.string().overwrite(tidy)
+      .max(VISIT_ADDRESS_MAX_LENGTH, WORKPLACE_ERRORS.visitAddressLength)
+      .refine((address) => !PO_BOX.test(address), PO_BOX_ERROR)
+      .regex(STREET_TO_ZIP, WORKPLACE_ERRORS.visitAddress)
+      .optional(),
   })
-  .refine(({ rooms, otherRoom }) => !rooms.includes(OTHER_ROOM) || otherRoom.trim().length > 0, { path: ['otherRoom'], error: ROOM_ERRORS.other })
-  .refine((draft) => placeOf(draft) === 'HOME' || draft.customerNote.length <= WORKPLACE_NOTES_MAX_LENGTH, { path: ['customerNote'], error: WORKPLACE_ERRORS.customerNote });
-export type RoomSelectionErrors = { rooms?: string[]; otherRoom?: string[]; businessName?: string[]; visitAddress?: string[]; customerNote?: string[] };
+  .refine(({ rooms, otherRoom }) => !rooms.includes(OTHER_ROOM) || otherRoom.trim().length > 0, { path: ['otherRoom'], error: ROOM_ERRORS.other });
+export type RoomSelectionErrors = { rooms?: string[]; otherRoom?: string[]; businessName?: string[]; visitAddress?: string[] };
 
 /** What still has to be filled in before moving on to photos. Empty when nothing is missing. */
 export function roomSelectionErrors(draft: BookingDraft): RoomSelectionErrors {
@@ -73,10 +76,4 @@ export const spaceCount = ({ counts }: BookingDraft, name: string) => counts?.[n
 export function requestRoomName(draft: BookingDraft, name: string) {
   const count = spaceCount(draft, name);
   return count > 1 ? `${name} × ${count}` : name;
-}
-
-export function requestNote({ businessName, visitAddress, customerNote }: BookingDraft) {
-  if (businessName === undefined) return customerNote;
-  const details = `${WORKPLACE_NOTE_LABELS.businessName}: ${businessName.trim()}\n${WORKPLACE_NOTE_LABELS.visitAddress}: ${visitAddress?.trim() ?? ''}`;
-  return customerNote.trim() ? `${details}\n\n${customerNote}` : details;
 }
