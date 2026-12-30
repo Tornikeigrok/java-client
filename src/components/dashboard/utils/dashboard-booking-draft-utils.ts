@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PO_BOX, PO_BOX_ERROR, tidy } from '@/lib/utils/input-validation';
+import { PO_BOX_ERROR, tidy } from '@/lib/utils/input-validation';
 import {
   MAX_SPACE_COUNT,
   OTHER_ROOM,
@@ -46,6 +46,7 @@ export const draftFromForm = (form: HTMLFormElement) => {
 };
 
 const STREET_TO_ZIP = /^(?=\D*\d\P{L}*\p{L}).*[ ,](?!00000)\d{5}(-\d{4})?$/u;
+const PO_BOX_BEFORE_NUMBER = /^\D*\b(p\.? ?o\.? ?box|post office box)(?![\p{L}\d])/iu;
 
 const roomSelectionSchema = bookingDraftSchema
   .extend({
@@ -53,7 +54,7 @@ const roomSelectionSchema = bookingDraftSchema
     businessName: z.string().trim().min(1, WORKPLACE_ERRORS.businessName).optional(),
     visitAddress: z.string().overwrite(tidy)
       .max(VISIT_ADDRESS_MAX_LENGTH, WORKPLACE_ERRORS.visitAddressLength)
-      .refine((address) => !PO_BOX.test(address), PO_BOX_ERROR)
+      .refine((address) => !PO_BOX_BEFORE_NUMBER.test(address), PO_BOX_ERROR)
       .regex(STREET_TO_ZIP, WORKPLACE_ERRORS.visitAddress)
       .optional(),
   })

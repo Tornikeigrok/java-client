@@ -150,6 +150,7 @@ describe('roomSelectionErrors', () => {
         '40 Oak Ave,\u00A0New York, NY\u00A010001',
         '40 O’Farrell St, New York, NY 10001',
         '12 PO Boxwood Ln, New York, NY 10001',
+        '40 Oak Ave, PO Box 12, New York, NY 10001',
     ])('accepts the address "%s"', (visitAddress) => {
         expect(roomSelectionErrors({ ...workplace, visitAddress })).toEqual({});
     });
@@ -165,7 +166,7 @@ describe('roomSelectionErrors', () => {
         expect(roomSelectionErrors({ ...workplace, visitAddress })).toEqual({ visitAddress: [WORKPLACE_ERRORS.visitAddress] });
     });
 
-    it.each(['PO Box 12, New York, NY 10001', 'p.o. box 12, New York, NY 10001', '  Post  Office Box 12, New York, NY 10001'])(
+    it.each(['PO Box 12, New York, NY 10001', 'p.o. box 12, New York, NY 10001', '  Post  Office Box 12, New York, NY 10001', 'Maple Dental, PO Box 12, New York, NY 10001'])(
         'refuses the PO box "%s", and says why',
         (visitAddress) => expect(roomSelectionErrors({ ...workplace, visitAddress })).toEqual({ visitAddress: [PO_BOX_ERROR] }),
     );
