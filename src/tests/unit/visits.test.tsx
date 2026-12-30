@@ -340,6 +340,19 @@ describe('Visits: details', () => {
         expect(within(details()).getByText('1:00 pm')).toBeInTheDocument();
     });
 
+    it.each([
+        ['a workplace, by name', 'Maple Dental', 'Maple Dental40 Oak Ave, New York, NY 10001'],
+        ['a home', null, '40 Oak Ave, New York, NY 10001'],
+    ])('says where the visit is for %s', async (_, businessName, text) => {
+        await renderLoaded(booking({ businessName, visitAddress: '40 Oak Ave, New York, NY 10001' }));
+        expect(within(details()).getByText(DETAILS_COPY.address).nextElementSibling!.textContent).toBe(text);
+    });
+
+    it('leaves the address out for an older booking without one', async () => {
+        await renderLoaded(booking({ businessName: null, visitAddress: null }));
+        expect(within(details()).queryByText(DETAILS_COPY.address)).not.toBeInTheDocument();
+    });
+
     it("repeats the customer's note", async () => {
         await renderLoaded(booking({ customerNote: 'Please leave the desk as it is.' }));
 
