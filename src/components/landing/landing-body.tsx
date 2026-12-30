@@ -21,7 +21,7 @@ import {
   SERVICES_HEADING,
 } from './constants/landing-body-constants';
 import { HERO_CTA } from './constants/landing-hero-constants';
-import { BeforeAfter } from './before-after';
+import { ComeAsItIs } from './come-as-it-is';
 import { HowItWorks } from './how-it-works';
 import { RoomChecklist } from './room-checklist';
 import { ServicesMobile } from './services-mobile';
@@ -336,7 +336,7 @@ export const LandingBody = () => {
     <LazyMotion features={loadMotionFeatures} strict>
       <MotionConfig reducedMotion='user'>
         {isPhone ? <ServicesMobile /> : <Services />}
-        <BeforeAfter />
+        <ComeAsItIs />
         <HowItWorks />
         <RoomChecklist />
         <ThingsYouSay />
