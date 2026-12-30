@@ -29,6 +29,7 @@ export const DETAILS_COPY = {
     `${next ? 'Your next visit' : 'Upcoming visit'}, ${days === 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`}`,
   arrival: 'Arrival',
   rooms: 'Spaces to organize',
+  address: 'Address',
   note: 'Your note',
   progress: 'Progress',
   photoAlt: (room: string, number: number) => `${room}, photo ${number}`,
