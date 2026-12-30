@@ -96,7 +96,6 @@ export const SPACE_COUNT_COPY = {
 
 export const BUSINESS_NAME_MAX_LENGTH = 80;
 export const VISIT_ADDRESS_MAX_LENGTH = 160;
-export const WORKPLACE_NOTES_MAX_LENGTH = 700;
 
 export const WORKPLACE_COPY = {
   otherPlaceholder: 'Mail room, classroom, studio…',
@@ -119,7 +118,5 @@ export const WORKPLACE_COPY = {
 export const WORKPLACE_ERRORS = {
   businessName: 'Please enter the business name.',
   visitAddress: 'Please enter the street number and name, city, state and ZIP code.',
-  customerNote: `Please keep your note to ${WORKPLACE_NOTES_MAX_LENGTH} characters or fewer.`,
+  visitAddressLength: `Please keep the address to ${VISIT_ADDRESS_MAX_LENGTH} characters or fewer.`,
 };
-
-export const WORKPLACE_NOTE_LABELS = { businessName: 'Workplace', visitAddress: 'Visit address' };
