@@ -7,7 +7,7 @@ import { pointsHeadline } from '@/components/settings/utils/settings-utils';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
 import { renderWithProviders } from '../utils/render';
 
-const account = (points: number, rules: Partial<Points> = {}): Points => ({ points, pointsPerVisit: 100, freeVisitAt: 500, ...rules });
+const account = (points: number, rules: Partial<Points> = {}): Points => ({ points, pointsPerVisit: 100, pointsPerWorkplaceVisit: 75, freeVisitAt: 500, ...rules });
 
 let routes: Record<string, Reply>;
 let fetchMock: ReturnType<typeof stubFetch>;
@@ -43,6 +43,10 @@ describe('pointsHeadline', () => {
         [700, COPY.free],
     ])('with %i points', (points, headline) => {
         expect(pointsHeadline(account(points))).toBe(headline);
+    });
+
+    it.each([0, 400])('counts home visits with %i points, since a workplace visit earns fewer', (points) => {
+        expect(pointsHeadline(account(points))).toMatch(/home visit/);
     });
 
     it('follows the rules the server sends', () => {
@@ -112,10 +116,11 @@ describe('PointsPanel: progress', () => {
 
 describe('PointsPanel: rules', () => {
     it('states the numbers the server sends', async () => {
-        await renderLoaded(account(0, { pointsPerVisit: 150, freeVisitAt: 600 }));
+        await renderLoaded(account(0, { pointsPerVisit: 150, pointsPerWorkplaceVisit: 90, freeVisitAt: 600 }));
 
-        const rules = screen.getByText(COPY.rules(150, 600));
-        expect(rules).toHaveTextContent('150 points');
+        const rules = screen.getByText(COPY.rules(150, 90, 600));
+        expect(rules).toHaveTextContent('150 points for every home visit');
+        expect(rules).toHaveTextContent('90 for every workplace visit');
         expect(rules).toHaveTextContent('600 points');
     });
 });
