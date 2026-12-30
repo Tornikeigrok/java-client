@@ -11,7 +11,7 @@ export const CONTACT_META = {
 export const CONTACT_COPY = {
   title: 'Drop us',
   accent: 'a line.',
-  body: 'A question about a visit, a quote or your home? A real person reads every message and replies by email.',
+  body: 'A question about a visit, a quote or a larger project? A real person reads every message and replies by email.',
   to: 'To',
   from: 'From',
   about: 'About',
