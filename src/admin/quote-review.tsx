@@ -40,7 +40,7 @@ function Room({ room: { name, imageUrls } }: { room: BookingRoom }) {
   );
 }
 
-function BookingDetails({ booking: { id, firstName, lastName, email, date, time, status, customerNote, rooms, balance } }: { booking: BookingReview }) {
+function BookingDetails({ booking: { id, firstName, lastName, email, date, time, status, customerNote, businessName, visitAddress, rooms, balance } }: { booking: BookingReview }) {
   return (
     <>
       <header>
@@ -57,6 +57,8 @@ function BookingDetails({ booking: { id, firstName, lastName, email, date, time,
               {fromDateKey(date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}, {formatTime(time)}
             </time>
           </Detail>
+          {businessName && <Detail label={COPY.workplace}>{businessName}</Detail>}
+          {visitAddress && <Detail label={COPY.address}>{visitAddress}</Detail>}
           <Detail label={COPY.customer}>
             <a href={`mailto:${email}`} className='border-b border-[#1C1A17]/40 pb-0.5 transition-colors hover:border-[#1C1A17]'>{email}</a>
           </Detail>
