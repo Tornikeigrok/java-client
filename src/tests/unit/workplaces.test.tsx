@@ -6,6 +6,7 @@ import {
     WORKPLACES_CTA,
     WORKPLACES_DIRECTORY_LABEL,
     WORKPLACES_HEADING,
+    WORKPLACES_MORE,
     WORKPLACES_NOTE,
 } from '@/components/landing/constants/landing-workplaces-constants';
 import { Workplaces } from '@/components/landing/workplaces';
@@ -38,9 +39,10 @@ describe('Workplaces', () => {
         });
     });
 
-    it('links to a quote and to the contact page', () => {
+    it('links to a quote, the contact page and the workplace page', () => {
         expect(screen.getByRole('link', { name: WORKPLACES_CTA.label })).toHaveAttribute('href', '/signin');
         expect(screen.getByRole('link', { name: WORKPLACES_CONTACT.label })).toHaveAttribute('href', '/contact');
+        expect(screen.getByRole('link', { name: WORKPLACES_MORE.label })).toHaveAttribute('href', '/workplace-organizing');
     });
 
     it('says healthcare work is non-clinical', () => {
