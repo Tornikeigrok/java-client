@@ -26,6 +26,7 @@ const TermsPage = lazy(() => import('./pages/terms-page').then((m) => ({ default
 const PrivacyPage = lazy(() => import('./pages/privacy-page').then((m) => ({ default: m.PrivacyPage })));
 const QuoteReview = lazy(() => import('./admin/quote-review').then((m) => ({ default: m.QuoteReview })));
 const WorkplacePage = lazy(() => import('./components/workplace/workplace-page').then((m) => ({ default: m.WorkplacePage })));
+const NotFoundPage = lazy(() => import('./pages/not-found-page').then((m) => ({ default: m.NotFoundPage })));
 const Contact = lazy(() => import('./components/contact/contact').then((m) => ({ default: m.Contact })));
 
 
@@ -76,6 +77,7 @@ function App() {
           <Route path="/dashboard/visits" element={<Visits />} />
         </Route>
        </Route>
+       <Route path="*" element={<NotFoundPage />} />
     </Routes>
     </Suspense>
     </>
