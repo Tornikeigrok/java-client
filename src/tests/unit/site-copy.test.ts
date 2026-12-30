@@ -25,10 +25,11 @@ import * as address from '@/components/settings/constants/address-constants';
 import * as settings from '@/components/settings/constants/settings-constants';
 import * as visits from '@/components/visits/constants/visits-constants';
 import { DEPOSIT } from '@/constants/deposit';
+import * as notFound from '@/constants/not-found';
 
 // Dwellody is home organizing only. Guards against cleaning / moving copy creeping back into any user-facing text.
 describe('site copy', () => {
-    const modules = { address, auth, contact, dashboardAddress, dashboardAllBookings, dashboardCalendar, dashboardFeedback, dashboardHeader, dashboardPhotos, dashboardRoomSelection, dashboardVisitCard, dashboardWelcome, body, day, footer, header, hero, quoteReview, quotes, settings, visits, workplace, workplaces };
+    const modules = { address, auth, contact, dashboardAddress, dashboardAllBookings, dashboardCalendar, dashboardFeedback, dashboardHeader, dashboardPhotos, dashboardRoomSelection, dashboardVisitCard, dashboardWelcome, body, day, footer, header, hero, notFound, quoteReview, quotes, settings, visits, workplace, workplaces };
 
     it.each(Object.entries(modules))('%s copy is organizing only', (_, mod) => {
         const text = JSON.stringify(mod);
