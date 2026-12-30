@@ -13,7 +13,7 @@ import {
   PHOTOS_MOTION as MOTION,
   SAMPLE_PRINTS,
 } from '../constants/dashboard-photos-constants';
-import { placeOf, readDraft, requestNote, requestRoomName, roomNames, spaceCount } from '../utils/dashboard-booking-draft-utils';
+import { placeOf, readDraft, requestRoomName, roomNames, spaceCount } from '../utils/dashboard-booking-draft-utils';
 import { BookingRail, BookingSubmit, CLIP, EASE, startAt } from '../utils/dashboard-booking-shared-components';
 import { PlusIcon } from '../utils/dashboard-header-shared-components';
 import { makePreview, pickPhotos, roomPhotosSchema, sendProblem, timeProblem, type Photo } from '../utils/dashboard-photos-utils';
@@ -285,7 +285,10 @@ export const DashboardPhotosUpload = () => {
             date: visit.date,
             time: visit.time,
             rooms: request.data.map((room) => ({ ...room, name: requestRoomName(draft, room.name) })),
-            customerNote: requestNote(draft),
+            customerNote: draft.customerNote,
+            place: placeOf(draft),
+            businessName: draft.businessName,
+            visitAddress: draft.visitAddress,
         },
         { 
             onSuccess: () => navigate(DASHBOARD_HOME_ROUTE),
