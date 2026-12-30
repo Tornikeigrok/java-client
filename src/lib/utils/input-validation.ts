@@ -51,15 +51,16 @@ export type otherReasonValidationSchema = z.infer<typeof otherReasonValidation>;
 
 
 
-const tidy = (value: string) => value.normalize('NFC').replace(/’/g, "'").replace(/\s+/g, ' ').trim();
-const PO_BOX = /^(p\.? ?o\.? ?box|post office box)(?![\p{L}\d])/iu;
+export const tidy = (value: string) => value.normalize('NFC').replace(/’/g, "'").replace(/\s+/g, ' ').trim();
+export const PO_BOX = /^(p\.? ?o\.? ?box|post office box)(?![\p{L}\d])/iu;
+export const PO_BOX_ERROR = 'We visit in person, so we need a street address, not a PO box.';
 const PLAIN_TEXT = 'Please use only letters, numbers and simple punctuation.';
 
 export const addressValidation = z.object({
     street: z.string().overwrite(tidy)
         .min(1, 'Please enter your street address.')
         .max(100, 'Your street must be 100 characters or fewer.')
-        .refine((street) => !PO_BOX.test(street), 'We visit in person, so we need a street address, not a PO box.')
+        .refine((street) => !PO_BOX.test(street), PO_BOX_ERROR)
         .refine((street) => !street || (/\d/.test(street) && /\p{L}/u.test(street)), 'Please include the house number and street name.')
         .regex(/^([\p{L}\d][\p{L}\d .,'#/&-]*)?$/u, PLAIN_TEXT),
     unit: z.string().overwrite(tidy)

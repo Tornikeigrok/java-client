@@ -22,6 +22,8 @@ export const PHOTOS_COPY = {
   rooms: 'Your rooms',
   ready: (done: number, total: number) => `${done} of ${total} ready`,
   limits: `One or two photos of each room. JPG, PNG or WebP, up to ${MAX_PHOTO_MB}\u00A0MB each.`,
+  workplacePrivacy: 'Please keep people, screens, patient information and confidential papers out of your photos.',
+  typical: (count: number) => `${count} in all. Show us a typical one.`,
   required: 'Add 1 or 2 photos',
   count: (count: number) => `${count} of ${MAX_ROOM_PHOTOS} photos`,
   release: 'Let go.',
@@ -60,7 +62,7 @@ export const SEND_ERRORS = {
   checking: { text: 'We’re still checking your time. Please try again in a moment.' },
   unchecked: { text: 'We couldn’t check your time. Check your connection, then try again.' },
   unverified: { text: 'Please verify your email before you book.', link: { label: 'Verify email', to: '/dashboard/settings' } },
-  noAddress: { text: 'Please add your home address before you book.', link: { label: 'Add address', to: ADD_ADDRESS_ROUTE } },
+  noAddress: { text: 'Please add your address before you book.', link: { label: 'Add address', to: ADD_ADDRESS_ROUTE } },
   tooMany: {
     text: `You already have ${MAX_OPEN_REQUESTS} requests waiting, so we couldn’t send this one. Accept or cancel one first.`,
     link: { label: 'See your visits', to: VISITS_ROUTE },

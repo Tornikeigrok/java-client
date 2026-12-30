@@ -1,18 +1,34 @@
-import { useLocation, useNavigate, useSearchParams } from 'react-router';
-import { PHOTOS_ROUTE } from '../constants/dashboard-header-constants';
+import { useState } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { CONTACT_ROUTE, PHOTOS_ROUTE } from '../constants/dashboard-header-constants';
 import {
   BOOKING_STEPS,
   NOTES_MAX_LENGTH,
   OTHER_ROOM,
   OTHER_ROOM_MAX_LENGTH,
+  PLACE_SPACES,
   ROOMS,
   ROOM_SELECTION_COPY,
   ROOM_SELECTION_META,
   ROOM_SELECTION_MOTION as MOTION,
+  WORKPLACE_COPY,
+  type Place,
 } from '../constants/dashboard-room-selection-constants';
-import { draftFromForm, readDraft, roomSelectionErrors, type BookingDraft, type RoomSelectionErrors } from '../utils/dashboard-booking-draft-utils';
+import {
+  draftFromForm,
+  EMPTY_DRAFT,
+  placeOf,
+  readDraft,
+  roomSelectionErrors,
+  spaceCount,
+  type BookingDraft,
+  type RoomSelectionErrors,
+} from '../utils/dashboard-booking-draft-utils';
 import { BookingRail, BookingSubmit, CLIP, EASE, startAt } from '../utils/dashboard-booking-shared-components';
-import { useState } from 'react';
+import { ArrowIcon } from '../utils/dashboard-header-shared-components';
+import { PlaceSwitch } from './place-switch';
+import { SpaceCount } from './space-count';
+import { WorkplaceDetails } from './workplace-details';
 
 // Plus that turns into a check: the plus spins away while the check is drawn.
 function PickMark() {
@@ -30,10 +46,10 @@ function PickMark() {
   );
 }
 
-function RoomRow({ name, covers, delay, picked }: (typeof ROOMS)[number] & { delay: number; picked: boolean }) {
+function RoomRow({ name, covers, delay, picked, roomy }: (typeof ROOMS)[number] & { delay: number; picked: boolean; roomy: boolean }) {
   return (
     <label
-      className='group relative flex min-h-[76px] cursor-pointer items-center gap-4 px-4 py-3 sm:min-h-[88px] text-[#1C1A17] has-checked:text-[#FBFAF7] has-focus-visible:z-10 has-focus-visible:ring-2 has-focus-visible:ring-[#1C1A17] has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-[#FBFAF7] motion-safe:transition-colors motion-safe:duration-300'
+      className={`group relative flex ${roomy ? 'min-h-[96px] sm:min-h-[100px]' : 'min-h-[76px] sm:min-h-[88px]'} cursor-pointer items-center gap-4 px-4 py-3 text-[#1C1A17] has-checked:text-[#FBFAF7] has-focus-visible:z-10 has-focus-visible:ring-2 has-focus-visible:ring-[#1C1A17] has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-[#FBFAF7] motion-safe:transition-colors motion-safe:duration-300`}
     >
       <input
         type='checkbox'
@@ -66,7 +82,7 @@ function RoomRow({ name, covers, delay, picked }: (typeof ROOMS)[number] & { del
           </span>
         </span>{' '}
         <span
-          className='mt-0.5 block text-[14px] leading-snug sm:text-[15px] text-[#6B655B] group-has-checked:text-[#FBFAF7] motion-safe:animate-item-in motion-safe:transition-colors motion-safe:duration-300'
+          className={`mt-0.5 block text-[14px] leading-snug sm:text-[15px] text-[#6B655B] group-has-checked:text-[#FBFAF7] motion-safe:animate-item-in motion-safe:transition-[color,opacity] motion-safe:duration-300 ${roomy && name !== OTHER_ROOM ? 'group-has-checked:opacity-0' : ''}`}
           style={startAt(delay + 300)}
         >
           {covers}
@@ -79,16 +95,20 @@ function RoomRow({ name, covers, delay, picked }: (typeof ROOMS)[number] & { del
   );
 }
 
-function RoomPicker({ draft, errors }: { draft: BookingDraft; errors: RoomSelectionErrors }) {
+function RoomPicker({ place, draft, errors }: { place: Place; draft: BookingDraft; errors: RoomSelectionErrors }) {
   const { rooms, pickAny, other } = ROOM_SELECTION_COPY;
+  const atWork = place === 'WORKPLACE';
   return (
     <fieldset aria-describedby='rooms-error' className='group/rooms min-w-0'>
       <legend className='sr-only'>{rooms}</legend>
       <div className='flex flex-col [counter-reset:picked]'>
         <div className='group/list relative grid pt-px sm:grid-cols-2 sm:gap-x-6'>
           <span aria-hidden='true' className='absolute inset-x-0 top-0 h-px origin-left bg-[#1C1A17] motion-safe:animate-rule-x' />
-          {ROOMS.map((room, i) => (
-            <RoomRow key={room.name} {...room} delay={MOTION.rows + i * MOTION.rowGap} picked={draft.rooms.includes(room.name)} />
+          {PLACE_SPACES[place].map((room, i) => (
+            <div key={room.name} className='group/cell relative grid'>
+              <RoomRow {...room} delay={MOTION.rows + i * MOTION.rowGap} picked={draft.rooms.includes(room.name)} roomy={atWork} />
+              {atWork && room.name !== OTHER_ROOM && <SpaceCount space={room.name} initial={spaceCount(draft, room.name)} />}
+            </div>
           ))}
         </div>
         {/* Counted by CSS, which only sees boxes that come before it: so it's written after the list and shown above it. */}
@@ -113,7 +133,7 @@ function RoomPicker({ draft, errors }: { draft: BookingDraft; errors: RoomSelect
               type='text'
               maxLength={OTHER_ROOM_MAX_LENGTH}
               defaultValue={draft.otherRoom}
-              placeholder={other.placeholder}
+              placeholder={atWork ? WORKPLACE_COPY.otherPlaceholder : other.placeholder}
               aria-invalid={!!errors.otherRoom}
               aria-describedby='other-room-error'
               className='h-13 w-full scroll-my-40 rounded-none border-b border-[#FBFAF7]/50 bg-transparent text-[20px] outline-none transition-[border-color,box-shadow] placeholder:text-[#E9EBDD] focus:border-[#FBFAF7] focus:shadow-[0_1px_0_0_#FBFAF7] aria-invalid:border-[#FBFAF7] sm:text-[22px]'
@@ -126,13 +146,62 @@ function RoomPicker({ draft, errors }: { draft: BookingDraft; errors: RoomSelect
   );
 }
 
+function LargerProject({ onLeave }: { onLeave: (form: HTMLFormElement) => void }) {
+  const { clinical, larger } = WORKPLACE_COPY;
+  return (
+    <div className='motion-safe:animate-item-in' style={startAt(MOTION.notes)}>
+      <p className='px-4 pt-5 text-[14px] leading-relaxed text-pretty text-[#6B655B]'>{clinical}</p>
+      <div className='mt-7 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-[20px] bg-[#E6E7D7] px-5 py-5 sm:px-6'>
+        <div className='min-w-0 flex-1 basis-64'>
+          <h2 className='text-[20px] leading-snug font-medium tracking-[-0.03em] text-[#1C1A17]'>{larger.title}</h2>
+          <p className='mt-1 max-w-[46ch] text-[15px] leading-relaxed text-pretty text-[#4A463F]'>{larger.body}</p>
+        </div>
+        <Link
+          to={CONTACT_ROUTE}
+          onClick={(e) => {
+            const form = e.currentTarget.closest('form');
+            if (form) onLeave(form);
+          }}
+          className='group inline-flex items-center gap-2 border-b border-[#1C1A17]/40 pb-0.5 text-[16px] font-medium text-[#1C1A17] transition-colors hover:border-[#1C1A17]'
+        >
+          {larger.link}
+          <ArrowIcon className='size-4 transition-transform duration-300 group-hover:translate-x-0.5' />
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 // Second step of a booking: which rooms, plus a note for the organizer. Photos come next.
 export const DashboardRoomSelection = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const draft = readDraft(useLocation().state);
+  const saved = readDraft(useLocation().state);
+  const [place, setPlace] = useState(() => placeOf(saved));
+  const [drafts, setDrafts] = useState<Partial<Record<Place, BookingDraft>>>({});
   const [errors, setErrors] = useState<RoomSelectionErrors>({});
   const { title, accent, body, notes, next } = ROOM_SELECTION_COPY;
+  const atWork = place === 'WORKPLACE';
+  const draft = drafts[place] ?? (placeOf(saved) === place ? saved : EMPTY_DRAFT);
+
+  const switchPlace = (form: HTMLFormElement, to: Place) => {
+    const left = draftFromForm(form);
+    setDrafts((all) => ({ ...all, [place]: left }));
+    setPlace(to);
+    setErrors({});
+  };
+
+  const dropFixedErrors = (form: HTMLFormElement) => {
+    if (!Object.keys(errors).length) return;
+    const latest = roomSelectionErrors(draftFromForm(form));
+    setErrors(Object.fromEntries(Object.entries(latest).filter(([field]) => field in errors)));
+  };
+
+  const keepDraft = (form: HTMLFormElement) => {
+    const state = draftFromForm(form);
+    navigate({ search: params.toString() }, { replace: true, state });
+    return state;
+  };
 
   return (
     <main aria-labelledby='rooms-title' className='min-h-screen bg-[#FBFAF7]'>
@@ -146,27 +215,32 @@ export const DashboardRoomSelection = () => {
         {/* Hands everything to the photos page. Also kept on this page's own history entry, so the back button brings it back. */}
         <form
           onChange={(e) => {
-            if (!errors.rooms && !errors.otherRoom) return;
-            const latest = roomSelectionErrors(draftFromForm(e.currentTarget));
-            setErrors({ rooms: errors.rooms && latest.rooms, otherRoom: errors.otherRoom && latest.otherRoom });
+            const { name, value } = e.target as unknown as HTMLInputElement;
+            if (name === 'place') switchPlace(e.currentTarget, value as Place);
+            else dropFixedErrors(e.currentTarget);
           }}
           onSubmit={(e) => {
             e.preventDefault();
             const form = e.currentTarget;
-            const state = draftFromForm(form);
-            const found = roomSelectionErrors(state);
+            const found = roomSelectionErrors(draftFromForm(form));
             setErrors(found);
-            const [missing] = Object.keys(found);
-            if (missing) {
-              form.querySelector<HTMLInputElement>(`[name='${missing}']`)?.focus();
+            const missing = Object.keys(found);
+            if (missing.length) {
+              form.querySelector<HTMLInputElement>(missing.map((field) => `[name='${field}']`).join())?.focus();
               return;
             }
-            const search = params.toString();
-            navigate({ search }, { replace: true, state });
-            navigate({ pathname: PHOTOS_ROUTE, search }, { state });
+            const state = keepDraft(form);
+            navigate({ pathname: PHOTOS_ROUTE, search: params.toString() }, { state });
           }}
           className='min-w-0 lg:pt-16 lg:pb-28 short:pt-8'>
-          <RoomPicker draft={draft} errors={errors} />
+          <PlaceSwitch initial={placeOf(saved)} />
+          <RoomPicker key={place} place={place} draft={draft} errors={errors} />
+          {atWork && (
+            <>
+              <LargerProject onLeave={keepDraft} />
+              <WorkplaceDetails draft={draft} errors={errors} onFill={dropFixedErrors} />
+            </>
+          )}
 
           <div className='mt-14 px-4 motion-safe:animate-item-in sm:px-6 lg:mt-16' style={startAt(MOTION.notes)}>
             <label htmlFor='customer-note' className='text-[26px] font-medium tracking-[-0.035em] text-[#1C1A17]'>{notes.title}</label>
@@ -178,9 +252,9 @@ export const DashboardRoomSelection = () => {
                 name='customerNote'
                 rows={2}
                 maxLength={NOTES_MAX_LENGTH}
-                defaultValue={draft.customerNote}
+                defaultValue={saved.customerNote}
                 aria-describedby='customer-note-hint'
-                placeholder={notes.placeholder}
+                placeholder={atWork ? WORKPLACE_COPY.notesPlaceholder : notes.placeholder}
                 className='peer block min-h-[84px] w-full resize-none rounded-none border-b border-[#1C1A17]/30 bg-transparent pb-4 text-[20px] leading-[1.5] text-[#1C1A17] outline-none field-sizing-content placeholder:font-serif placeholder:text-[1.15em] placeholder:text-[#7A7368] placeholder:italic sm:text-[22px]'
               />
               <span aria-hidden='true' className={`absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-[#5E6E4F] motion-safe:transition-[scale] ${EASE} peer-focus:scale-x-100`} />

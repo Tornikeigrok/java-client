@@ -3,7 +3,7 @@ export const ADDRESS_PARAM = 'add';
 export const ADDRESS_PARAM_VALUE = 'address';
 
 export const ADDRESS_COPY = {
-  label: 'Home',
+  label: 'Your address',
   body: 'Needed before you book a visit.',
   add: 'Add address',
   edit: 'Edit address',

@@ -281,6 +281,10 @@ export const HouseIcon = ({ className = 'size-4' }: { className?: string }) => (
   <svg {...ICON_PROPS} className={className}><path d='M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z' /></svg>
 );
 
+export const WorkplaceIcon = ({ className = 'size-4' }: { className?: string }) => (
+  <svg {...ICON_PROPS} className={className}><path d='M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M15 9h3a1 1 0 0 1 1 1v11M3 21h18M9 7.5h2M9 11.5h2M9 15.5h2' /></svg>
+);
+
 export const MailIcon = ({ className = 'size-4' }: { className?: string }) => (
   <svg {...ICON_PROPS} className={className}><rect x='3' y='5' width='18' height='14' rx='2.5' /><path d='m4 7.5 8 6 8-6' /></svg>
 );

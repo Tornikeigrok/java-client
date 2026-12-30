@@ -47,7 +47,7 @@ const renderSettings = ({ user = testUser }: { user?: SignInResponse } = {}) => 
 const region = (name: string) => within(screen.getByRole('region', { name }));
 
 beforeEach(() => {
-    routes = { [LOGOUT_ENDPOINT]: [200, {}], [POINTS_ENDPOINT]: [200, { points: 200, pointsPerVisit: 100, freeVisitAt: 500 }] };
+    routes = { [LOGOUT_ENDPOINT]: [200, {}], [POINTS_ENDPOINT]: [200, { points: 200, pointsPerVisit: 100, pointsPerWorkplaceVisit: 75, freeVisitAt: 500 }] };
     fetchMock = stubFetch(routes);
 });
 

@@ -8,6 +8,8 @@ export const QUOTE_REVIEW_META = { title: `Review booking · ${BRAND_NAME}` };
 export const QUOTE_REVIEW_COPY = {
   booking: (id: number) => `Booking #${id}`,
   visit: 'Visit',
+  workplace: 'Workplace',
+  address: 'Address',
   customer: 'Customer',
   status: 'Status',
   note: 'Customer note',

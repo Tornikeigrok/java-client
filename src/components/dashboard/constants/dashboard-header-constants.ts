@@ -13,7 +13,7 @@ export const SIGNIN_ROUTE = '/signin';
 export const LOGOUT_ENDPOINT = '/api/auth/logout';
 
 export const dashboardNavLinks = [
-  { label: 'Overview', to: DASHBOARD_HOME_ROUTE, description: 'Your home at a glance' },
+  { label: 'Overview', to: DASHBOARD_HOME_ROUTE, description: 'Your visits at a glance' },
   { label: 'Visits', to: VISITS_ROUTE, description: 'Upcoming and past visits' },
   { label: 'Settings', to: '/dashboard/settings', description: 'Profile, address, billing' },
   { label: 'Contact', to: CONTACT_ROUTE, description: 'Send us a message' },

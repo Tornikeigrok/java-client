@@ -62,3 +62,61 @@ export const ROOMS = [
   { name: 'Garage', covers: 'Tools, seasonal, storage' },
   { name: OTHER_ROOM, covers: 'Name any other space' },
 ];
+
+export const WORKPLACE_SPACES: typeof ROOMS = [
+  { name: 'Reception', covers: 'Front desk, waiting area' },
+  { name: 'Workstations', covers: 'Desks, drawers, cables' },
+  { name: 'Private offices', covers: 'Desks, shelves, paperwork' },
+  { name: 'Meeting rooms', covers: 'Cabinets, equipment, supplies' },
+  { name: 'Break rooms', covers: 'Kitchens, cabinets, counters' },
+  { name: 'Supply rooms', covers: 'Shelves, stock, labels' },
+  { name: 'File rooms', covers: 'Shelves, boxes, binders' },
+  { name: 'Stockrooms', covers: 'Inventory, back-stock, tools' },
+  { name: 'Shop floor', covers: 'Displays, shelving, checkout' },
+  { name: OTHER_ROOM, covers: 'Name any other space' },
+];
+
+export type Place = 'HOME' | 'WORKPLACE';
+
+export const PLACES: { value: Place; label: string; hint: string }[] = [
+  { value: 'HOME', label: 'Home', hint: 'Any room you live in' },
+  { value: 'WORKPLACE', label: 'Workplace', hint: 'Offices, clinics, shops' },
+];
+export const PLACE_LEGEND = 'What are we organizing?';
+
+export const PLACE_SPACES: Record<Place, typeof ROOMS> = { HOME: ROOMS, WORKPLACE: WORKPLACE_SPACES };
+
+export const MAX_SPACE_COUNT = 20;
+export const SPACE_COUNT_COPY = {
+  label: 'How many',
+  group: (space: string) => `How many: ${space}`,
+  fewer: (space: string) => `One fewer: ${space}`,
+  more: (space: string) => `One more: ${space}`,
+};
+
+export const BUSINESS_NAME_MAX_LENGTH = 80;
+export const VISIT_ADDRESS_MAX_LENGTH = 160;
+
+export const WORKPLACE_COPY = {
+  otherPlaceholder: 'Mail room, classroom, studio…',
+  notesPlaceholder: 'Start with the supply room. Please check in at the front desk.',
+  clinical: 'In clinics and hospitals, we organize non-clinical spaces only. We don’t handle patient records, medication or treatment areas.',
+  larger: {
+    title: 'Have a larger project in mind?',
+    body: 'For whole departments or many rooms, we’ll put together a plan for your space.',
+    link: 'Discuss your project',
+  },
+  details: {
+    title: 'Where should we come?',
+    hint: 'For this visit only. The address in your settings stays the same.',
+    businessName: { label: 'Business name', placeholder: 'Maple Street Dental' },
+    visitAddress: { label: 'Workplace address, with ZIP code', placeholder: '12 Main St, Suite 4, New York, NY 10001' },
+    useSaved: 'Use my saved address',
+  },
+};
+
+export const WORKPLACE_ERRORS = {
+  businessName: 'Please enter the business name.',
+  visitAddress: 'Please enter the street number and name, city and state, ending with the ZIP code.',
+  visitAddressLength: `Please keep the address to ${VISIT_ADDRESS_MAX_LENGTH} characters or fewer.`,
+};

@@ -13,7 +13,7 @@ import { VisitRoom } from './visit-room';
 const LABEL = 'text-[16px] leading-6 font-medium text-[#1C1A17]';
 
 export function VisitDetails({ visit, next, today }: { visit: Booking; next: boolean; today: string }) {
-  const { date, time, status, quoteStatus, customerNote, rooms } = visit;
+  const { date, time, status, quoteStatus, customerNote, businessName, visitAddress, rooms } = visit;
   const upcoming = isUpcoming(visit, today);
 
   return (
@@ -48,6 +48,15 @@ export function VisitDetails({ visit, next, today }: { visit: Booking; next: boo
               {rooms.map((room, i) => <VisitRoom key={i} room={room} />)}
             </dd>
           </div>
+          {visitAddress && (
+            <div className='min-w-0'>
+              <dt className={LABEL}>{COPY.address}</dt>
+              <dd className='mt-3 max-w-[60ch] text-[17px] leading-relaxed wrap-anywhere text-[#5F594F]'>
+                {businessName && <span className='block text-[#1C1A17]'>{businessName}</span>}
+                <span className='block'>{visitAddress}</span>
+              </dd>
+            </div>
+          )}
           {customerNote && (
             <div className='min-w-0'>
               <dt className={LABEL}>{COPY.note}</dt>

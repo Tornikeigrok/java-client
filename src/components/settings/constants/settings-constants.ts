@@ -11,7 +11,7 @@ export const SETTINGS_ROWS = {
   profile: { title: 'Profile', description: 'How your organizer knows you.' },
   points: { title: 'Points', description: 'Every visit counts toward a free one.' },
   verification: { title: 'Email verification', description: 'Needed before you book a visit.' },
-  address: { title: 'Address', description: 'Where your organizer visits.' },
+  address: { title: 'Address', description: 'Your home or workplace, wherever we’ll visit.' },
   feedback: { title: 'Review', description: 'Tell us how we’re doing.' },
   session: { title: 'Session', description: 'Where you’re signed in.' },
   stripe_portal: { title: 'Billing', description: 'Your payments and receipts.' },
@@ -29,10 +29,10 @@ export const POINTS_COPY = {
   unit: 'points',
   progress: 'Points toward a free visit',
   free: 'Your next visit is free.',
-  almost: 'One more visit, and the next is free.',
-  left: (visits: number) => `${visits} visits to go until a free one.`,
-  rules: (perVisit: number, goal: number) =>
-    `You earn ${perVisit} points for every visit. We add them once our team has been to your home and finished organizing. Reach ${goal} points, and your next visit is free.`,
+  almost: 'One more home visit, and the next is free.',
+  left: (visits: number) => `${visits} home visits to go until a free one.`,
+  rules: (perVisit: number, perWorkplaceVisit: number, goal: number) =>
+    `You earn ${perVisit} points for every home visit and ${perWorkplaceVisit} for every workplace visit. We add them once our team has visited and finished organizing. Reach ${goal} points, and your next visit is free.`,
   loading: 'Getting your points…',
   error: 'We couldn’t load your points.',
   retry: 'Try again',

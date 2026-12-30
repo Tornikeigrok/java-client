@@ -3,12 +3,16 @@ import { toast } from 'sonner';
 import type { QuoteStatus } from '@/components/quotes/hooks/use-quote';
 import { apiRequest, type ApiError } from '@/lib/utils/api-request';
 import { REQUEST_SENT_TOAST } from '../constants/dashboard-photos-constants';
+import type { Place } from '../constants/dashboard-room-selection-constants';
 
 interface BookVisitBody {
     date: string;
     time: string;
     rooms: RoomsBody[];
     customerNote: string;
+    place: Place;
+    businessName?: string;
+    visitAddress?: string;
 }
 
 interface RoomsBody {
@@ -25,6 +29,9 @@ function Body(data: BookVisitBody) {
       room.images.forEach((image) => formData.append(`rooms[${i}].images`, image));
     });
     formData.append('customerNote', data.customerNote);
+    formData.append('place', data.place);
+    if (data.businessName) formData.append('businessName', data.businessName);
+    if (data.visitAddress) formData.append('visitAddress', data.visitAddress);
 
     return formData;
 }
@@ -58,6 +65,8 @@ export interface Booking {
   /** Missing until a quote is sent. */
   quoteStatus?: QuoteStatus | null;
   customerNote: string | null;
+  businessName?: string | null;
+  visitAddress?: string | null;
   reschedulesLeft?: number;
   rooms: BookingRoom[];
 }

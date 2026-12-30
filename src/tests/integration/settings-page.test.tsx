@@ -17,7 +17,7 @@ const renderApp = (validate: Reply) => {
         '/api/auth/validate': validate,
         [FEEDBACK_ENDPOINT]: [201],
         [LOGOUT_ENDPOINT]: [200, {}],
-        [POINTS_ENDPOINT]: [200, { points: 200, pointsPerVisit: 100, freeVisitAt: 500 }],
+        [POINTS_ENDPOINT]: [200, { points: 200, pointsPerVisit: 100, pointsPerWorkplaceVisit: 75, freeVisitAt: 500 }],
     });
     renderWithProviders(
         <Routes>
