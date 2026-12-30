@@ -503,7 +503,7 @@ describe('Photos: a workplace', () => {
         expect(within(roomItem('Reception')).getByText('Front desk, waiting area')).toBeInTheDocument();
     });
 
-    it('sends how many in the room name, and the business and address in the note', async () => {
+    it('sends how many in the room name, and the workplace in fields of its own', async () => {
         await renderLoaded(WORKPLACE);
         await addPhotos('Private offices', 'p1.jpg');
         await addPhotos('Reception', 'r1.jpg');
@@ -514,7 +514,9 @@ describe('Photos: a workplace', () => {
         expect(form.get('rooms[0].name')).toBe('Private offices × 6');
         expect((form.get('rooms[0].images') as File).name).toBe('p1.jpg');
         expect(form.get('rooms[1].name')).toBe('Reception');
-        expect(String(form.get('customerNote')).replace(/\r\n/g, '\n'))
-            .toBe('Workplace: Maple Dental\nVisit address: 40 Oak Ave, New York, NY 10001\n\nAsk for Sam');
+        expect(form.get('place')).toBe('WORKPLACE');
+        expect(form.get('businessName')).toBe('Maple Dental');
+        expect(form.get('visitAddress')).toBe('40 Oak Ave, New York, NY 10001');
+        expect(form.get('customerNote')).toBe('Ask for Sam');
     });
 });
