@@ -7,6 +7,7 @@ import {
   WORKPLACES_CTA,
   WORKPLACES_DIRECTORY_LABEL,
   WORKPLACES_HEADING,
+  WORKPLACES_MORE,
   WORKPLACES_NOTE,
 } from './constants/landing-workplaces-constants';
 import { ArrowPillLink } from './utils/arrow-pill-link';
@@ -65,7 +66,13 @@ export function Workplaces() {
               <DirectoryRow key={place.name} {...place} floor={WORKPLACES.length - i} />
             ))}
           </ul>
-          <m.p variants={FADE_UP} className='mt-5 text-[14px] text-[#4A463F]'>{WORKPLACES_NOTE}</m.p>
+          <m.div variants={FADE_UP} className='mt-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-4'>
+            <p className='text-[14px] text-[#4A463F]'>{WORKPLACES_NOTE}</p>
+            <Link to={WORKPLACES_MORE.to} className='group inline-flex items-center gap-1.5 border-b border-[#1C1A17]/40 pb-0.5 text-[15px] text-[#1C1A17] transition-colors hover:border-[#1C1A17]'>
+              {WORKPLACES_MORE.label}
+              <ArrowIcon />
+            </Link>
+          </m.div>
         </m.div>
       </div>
     </section>
