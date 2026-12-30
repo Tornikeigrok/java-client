@@ -70,9 +70,9 @@ describe('page metadata: regressions', () => {
         expect(description!.length).toBeLessThanOrEqual(160);
     });
 
-    it('mentions workplaces next to homes on the home, terms and privacy pages', () => {
+    it('mentions workplaces next to homes on the home, contact, terms and privacy pages', () => {
         expect(home.description).toMatch(/home and office/i);
-        for (const { description } of [PAGE_META.terms, PAGE_META.privacy]) expect(description).toContain('home or workplace');
+        for (const { description } of [PAGE_META.contact, PAGE_META.terms, PAGE_META.privacy]) expect(description).toContain('home or workplace');
     });
 
     it('covers every page in the sitemap besides home', () => {
