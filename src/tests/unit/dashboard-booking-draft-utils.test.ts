@@ -1,24 +1,21 @@
 import {
-    BUSINESS_NAME_MAX_LENGTH,
     MAX_SPACE_COUNT,
-    NOTES_MAX_LENGTH,
     OTHER_ROOM,
     ROOM_ERRORS,
     VISIT_ADDRESS_MAX_LENGTH,
     WORKPLACE_ERRORS,
-    WORKPLACE_NOTES_MAX_LENGTH,
 } from '@/components/dashboard/constants/dashboard-room-selection-constants';
 import {
     countField,
     draftFromForm,
     placeOf,
     readDraft,
-    requestNote,
     requestRoomName,
     roomNames,
     roomSelectionErrors,
     spaceCount,
 } from '@/components/dashboard/utils/dashboard-booking-draft-utils';
+import { PO_BOX_ERROR } from '@/lib/utils/input-validation';
 
 const EMPTY = { rooms: [], otherRoom: '', customerNote: '' };
 const draft = { rooms: ['Kitchen'], otherRoom: '', customerNote: 'Ring twice' };
@@ -150,6 +147,9 @@ describe('roomSelectionErrors', () => {
         '40 Oak Ave, Suite 4, New York, NY 10001-1234',
         '40 Oak Ave, New York, NY,10001',
         '  40 Oak Ave, New York, NY 10001  ',
+        '40 Oak Ave,\u00A0New York, NY\u00A010001',
+        '40 O’Farrell St, New York, NY 10001',
+        '12 PO Boxwood Ln, New York, NY 10001',
     ])('accepts the address "%s"', (visitAddress) => {
         expect(roomSelectionErrors({ ...workplace, visitAddress })).toEqual({});
     });
@@ -159,18 +159,27 @@ describe('roomSelectionErrors', () => {
         ['no street number', 'Oak Ave, New York, NY 10001'],
         ['only a ZIP code', '10001'],
         ['a ZIP code that is too long', '40 Oak Ave, New York, NY 100011'],
+        ['a ZIP code that does not exist', '40 Oak Ave, New York, NY 00000'],
+        ['a ZIP+4 code that does not exist', '40 Oak Ave, New York, NY 00000-1234'],
     ])('refuses an address with %s', (_, visitAddress) => {
         expect(roomSelectionErrors({ ...workplace, visitAddress })).toEqual({ visitAddress: [WORKPLACE_ERRORS.visitAddress] });
     });
 
-    it('holds only a workplace to the shorter note', () => {
-        const customerNote = 'x'.repeat(WORKPLACE_NOTES_MAX_LENGTH + 1);
-        expect(roomSelectionErrors({ ...draft, customerNote })).toEqual({});
-        expect(roomSelectionErrors({ ...workplace, customerNote })).toEqual({ customerNote: [WORKPLACE_ERRORS.customerNote] });
+    it.each(['PO Box 12, New York, NY 10001', 'p.o. box 12, New York, NY 10001', '  Post  Office Box 12, New York, NY 10001'])(
+        'refuses the PO box "%s", and says why',
+        (visitAddress) => expect(roomSelectionErrors({ ...workplace, visitAddress })).toEqual({ visitAddress: [PO_BOX_ERROR] }),
+    );
+
+    it('holds the address to the limit of the API', () => {
+        const end = ' St, New York, NY 10001';
+        const addressOf = (length: number) => `1 ${'a'.repeat(length - end.length - 2)}${end}`;
+
+        expect(roomSelectionErrors({ ...workplace, visitAddress: addressOf(VISIT_ADDRESS_MAX_LENGTH) })).toEqual({});
+        expect(roomSelectionErrors({ ...workplace, visitAddress: addressOf(VISIT_ADDRESS_MAX_LENGTH + 1) }))
+            .toEqual({ visitAddress: [WORKPLACE_ERRORS.visitAddressLength] });
     });
 });
 
-// The API has no fields of its own for these yet, so they travel in the room name and the note.
 describe('what a request says', () => {
     it('adds how many to a room name only when there is more than one', () => {
         expect(requestRoomName(workplace, 'Private offices')).toBe('Private offices × 6');
@@ -181,29 +190,5 @@ describe('what a request says', () => {
     it('counts a space as one when nothing was said', () => {
         expect(spaceCount(draft, 'Kitchen')).toBe(1);
         expect(spaceCount(workplace, 'Mail room')).toBe(1);
-    });
-
-    it('leaves a home note exactly as written', () => {
-        expect(requestNote(draft)).toBe('Ring twice');
-        expect(requestNote(EMPTY)).toBe('');
-    });
-
-    it('puts the business and the address above a workplace note', () => {
-        expect(requestNote(workplace)).toBe('Workplace: Maple Dental\nVisit address: 40 Oak Ave, New York, NY 10001\n\nAsk for Sam');
-    });
-
-    it('trims the details, and adds no blank lines without a note', () => {
-        expect(requestNote({ ...workplace, businessName: ' Maple Dental ', visitAddress: ' 40 Oak Ave 10001 ', customerNote: ' ' }))
-            .toBe('Workplace: Maple Dental\nVisit address: 40 Oak Ave 10001');
-    });
-
-    it('always fits the note limit of the API, with every field full', () => {
-        const longest = requestNote({
-            ...workplace,
-            businessName: 'b'.repeat(BUSINESS_NAME_MAX_LENGTH),
-            visitAddress: 'a'.repeat(VISIT_ADDRESS_MAX_LENGTH),
-            customerNote: 'n'.repeat(WORKPLACE_NOTES_MAX_LENGTH),
-        });
-        expect(longest.length).toBeLessThanOrEqual(NOTES_MAX_LENGTH);
     });
 });
