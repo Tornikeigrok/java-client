@@ -7,6 +7,10 @@ export type PageMeta = { title: string; description: string };
 export const HOME_TITLE = `Home Organizer in North Bethesda & Bethesda, MD | ${BRAND_NAME}`;
 
 export const PAGE_META = {
+  'workplace-organizing': {
+    title: `Workplace Organizer in North Bethesda, MD | ${BRAND_NAME}`,
+    description: `Workplace organizing for offices, clinics, shops and schools in ${SERVICE_AREA}, MD. Send photos for a free quote within 48 hours.`,
+  },
   contact: {
     title: `Contact Us | ${BRAND_NAME} Home Organizing`,
     description: `Ask ${BRAND_NAME} about home organizing in ${SERVICE_AREA}, MD. Send a message and get a reply by email.`,
