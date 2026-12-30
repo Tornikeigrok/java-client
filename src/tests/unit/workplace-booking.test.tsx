@@ -18,9 +18,9 @@ import {
     VISIT_ADDRESS_MAX_LENGTH,
     WORKPLACE_COPY as COPY,
     WORKPLACE_ERRORS,
-    WORKPLACE_NOTES_MAX_LENGTH,
     WORKPLACE_SPACES,
 } from '@/components/dashboard/constants/dashboard-room-selection-constants';
+import { PO_BOX_ERROR } from '@/lib/utils/input-validation';
 import { testAddress } from '../utils/address';
 import { stubFetch } from '../utils/fetch';
 import { createTestClient, renderWithProviders } from '../utils/render';
@@ -167,14 +167,14 @@ describe('Workplace booking: details', () => {
     const user = { ...testUser, ...testAddress };
     const useSaved = () => screen.getByRole('button', { name: COPY.details.useSaved });
 
-    it('caps each field, and shortens the note to leave room for the details', async () => {
+    it('caps each field, and gives the note as much room as at home', async () => {
         renderPage();
         expect(note()).toHaveAttribute('maxlength', String(NOTES_MAX_LENGTH));
 
         await userEvent.click(place('Workplace'));
         expect(businessName()).toHaveAttribute('maxlength', String(BUSINESS_NAME_MAX_LENGTH));
         expect(visitAddress()).toHaveAttribute('maxlength', String(VISIT_ADDRESS_MAX_LENGTH));
-        expect(note()).toHaveAttribute('maxlength', String(WORKPLACE_NOTES_MAX_LENGTH));
+        expect(note()).toHaveAttribute('maxlength', String(NOTES_MAX_LENGTH));
     });
 
     it('fills in the saved address, which is accepted as it is', async () => {
@@ -189,6 +189,31 @@ describe('Workplace booking: details', () => {
         expect(visitAddress()).toHaveFocus();
         expect(visitAddress()).toBeValid();
 
+        await submit();
+        expect(currentLocation().to).toBe(`${PHOTOS_ROUTE}?slot=5`);
+    });
+
+    it('explains a saved address that is longer than a visit address can be', async () => {
+        await renderWorkplace({ ...user, street: `12 ${'a'.repeat(97)}`, city: 'b'.repeat(100) });
+        await userEvent.click(space('Reception'));
+        await userEvent.type(businessName(), 'Maple Dental');
+        await userEvent.click(useSaved());
+        await submit();
+
+        expect(currentLocation().to).toBe(`${BOOK_VISIT_ROUTE}?slot=5`);
+        expect(visitAddress()).toHaveAccessibleDescription(WORKPLACE_ERRORS.visitAddressLength);
+    });
+
+    it('stops a PO box before the photos, and moves on once it is a street address', async () => {
+        renderPage({ ...DRAFT, visitAddress: 'PO Box 12, New York, NY 10001' });
+        await submit();
+
+        expect(currentLocation().to).toBe(`${BOOK_VISIT_ROUTE}?slot=5`);
+        expect(visitAddress()).toHaveFocus();
+        expect(visitAddress()).toHaveAccessibleDescription(PO_BOX_ERROR);
+
+        await userEvent.clear(visitAddress());
+        await userEvent.type(visitAddress(), ADDRESS);
         await submit();
         expect(currentLocation().to).toBe(`${PHOTOS_ROUTE}?slot=5`);
     });
@@ -277,14 +302,12 @@ describe('Workplace booking: regressions', () => {
         }));
     });
 
-    it('explains a long home note that no longer fits next to the workplace details', async () => {
-        renderPage({ ...DRAFT, customerNote: 'x'.repeat(WORKPLACE_NOTES_MAX_LENGTH + 1) });
+    it('takes a home note of full length along to a workplace', async () => {
+        renderPage({ ...DRAFT, customerNote: 'x'.repeat(NOTES_MAX_LENGTH) });
         await submit();
 
-        expect(currentLocation().to).toBe(`${BOOK_VISIT_ROUTE}?slot=5`);
-        expect(note()).toBeInvalid();
-        expect(note()).toHaveFocus();
-        expect(screen.getByText(WORKPLACE_ERRORS.customerNote)).toBeInTheDocument();
+        expect(currentLocation().to).toBe(`${PHOTOS_ROUTE}?slot=5`);
+        expect(currentLocation().state.customerNote).toHaveLength(NOTES_MAX_LENGTH);
     });
 
     it('keeps the counter buttons from submitting the form', async () => {
