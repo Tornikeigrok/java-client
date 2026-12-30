@@ -4,6 +4,7 @@ import { CONTACT_META } from '@/components/contact/constants/contact-constants';
 import { FAQS } from '@/components/landing/constants/landing-body-constants';
 import { FOOTER_TAGLINE } from '@/components/landing/constants/landing-footer-constants';
 import { HERO_EYEBROW, HERO_SUBTEXT } from '@/components/landing/constants/landing-hero-constants';
+import { WORKPLACE_META } from '@/components/workplace/constants/workplace-constants';
 import { PRIVACY } from '@/components/legal/constants/privacy-constants';
 import { TERMS } from '@/components/legal/constants/terms-constants';
 import { HOME_TITLE, PAGE_META } from '@/constants/page-meta';
@@ -82,6 +83,7 @@ describe('page metadata: regressions', () => {
     it('shows the same metadata once the app has loaded', () => {
         expect(HOME_TITLE).toBe(home.title);
         expect(CONTACT_META).toEqual(PAGE_META.contact);
+        expect(WORKPLACE_META).toEqual(PAGE_META['workplace-organizing']);
         expect(TERMS.meta).toEqual(PAGE_META.terms);
         expect(PRIVACY.meta).toEqual(PAGE_META.privacy);
     });
@@ -100,6 +102,7 @@ describe('service area copy', () => {
         'the footer': FOOTER_TAGLINE,
         'the FAQ': areaAnswer,
         'the contact description': PAGE_META.contact.description,
+        'the workplace description': PAGE_META['workplace-organizing'].description,
     }))('%s lists the service area', (_, text) => {
         expect(text).toContain(SERVICE_AREA);
     });
@@ -113,6 +116,11 @@ describe('service area copy', () => {
         expect(home.title).toContain(HOME_BASE);
         expect(home.ogTitle).toBe(home.title);
         expect(HERO_EYEBROW).toContain(HOME_BASE);
+    });
+
+    it('targets workplace searches on the workplace page and home searches on the homepage', () => {
+        expect(PAGE_META['workplace-organizing'].title).toMatch(/^Workplace Organizer in North Bethesda/);
+        expect(home.title).toMatch(/^Home Organizer in North Bethesda/);
     });
 
     it('offers places further out only on request', () => {

@@ -18,6 +18,7 @@ import * as hero from '@/components/landing/constants/landing-hero-constants';
 import * as workplaces from '@/components/landing/constants/landing-workplaces-constants';
 import * as pricing from '@/components/landing/constants/landing-pricing-constants';
 import * as quotes from '@/components/quotes/constants/quotes-constants';
+import * as workplace from '@/components/workplace/constants/workplace-constants';
 import { PRIVACY } from '@/components/legal/constants/privacy-constants';
 import { TERMS } from '@/components/legal/constants/terms-constants';
 import * as address from '@/components/settings/constants/address-constants';
@@ -27,7 +28,7 @@ import { DEPOSIT } from '@/constants/deposit';
 
 // Dwellody is home organizing only. Guards against cleaning / moving copy creeping back into any user-facing text.
 describe('site copy', () => {
-    const modules = { address, auth, contact, dashboardAddress, dashboardAllBookings, dashboardCalendar, dashboardFeedback, dashboardHeader, dashboardPhotos, dashboardRoomSelection, dashboardVisitCard, dashboardWelcome, body, day, footer, header, hero, quoteReview, quotes, settings, visits, workplaces };
+    const modules = { address, auth, contact, dashboardAddress, dashboardAllBookings, dashboardCalendar, dashboardFeedback, dashboardHeader, dashboardPhotos, dashboardRoomSelection, dashboardVisitCard, dashboardWelcome, body, day, footer, header, hero, quoteReview, quotes, settings, visits, workplace, workplaces };
 
     it.each(Object.entries(modules))('%s copy is organizing only', (_, mod) => {
         const text = JSON.stringify(mod);
@@ -60,6 +61,7 @@ describe('donation copy', () => {
 describe('deposit copy', () => {
     const places = {
         'the hero': hero.HERO_PERKS,
+        'the workplace page steps': workplace.WORKPLACE_STEPS,
         'the pricing notes': body.PRICING_EXTRAS,
         'the first step': body.STEPS[0],
         'the FAQ': body.FAQS,
@@ -131,9 +133,11 @@ describe('workplace copy', () => {
     it.each([
         ['the landing section', workplaces.WORKPLACES_NOTE],
         ['the FAQ', JSON.stringify(body.FAQS)],
+        ['the workplace page places', JSON.stringify(workplace.WORKPLACE_PLACES)],
+        ['the workplace page FAQ', JSON.stringify(workplace.WORKPLACE_FAQS)],
         ['the booking page', dashboardRoomSelection.WORKPLACE_COPY.clinical],
     ])('limits healthcare to non-clinical spaces in %s', (_, text) => {
-        expect(text).toMatch(/non-clinical/);
+        expect(text).toMatch(/non-clinical/i);
     });
 
     it('covers workplaces in the terms: who may book, and what is left out', () => {

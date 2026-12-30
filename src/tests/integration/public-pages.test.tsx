@@ -7,6 +7,7 @@ import { LOGIN_RIGHT, SIGN_IN_META } from '@/components/auth/constants/auth-cons
 import { FOOTER_LEGAL_LINKS } from '@/components/landing/constants/landing-footer-constants';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
 import { HERO_CTA } from '@/components/landing/constants/landing-hero-constants';
+import { WORKPLACES_CTA, WORKPLACES_MORE } from '@/components/landing/constants/landing-workplaces-constants';
 import { LEGAL_COPY } from '@/components/legal/constants/legal-constants';
 import { PAGE_META } from '@/constants/page-meta';
 import { withPageMeta } from '@/lib/utils/page-html';
@@ -14,7 +15,7 @@ import { stubFetch } from '../utils/fetch';
 import { renderWithProviders } from '../utils/render';
 import { setMobile } from '../utils/viewport';
 
-const PUBLIC_ROUTES = ['/', '/signin', '/terms', '/privacy', '/contact'];
+const PUBLIC_ROUTES = ['/', '/signin', '/terms', '/privacy', '/contact', '/workplace-organizing'];
 
 const renderApp = (route: string) => renderWithProviders(<Suspense fallback={null}><App /></Suspense>, { route });
 const pageHeading = (name: RegExp) => screen.findByRole('heading', { level: 1, name });
@@ -24,6 +25,7 @@ beforeAll(async () => {
     await Promise.all([
         import('@/components/auth/login'),
         import('@/components/contact/contact'),
+        import('@/components/workplace/workplace-page'),
         import('@/pages/terms-page'),
         import('@/pages/privacy-page'),
     ]);
@@ -63,6 +65,31 @@ describe('Legal pages', () => {
 
         await userEvent.click(screen.getByRole('link', { name: `${BRAND_NAME} home` }));
         expect(await pageHeading(/make room.*for living/i)).toBeInTheDocument();
+    });
+});
+
+describe('Workplace page', () => {
+    const workplacePage = () => pageHeading(/workplace organizing/i);
+
+    it('opens without signing in or calling the server', async () => {
+        const fetchMock = stubFetch({});
+        renderApp('/workplace-organizing');
+
+        expect(await workplacePage()).toBeInTheDocument();
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it.each(['Workplace organizing', WORKPLACES_MORE.label])('opens from the homepage link "%s"', async (name) => {
+        renderApp('/');
+        await userEvent.click(await screen.findByRole('link', { name }));
+        expect(await workplacePage()).toBeInTheDocument();
+    });
+
+    it('takes a signed-out visitor from the quote button to sign in', async () => {
+        renderApp('/workplace-organizing');
+        await workplacePage();
+        await userEvent.click(screen.getAllByRole('link', { name: WORKPLACES_CTA.label })[0]);
+        expect(await signInPage()).toBeInTheDocument();
     });
 });
 
