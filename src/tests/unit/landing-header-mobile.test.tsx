@@ -121,6 +121,27 @@ describe('LandingHeader (mobile): going to a section', () => {
         expect(window.location.hash).toBe(href);
     });
 
+    it('adds one step to the history, so Back returns to where the visitor was', async () => {
+        const before = window.history.length;
+
+        for (let pick = 0; pick < 2; pick++) {
+            const { user, menu } = await openMenu();
+            await user.click(menu.getByRole('menuitem', { name: navLinks[0].label }));
+            await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(pick + 1));
+            expect(window.history.length).toBe(before + 1);
+        }
+    });
+
+    it('moves focus to the section without scrolling, so Tab continues from there', async () => {
+        const focusTarget = vi.spyOn(targets[1], 'focus');
+        const { user, menu } = await openMenu();
+
+        await user.click(menu.getByRole('menuitem', { name: navLinks[1].label }));
+
+        await waitFor(() => expect(targets[1]).toHaveFocus());
+        expect(focusTarget).toHaveBeenCalledWith({ preventScroll: true });
+    });
+
     it('waits for the menu to close, and does not focus the menu button, which cancels the scroll on iPhones', async () => {
         const { user, trigger, menu } = await openMenu();
         const focusTrigger = vi.spyOn(trigger, 'focus');
