@@ -1,12 +1,15 @@
 import { Suspense } from 'react';
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import indexHtml from '../../../index.html?raw';
 import App from '@/App';
-import { LOGIN_RIGHT } from '@/components/auth/constants/auth-constants';
+import { LOGIN_RIGHT, SIGN_IN_META } from '@/components/auth/constants/auth-constants';
 import { FOOTER_LEGAL_LINKS } from '@/components/landing/constants/landing-footer-constants';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
 import { HERO_CTA } from '@/components/landing/constants/landing-hero-constants';
 import { LEGAL_COPY } from '@/components/legal/constants/legal-constants';
+import { PAGE_META } from '@/constants/page-meta';
+import { withPageMeta } from '@/lib/utils/page-html';
 import { stubFetch } from '../utils/fetch';
 import { renderWithProviders } from '../utils/render';
 import { setMobile } from '../utils/viewport';
@@ -20,6 +23,7 @@ const signInPage = () => pageHeading(/^sign in\.?$/i);
 beforeAll(async () => {
     await Promise.all([
         import('@/components/auth/login'),
+        import('@/components/contact/contact'),
         import('@/pages/terms-page'),
         import('@/pages/privacy-page'),
     ]);
@@ -91,5 +95,41 @@ describe('Landing page: regressions', () => {
 
         expect(await signInPage()).toBeInTheDocument();
         expect(screen.getByRole('button', { name: LOGIN_RIGHT.submit })).toBeInTheDocument();
+    });
+});
+
+describe('Tab title after entering on another page', () => {
+    const titleIn = (html: string) => new DOMParser().parseFromString(html, 'text/html').title;
+    const pages = Object.entries(PAGE_META);
+    let servedTitle: HTMLTitleElement;
+
+    const enterOn = async (page: string, meta: (typeof pages)[number][1]) => {
+        servedTitle.textContent = titleIn(withPageMeta(indexHtml, meta));
+        renderApp(`/${page}`);
+        await screen.findByRole('link', { name: `${BRAND_NAME} home` });
+        await waitFor(() => expect(document.title).toBe(meta.title));
+    };
+
+    beforeEach(() => {
+        servedTitle = document.createElement('title');
+        document.head.append(servedTitle);
+    });
+
+    afterEach(() => servedTitle.remove());
+
+    it.each(pages)('is the homepage title after going home from %s', async (page, meta) => {
+        await enterOn(page, meta);
+        await userEvent.click(screen.getByRole('link', { name: `${BRAND_NAME} home` }));
+        await pageHeading(/make room.*for living/i);
+
+        await waitFor(() => expect(document.title).toBe(titleIn(indexHtml)));
+    });
+
+    it.each(pages)('is the sign-in title after going to sign in from %s', async (page, meta) => {
+        await enterOn(page, meta);
+        await userEvent.click(screen.getAllByRole('link', { name: LEGAL_COPY.book })[0]);
+        await signInPage();
+
+        await waitFor(() => expect(document.title).toBe(SIGN_IN_META.title));
     });
 });

@@ -6,7 +6,7 @@ import { FOOTER_TAGLINE } from '@/components/landing/constants/landing-footer-co
 import { HERO_EYEBROW, HERO_SUBTEXT } from '@/components/landing/constants/landing-hero-constants';
 import { PRIVACY } from '@/components/legal/constants/privacy-constants';
 import { TERMS } from '@/components/legal/constants/terms-constants';
-import { PAGE_META } from '@/constants/page-meta';
+import { HOME_TITLE, PAGE_META } from '@/constants/page-meta';
 import { HOME_BASE, SERVICE_AREA } from '@/constants/service-area';
 import { withPageMeta } from '@/lib/utils/page-html';
 
@@ -75,6 +75,7 @@ describe('page metadata: regressions', () => {
     });
 
     it('shows the same metadata once the app has loaded', () => {
+        expect(HOME_TITLE).toBe(home.title);
         expect(CONTACT_META).toEqual(PAGE_META.contact);
         expect(TERMS.meta).toEqual(PAGE_META.terms);
         expect(PRIVACY.meta).toEqual(PAGE_META.privacy);

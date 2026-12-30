@@ -4,6 +4,8 @@ import { SERVICE_AREA } from './service-area.ts';
 
 export type PageMeta = { title: string; description: string };
 
+export const HOME_TITLE = `Home Organizer in North Bethesda & Bethesda, MD | ${BRAND_NAME}`;
+
 export const PAGE_META = {
   contact: {
     title: `Contact Us | ${BRAND_NAME} Home Organizing`,
