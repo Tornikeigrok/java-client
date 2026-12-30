@@ -1,0 +1,20 @@
+import { BRAND_NAME } from '../components/landing/constants/landing-header-constants.ts';
+import { DEPOSIT } from './deposit.ts';
+import { SERVICE_AREA } from './service-area.ts';
+
+export type PageMeta = { title: string; description: string };
+
+export const PAGE_META = {
+  contact: {
+    title: `Contact Us | ${BRAND_NAME} Home Organizing`,
+    description: `Ask ${BRAND_NAME} about home organizing in ${SERVICE_AREA}, MD. Send a message and get a reply by email.`,
+  },
+  terms: {
+    title: `Terms of Service | ${BRAND_NAME}`,
+    description: `The terms for booking a home organizing visit with ${BRAND_NAME}: prices, quotes, the ${DEPOSIT} deposit, cancellations and your belongings.`,
+  },
+  privacy: {
+    title: `Privacy Policy | ${BRAND_NAME}`,
+    description: `What ${BRAND_NAME} collects when you book a home organizing visit, how we use your details and room photos, and the choices you have.`,
+  },
+} satisfies Record<string, PageMeta>;
