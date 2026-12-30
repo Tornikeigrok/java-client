@@ -1,11 +1,8 @@
 import { Link } from 'react-router';
 import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
-import { FOOTER_LEGAL_LINKS } from '@/components/landing/constants/landing-footer-constants';
-import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
+import { SiteFooter } from './components/site-footer';
 import { SiteHeader } from './components/site-header';
-import { LEGAL_COPY, LEGAL_UPDATED, type LegalBlock, type LegalDocument } from './constants/legal-constants';
-
-const FOCUS = 'rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#5E6E4F]';
+import { LEGAL_COPY, LEGAL_FOCUS, LEGAL_UPDATED, type LegalBlock, type LegalDocument } from './constants/legal-constants';
 
 function Block({ block }: { block: LegalBlock }) {
   if (typeof block === 'string') return <p>{block}</p>;
@@ -61,7 +58,7 @@ export function LegalPage({ document }: { document: LegalDocument }) {
             <ol className='mt-4 flex flex-col gap-2.5 p-1 text-[15px] text-[#4A463F]'>
               {sections.map((section) => (
                 <li key={section.id}>
-                  <a href={`#${section.id}`} className={`transition-colors hover:text-[#1C1A17] hover:underline hover:underline-offset-4 ${FOCUS}`}>
+                  <a href={`#${section.id}`} className={`transition-colors hover:text-[#1C1A17] hover:underline hover:underline-offset-4 ${LEGAL_FOCUS}`}>
                     {section.title}
                   </a>
                 </li>
@@ -86,7 +83,7 @@ export function LegalPage({ document }: { document: LegalDocument }) {
             <div className='rounded-[28px] bg-[#F1ECE3] p-6 sm:p-10'>
               <p className='font-serif text-[34px] leading-none tracking-[-0.015em]'>{LEGAL_COPY.question}</p>
               <p className='mt-3 text-[16px] text-[#2E2B26]'>{LEGAL_COPY.answer}</p>
-              <Link to={CONTACT_ROUTE} className={`mt-6 inline-block border-b border-[#1C1A17]/40 pb-0.5 text-[17px] font-medium transition-colors hover:border-[#1C1A17] ${FOCUS}`}>
+              <Link to={CONTACT_ROUTE} className={`mt-6 inline-block border-b border-[#1C1A17]/40 pb-0.5 text-[17px] font-medium transition-colors hover:border-[#1C1A17] ${LEGAL_FOCUS}`}>
                 {LEGAL_COPY.contact}
               </Link>
             </div>
@@ -94,18 +91,7 @@ export function LegalPage({ document }: { document: LegalDocument }) {
         </div>
       </main>
 
-      <footer className='mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 border-t border-[#1C1A17]/12 px-6 py-8 text-[14px] text-[#5F594F] lg:px-10'>
-        <p>
-          © {new Date().getFullYear()} {BRAND_NAME}. All rights reserved.
-        </p>
-        <nav aria-label={LEGAL_COPY.legalNav} className='flex gap-6'>
-          {FOOTER_LEGAL_LINKS.map((link) => (
-            <Link key={link.to} to={link.to} className={`hover:text-[#1C1A17] hover:underline hover:underline-offset-4 ${FOCUS}`}>
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
