@@ -4,7 +4,7 @@ import { BRAND_NAME } from '@/components/landing/constants/landing-header-consta
 import { LEGAL_COPY, LEGAL_FOCUS } from '../constants/legal-constants';
 
 export const SiteFooter = () => (
-  <footer className='mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 border-t border-[#1C1A17]/12 px-6 py-8 text-[14px] text-[#5F594F] lg:px-10'>
+  <footer className='mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 border-t border-[#1C1A17]/12 px-6 py-8 text-[14px] text-[#5F594F] lg:px-10'>
     <p>
       © {new Date().getFullYear()} {BRAND_NAME}. All rights reserved.
     </p>
