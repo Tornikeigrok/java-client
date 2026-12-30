@@ -26,6 +26,7 @@ import { HowItWorks } from './how-it-works';
 import { RoomChecklist } from './room-checklist';
 import { ServicesMobile } from './services-mobile';
 import { ThingsYouSay } from './things-you-say';
+import { Workplaces } from './workplaces';
 import { ArrowIcon, CheckIcon } from './utils/icons';
 
 const loadMotionFeatures = () => import('./utils/motion-features').then((mod) => mod.default);
@@ -339,6 +340,7 @@ export const LandingBody = () => {
         <BeforeAfter />
         <HowItWorks />
         <RoomChecklist />
+        <Workplaces />
         <ThingsYouSay />
         <div className='relative z-10'>
           <Reviews />
