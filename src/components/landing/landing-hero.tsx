@@ -11,6 +11,7 @@ import {
   HERO_CTA,
   HERO_DETAILS_IN_MS,
   HERO_DUST,
+  HERO_EYEBROW,
   HERO_FIRE,
   HERO_HOUSE,
   HERO_LAND_AFTER_MS,
@@ -360,6 +361,7 @@ export const LandingHero = () => {
               className='text-[56px] leading-[0.92] font-medium tracking-[-0.045em] text-[#1C1A17] sm:text-[80px] lg:text-[104px] motion-safe:animate-item-in'
               style={enter(0)}
             >
+              <span className='mb-5 block text-[13px] leading-normal font-semibold tracking-[0.12em] text-[#5E6E4F] uppercase'>{HERO_EYEBROW}</span>{' '}
               Make room
               <br />
               for living.
