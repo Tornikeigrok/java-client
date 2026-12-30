@@ -1,20 +1,43 @@
+import { useRef, useState, type MouseEvent } from "react";
+import * as Menu from "@radix-ui/react-dropdown-menu";
 import { Link } from "react-router";
-import { BRAND_NAME, MENU_ITEM_STAGGER_MS, navLinks } from "./constants/landing-header-constants";
+import { BRAND_NAME, MENU_ITEM_DELAY_MS, MENU_ITEM_STAGGER_MS, navLinks } from "./constants/landing-header-constants";
 import type { LandingHeaderProps } from "./landing-header";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/ui/radix-dropdown";
 
-const stagger = (i: number) => ({ animationDelay: `${i * MENU_ITEM_STAGGER_MS}ms` });
+const stagger = (i: number) => ({ animationDelay: `${MENU_ITEM_DELAY_MS + i * MENU_ITEM_STAGGER_MS}ms` });
+
+const ACTION = 'flex h-13 cursor-pointer items-center justify-center rounded-full text-[15px] font-medium outline-none transition-[background-color,scale] duration-300 active:scale-[0.97]';
 
 export const LandingHeaderMobile = ({ scrolled }: LandingHeaderProps) => {
+  const [open, setOpen] = useState(false);
+  const pickedHref = useRef<string | null>(null);
+
+  const pickSection = (e: MouseEvent, href: string) => {
+    e.preventDefault();
+    pickedHref.current = href;
+    setOpen(false);
+  };
+
+  const scrollToPicked = (e: Event) => {
+    const href = pickedHref.current;
+    if (!href) return;
+    e.preventDefault();
+    pickedHref.current = null;
+    if (window.location.hash !== href) window.history.pushState(window.history.state, '', href);
+    const target = document.getElementById(href.slice(1));
+    if (!target) return;
+    target.tabIndex = -1;
+    target.style.outline = 'none';
+    target.focus({ preventScroll: true });
+    target.scrollIntoView();
+  };
+
   return (
     <div className='sticky top-0 z-50'>
+      <div
+        className={`pointer-events-none fixed inset-0 -z-10 bg-[#1C1A17]/50 transition-opacity duration-300 ${open ? '' : 'opacity-0'}`}
+        aria-hidden='true'
+      />
       <div className='px-3 pt-3'>
         <header
           className={`flex h-14 items-center justify-between gap-3 rounded-full border bg-[#FDFCFA]/90 pr-1.5 pl-5 backdrop-blur-xl transition-shadow duration-500 ${
@@ -38,47 +61,51 @@ export const LandingHeaderMobile = ({ scrolled }: LandingHeaderProps) => {
               Book
             </Link>
 
-            <DropdownMenu>
+            <Menu.Root open={open} onOpenChange={setOpen}>
               {/* Two lines that fold into an X while the menu is open */}
-              <DropdownMenuTrigger
+              <Menu.Trigger
                 aria-label='Menu'
-                className='group relative grid size-11 place-items-center rounded-full text-[#1C1A17] transition-colors active:bg-[#EFEBE3] data-[state=open]:bg-[#EFEBE3]'
+                className='group relative grid size-11 place-items-center rounded-full text-[#1C1A17] outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-[#5E6E4F] active:bg-[#EFEBE3] data-[state=open]:bg-[#36412D] data-[state=open]:text-[#FBFAF7]'
               >
                 <span className='absolute h-[1.5px] w-5 rounded-full bg-current transition-transform duration-300 -translate-y-[4px] group-data-[state=open]:translate-y-0 group-data-[state=open]:rotate-45' />
                 <span className='absolute h-[1.5px] w-5 rounded-full bg-current transition-transform duration-300 translate-x-[3px] translate-y-[4px] scale-x-70 group-data-[state=open]:translate-x-0 group-data-[state=open]:translate-y-0 group-data-[state=open]:scale-x-100 group-data-[state=open]:-rotate-45' />
-              </DropdownMenuTrigger>
+              </Menu.Trigger>
 
-              <DropdownMenuContent className='w-[calc(100vw-24px)] max-w-sm'>
-                <DropdownMenuLabel>Explore</DropdownMenuLabel>
+              <Menu.Portal>
+                <Menu.Content
+                  align='end'
+                  sideOffset={14}
+                  collisionPadding={12}
+                  onCloseAutoFocus={scrollToPicked}
+                  className='z-50 max-h-(--radix-dropdown-menu-content-available-height) w-[calc(100vw-24px)] overflow-y-auto rounded-[28px] bg-[#36412D] p-3 text-[#FBFAF7] outline-none motion-safe:data-[state=open]:animate-panel-in motion-safe:data-[state=closed]:animate-menu-out'
+                >
+                  <Menu.Group className='divide-y divide-[#FBFAF7]/12 px-3 pt-1 pb-4 [&:has([data-highlighted])>a:not([data-highlighted])]:text-[#FBFAF7]/45'>
+                    {navLinks.map((link, i) => (
+                      <Menu.Item key={link.href} asChild>
+                        <a href={link.href} onClick={(e) => pickSection(e, link.href)} className='block cursor-pointer overflow-hidden py-3 outline-none transition-colors duration-300 select-none'>
+                          <span className='block text-[min(8.5vw,36px)] leading-[1.2] font-medium tracking-[-0.045em] motion-safe:animate-rise-in' style={stagger(i)}>
+                            {link.label}
+                          </span>
+                        </a>
+                      </Menu.Item>
+                    ))}
+                  </Menu.Group>
 
-                {navLinks.map((link, i) => (
-                  <DropdownMenuItem key={link.href} asChild className='group/item motion-safe:animate-item-in' style={stagger(i)}>
-                    <a href={link.href}>
-                      <span className='flex min-w-0 flex-1 flex-col gap-0.5'>
-                        <span className="font-serif text-[24px] leading-tight">{link.label}</span>
-                        <span className='text-[13px] text-[#7A7368]'>{link.description}</span>
-                      </span>
-                      <span className='grid size-8 shrink-0 place-items-center rounded-full border border-[#E6E1D8] text-[#5E6E4F] transition-all duration-300 group-data-highlighted/item:border-[#5E6E4F] group-data-highlighted/item:bg-[#5E6E4F] group-data-highlighted/item:text-[#FBFAF7]'>
-                        <svg viewBox='0 0 24 24' className='size-3.5 transition-transform duration-300 group-data-highlighted/item:-rotate-45' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-                          <path d='M5 12h14M13 6l6 6-6 6' />
-                        </svg>
-                      </span>
-                    </a>
-                  </DropdownMenuItem>
-                ))}
-
-                <DropdownMenuSeparator />
-
-                <div className='grid grid-cols-2 gap-2 p-1 motion-safe:animate-item-in' style={stagger(navLinks.length)}>
-                  <DropdownMenuItem asChild className='justify-center border border-[#E6E1D8] py-3 data-highlighted:bg-[#F1EDE5]'>
-                    <Link to='/signin'>Log in</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild className='justify-center bg-[#1C1A17] py-3 font-medium text-[#FBFAF7] data-highlighted:bg-[#2E2B26] data-highlighted:text-[#FBFAF7]'>
-                    <Link to='/signin'>Book a visit</Link>
-                  </DropdownMenuItem>
-                </div>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                  <div className='grid grid-cols-2 gap-2 motion-safe:animate-item-in' style={stagger(navLinks.length)}>
+                    <Menu.Item asChild>
+                      <Link to='/signin' className={`${ACTION} border border-[#FBFAF7]/25 data-highlighted:bg-[#FBFAF7]/10`}>
+                        Log in
+                      </Link>
+                    </Menu.Item>
+                    <Menu.Item asChild>
+                      <Link to='/signin' className={`${ACTION} bg-[#FBFAF7] text-[#1C1A17] data-highlighted:bg-[#DDE3D3]`}>
+                        Book a visit
+                      </Link>
+                    </Menu.Item>
+                  </div>
+                </Menu.Content>
+              </Menu.Portal>
+            </Menu.Root>
           </div>
         </header>
       </div>

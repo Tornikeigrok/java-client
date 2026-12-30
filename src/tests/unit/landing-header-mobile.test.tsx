@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { LandingHeader } from '@/components/landing/landing-header';
@@ -50,8 +50,7 @@ describe('LandingHeader (mobile)', () => {
 
         expect(trigger).toHaveAttribute('aria-expanded', 'true');
         for (const link of navLinks) {
-            // Each item's name includes its description, so match on the label at the start.
-            expect(menu.getByRole('menuitem', { name: new RegExp(`^${link.label}`) })).toHaveAttribute('href', link.href);
+            expect(menu.getByRole('menuitem', { name: link.label })).toHaveAttribute('href', link.href);
         }
     });
 
@@ -73,9 +72,99 @@ describe('LandingHeader (mobile)', () => {
     it('closes the menu after picking a link', async () => {
         const { user, menu } = await openMenu();
 
-        await user.click(menu.getByRole('menuitem', { name: new RegExp(`^${navLinks[0].label}`) }));
+        await user.click(menu.getByRole('menuitem', { name: navLinks[0].label }));
 
         expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    });
+
+    it('dims the page only while the menu is open', async () => {
+        const dim = document.querySelector('.fixed.inset-0')!;
+        expect(dim).toHaveClass('opacity-0');
+
+        const { user } = await openMenu();
+        expect(dim).not.toHaveClass('opacity-0');
+
+        await user.keyboard('{Escape}');
+        expect(dim).toHaveClass('opacity-0');
+    });
+});
+
+describe('LandingHeader (mobile): going to a section', () => {
+    const scrollIntoView = vi.fn();
+    let targets: HTMLElement[] = [];
+
+    beforeEach(() => {
+        setMobile(true);
+        Element.prototype.scrollIntoView = scrollIntoView;
+        targets = navLinks.map((link) => {
+            const target = document.createElement('section');
+            target.id = link.href.slice(1);
+            return document.body.appendChild(target);
+        });
+        renderHeader();
+    });
+
+    afterEach(() => {
+        targets.forEach((target) => target.remove());
+        scrollIntoView.mockReset();
+        Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+        window.history.replaceState(null, '', '/');
+    });
+
+    it.each(navLinks.map((link, i) => [link.label, link.href, i] as const))('scrolls to %s and puts it in the address', async (label, href, i) => {
+        const { user, menu } = await openMenu();
+
+        await user.click(menu.getByRole('menuitem', { name: label }));
+
+        await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
+        expect(scrollIntoView.mock.contexts).toEqual([targets[i]]);
+        expect(window.location.hash).toBe(href);
+    });
+
+    it('adds one step to the history, so Back returns to where the visitor was', async () => {
+        const before = window.history.length;
+
+        for (let pick = 0; pick < 2; pick++) {
+            const { user, menu } = await openMenu();
+            await user.click(menu.getByRole('menuitem', { name: navLinks[0].label }));
+            await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(pick + 1));
+            expect(window.history.length).toBe(before + 1);
+        }
+    });
+
+    it('moves focus to the section without scrolling, so Tab continues from there', async () => {
+        const focusTarget = vi.spyOn(targets[1], 'focus');
+        const { user, menu } = await openMenu();
+
+        await user.click(menu.getByRole('menuitem', { name: navLinks[1].label }));
+
+        await waitFor(() => expect(targets[1]).toHaveFocus());
+        expect(focusTarget).toHaveBeenCalledWith({ preventScroll: true });
+    });
+
+    it('waits for the menu to close, and does not focus the menu button, which cancels the scroll on iPhones', async () => {
+        const { user, trigger, menu } = await openMenu();
+        const focusTrigger = vi.spyOn(trigger, 'focus');
+        let menuWasOpen = true;
+        scrollIntoView.mockImplementation(() => {
+            menuWasOpen = document.querySelector('[role="menu"]') !== null;
+        });
+
+        await user.click(menu.getByRole('menuitem', { name: navLinks[0].label }));
+
+        await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
+        expect(menuWasOpen).toBe(false);
+        expect(focusTrigger).not.toHaveBeenCalled();
+    });
+
+    it('returns to the menu button without scrolling when closed with no pick', async () => {
+        const { user, trigger } = await openMenu();
+
+        await user.keyboard('{Escape}');
+
+        await waitFor(() => expect(trigger).toHaveFocus());
+        expect(scrollIntoView).not.toHaveBeenCalled();
+        expect(window.location.hash).toBe('');
     });
 });
 
