@@ -11,7 +11,7 @@ export const SETTINGS_ROWS = {
   profile: { title: 'Profile', description: 'How your organizer knows you.' },
   points: { title: 'Points', description: 'Every visit counts toward a free one.' },
   verification: { title: 'Email verification', description: 'Needed before you book a visit.' },
-  address: { title: 'Address', description: 'Where your organizer visits.' },
+  address: { title: 'Address', description: 'Your home or workplace, wherever we’ll visit.' },
   feedback: { title: 'Review', description: 'Tell us how we’re doing.' },
   session: { title: 'Session', description: 'Where you’re signed in.' },
   stripe_portal: { title: 'Billing', description: 'Your payments and receipts.' },
