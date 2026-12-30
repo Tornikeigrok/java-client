@@ -1,15 +1,30 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ROOMS, ROOMS_HEADING, ROOM_AUTOPLAY_MS } from '@/components/landing/constants/landing-body-constants';
 import { RoomChecklist } from '@/components/landing/room-checklist';
+import { setMobile } from '../utils/viewport';
+
+const view = vi.hoisted(() => ({ inView: true }));
+vi.mock('motion/react', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('motion/react')>()),
+    useInView: () => view.inView,
+}));
 
 const LAST = ROOMS.length - 1;
 const tab = (i: number) => screen.getByRole('tab', { name: ROOMS[i].name });
 const timer = () => screen.getByRole('tab', { selected: true }).querySelector<HTMLElement>('[style*="animation-duration"]')!;
 const finishTimer = () => fireEvent(timer(), new Event('webkitAnimationEnd', { bubbles: true }));
 
+let rerender: ReturnType<typeof render>['rerender'];
+
+const setInView = (inView: boolean) => {
+    view.inView = inView;
+    rerender(<RoomChecklist />);
+};
+
 beforeEach(() => {
-    render(<RoomChecklist />);
+    view.inView = true;
+    ({ rerender } = render(<RoomChecklist />));
 });
 
 describe('RoomChecklist: copy', () => {
@@ -49,6 +64,26 @@ describe('RoomChecklist: copy', () => {
 describe('RoomChecklist: autoplay', () => {
     it('gives each room the set time', () => {
         expect(timer().style.animationDuration).toBe(`${ROOM_AUTOPLAY_MS}ms`);
+    });
+
+    it('runs the timer only while the section is on screen', () => {
+        expect(timer()).toHaveClass('motion-safe:animate-progress');
+
+        setInView(false);
+        expect(timer()).not.toHaveClass('motion-safe:animate-progress');
+        expect(timer()).toHaveClass('scale-x-0');
+
+        setInView(true);
+        expect(timer()).toHaveClass('motion-safe:animate-progress');
+    });
+
+    it('pauses while keyboard focus is inside, but keeps going on hover', () => {
+        expect(timer()).toHaveClass('group-focus-within/rooms:[animation-play-state:paused]');
+        expect(timer().className).not.toContain('group-hover');
+
+        const group = timer().closest('[class~="group/rooms"]');
+        expect(group).toContainElement(screen.getByRole('tablist'));
+        expect(group).toContainElement(screen.getByRole('tabpanel'));
     });
 
     it('goes through the rooms in order and stays on the last one', () => {
@@ -92,6 +127,13 @@ describe('RoomChecklist: keyboard', () => {
 
         await user.keyboard('{ArrowLeft}{ArrowLeft}');
         expect(tab(LAST)).toHaveFocus();
+    });
+
+    it('announces the direction the rooms are laid out in', () => {
+        expect(screen.getByRole('tablist')).toHaveAttribute('aria-orientation', 'vertical');
+
+        act(() => setMobile(true));
+        expect(screen.getByRole('tablist')).toHaveAttribute('aria-orientation', 'horizontal');
     });
 
     it('ignores other keys', async () => {
