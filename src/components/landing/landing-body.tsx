@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { LazyMotion, MotionConfig, m, useInView } from 'motion/react';
 import { Link } from 'react-router';
+import { PHONE_BREAKPOINT } from '@/constants/breakpoints';
+import { useIsMobile } from '@/hooks/use-is-mobile';
 import {
   FAQS,
   FAQ_HEADING,
@@ -22,6 +24,7 @@ import { HERO_CTA } from './constants/landing-hero-constants';
 import { BeforeAfter } from './before-after';
 import { HowItWorks } from './how-it-works';
 import { RoomChecklist } from './room-checklist';
+import { ServicesMobile } from './services-mobile';
 import { ThingsYouSay } from './things-you-say';
 
 const loadMotionFeatures = () => import('./utils/motion-features').then((mod) => mod.default);
@@ -340,12 +343,14 @@ function Faq() {
 }
 
 export const LandingBody = () => {
+  const isPhone = useIsMobile(PHONE_BREAKPOINT);
+
   return (
     // LazyMotion + m: animation features load in a separate chunk after first paint.
     // reducedMotion='user': OS "reduce motion" keeps fades but drops movement.
     <LazyMotion features={loadMotionFeatures} strict>
       <MotionConfig reducedMotion='user'>
-        <Services />
+        {isPhone ? <ServicesMobile /> : <Services />}
         <BeforeAfter />
         <HowItWorks />
         <RoomChecklist />
