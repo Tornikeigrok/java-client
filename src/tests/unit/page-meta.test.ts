@@ -1,0 +1,120 @@
+import indexHtml from '../../../index.html?raw';
+import sitemap from '../../../public/sitemap.xml?raw';
+import { CONTACT_META } from '@/components/contact/constants/contact-constants';
+import { FAQS } from '@/components/landing/constants/landing-body-constants';
+import { FOOTER_TAGLINE } from '@/components/landing/constants/landing-footer-constants';
+import { HERO_EYEBROW, HERO_SUBTEXT } from '@/components/landing/constants/landing-hero-constants';
+import { PRIVACY } from '@/components/legal/constants/privacy-constants';
+import { TERMS } from '@/components/legal/constants/terms-constants';
+import { PAGE_META } from '@/constants/page-meta';
+import { HOME_BASE, SERVICE_AREA } from '@/constants/service-area';
+import { withPageMeta } from '@/lib/utils/page-html';
+
+const readMeta = (html: string) => {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const content = (selector: string) => doc.head.querySelector(selector)?.getAttribute('content');
+    return {
+        title: doc.title,
+        description: content('meta[name="description"]'),
+        ogTitle: content('meta[property="og:title"]'),
+        ogDescription: content('meta[property="og:description"]'),
+    };
+};
+
+const home = readMeta(indexHtml);
+const pages = Object.entries(PAGE_META);
+
+describe('withPageMeta', () => {
+    it.each(pages)('gives %s its own title and description, in search and in link previews', (_, meta) => {
+        expect(readMeta(withPageMeta(indexHtml, meta))).toEqual({
+            title: meta.title,
+            description: meta.description,
+            ogTitle: meta.title,
+            ogDescription: meta.description,
+        });
+    });
+
+    it('changes nothing else on the page', () => {
+        const [, meta] = pages[0];
+        const homeMeta = { title: home.title, description: home.description! };
+        expect(withPageMeta(withPageMeta(indexHtml, meta), homeMeta)).toBe(withPageMeta(indexHtml, homeMeta));
+        expect(withPageMeta(indexHtml, meta)).toContain('<div id="root"></div>');
+    });
+
+    it('keeps special characters as plain text', () => {
+        const meta = { title: 'A & B <script> $1 $&', description: 'Say "hello" & <b>go</b> $2' };
+        expect(readMeta(withPageMeta(indexHtml, meta))).toMatchObject(meta);
+    });
+
+    it.each([
+        ['title', /<title>[^<]*<\/title>/],
+        ['description', /<meta\s+name="description"[^>]*>/],
+        ['link preview title', /<meta\s+property="og:title"[^>]*>/],
+        ['link preview description', /<meta\s+property="og:description"[^>]*>/],
+    ])('stops the build when index.html loses its %s', (_, tag) => {
+        expect(() => withPageMeta(indexHtml.replace(tag, ''), PAGE_META.contact)).toThrow(/no tag matching/);
+    });
+});
+
+describe('page metadata: regressions', () => {
+    it('never repeats a title or description between pages', () => {
+        const all = [home, ...Object.values(PAGE_META)];
+        expect(new Set(all.map(({ title }) => title)).size).toBe(all.length);
+        expect(new Set(all.map(({ description }) => description)).size).toBe(all.length);
+    });
+
+    it.each([['home', home] as const, ...pages])('%s has a title and description short enough for search results', (_, { title, description }) => {
+        expect(title.length).toBeLessThanOrEqual(60);
+        expect(description!.length).toBeGreaterThanOrEqual(70);
+        expect(description!.length).toBeLessThanOrEqual(160);
+    });
+
+    it('covers every page in the sitemap besides home', () => {
+        const paths = [...sitemap.matchAll(/<loc>https:\/\/dwellody\.com\/([^<]*)<\/loc>/g)].map(([, path]) => path).filter(Boolean);
+        expect(paths.sort()).toEqual(Object.keys(PAGE_META).sort());
+    });
+
+    it('shows the same metadata once the app has loaded', () => {
+        expect(CONTACT_META).toEqual(PAGE_META.contact);
+        expect(TERMS.meta).toEqual(PAGE_META.terms);
+        expect(PRIVACY.meta).toEqual(PAGE_META.privacy);
+    });
+});
+
+describe('service area copy', () => {
+    const areaAnswer = FAQS.find(({ q }) => /which areas/i.test(q))!.a;
+
+    it('names the three main places, home base first', () => {
+        expect(SERVICE_AREA).toBe('North Bethesda, Bethesda and Chevy Chase');
+        expect(SERVICE_AREA.startsWith(HOME_BASE)).toBe(true);
+    });
+
+    it.each(Object.entries({
+        'the hero': HERO_SUBTEXT,
+        'the footer': FOOTER_TAGLINE,
+        'the FAQ': areaAnswer,
+        'the contact description': PAGE_META.contact.description,
+    }))('%s lists the service area', (_, text) => {
+        expect(text).toContain(SERVICE_AREA);
+    });
+
+    it('names the area in the homepage description, the same in search and link previews', () => {
+        expect(home.description).toContain(`the ${HOME_BASE} and Chevy Chase area`);
+        expect(home.ogDescription).toBe(home.description);
+    });
+
+    it('puts the home base in the homepage title and heading', () => {
+        expect(home.title).toContain(HOME_BASE);
+        expect(home.ogTitle).toBe(home.title);
+        expect(HERO_EYEBROW).toContain(HOME_BASE);
+    });
+
+    it('offers places further out only on request', () => {
+        expect(areaAnswer).toMatch(/Gaithersburg, Germantown or Washington, DC\? Contact us/);
+    });
+
+    it('never names Rockville', () => {
+        const copy = JSON.stringify([indexHtml, PAGE_META, HERO_EYEBROW, HERO_SUBTEXT, FOOTER_TAGLINE, FAQS]);
+        expect(copy).not.toMatch(/rockville/i);
+    });
+});
