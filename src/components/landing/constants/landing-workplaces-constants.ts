@@ -1,5 +1,7 @@
 import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 
+export const WORKPLACE_ROUTE = '/workplace-organizing';
+
 export const WORKPLACES_HEADING = {
   eyebrow: 'Office & workplace organizing',
   title: 'We organize',
@@ -18,3 +20,4 @@ export const WORKPLACES = [
 export const WORKPLACES_NOTE = 'In healthcare, we work in non-clinical spaces only.';
 export const WORKPLACES_CTA = { label: 'Get a workplace quote', to: '/signin' };
 export const WORKPLACES_CONTACT = { label: 'Discuss a larger project', to: CONTACT_ROUTE };
+export const WORKPLACES_MORE = { label: 'More about workplace organizing', to: WORKPLACE_ROUTE };

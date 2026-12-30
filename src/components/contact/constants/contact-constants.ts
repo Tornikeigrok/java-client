@@ -1,12 +1,9 @@
-import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
+import { PAGE_META } from '@/constants/page-meta';
 
 export const CONTACT_ENDPOINT = '/api/contact';
 export const MAX_CONTACT_MESSAGE_LENGTH = 1900;
 
-export const CONTACT_META = {
-  title: `Contact · ${BRAND_NAME}`,
-  description: `Send ${BRAND_NAME} a message and get a reply by email.`,
-};
+export const CONTACT_META = PAGE_META.contact;
 
 export const CONTACT_COPY = {
   title: 'Drop us',

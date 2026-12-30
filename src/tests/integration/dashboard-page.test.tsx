@@ -4,11 +4,12 @@ import userEvent from '@testing-library/user-event';
 import App from '@/App';
 import { BOOKINGS_COPY } from '@/components/dashboard/constants/dashboard-all-bookings-constants';
 import { AVAILABILITY_ENDPOINT, CALENDAR_COPY } from '@/components/dashboard/constants/dashboard-calendar-constants';
-import { dashboardNavLinks } from '@/components/dashboard/constants/dashboard-header-constants';
+import { DASHBOARD_META, dashboardNavLinks } from '@/components/dashboard/constants/dashboard-header-constants';
 import { FEEDBACK_COPY } from '@/components/settings/constants/feedback-constants';
 import { VISIT_CARD_COPY } from '@/components/dashboard/constants/dashboard-visit-card-constants';
 import type { Booking } from '@/components/dashboard/hooks/use-book-visit';
 import { VISITS_HEADING } from '@/components/visits/constants/visits-constants';
+import { PAGE_META } from '@/constants/page-meta';
 import { callsTo, stubFetch } from '../utils/fetch';
 import { renderWithProviders } from '../utils/render';
 import { testUser } from '../utils/user';
@@ -52,6 +53,17 @@ afterEach(() => {
 });
 
 describe('Dashboard page in the app', () => {
+    it('shows its own tab title after entering on another page', async () => {
+        const servedTitle = document.createElement('title');
+        servedTitle.textContent = PAGE_META.contact.title;
+        document.head.append(servedTitle);
+        onTestFinished(() => servedTitle.remove());
+
+        renderDashboard();
+
+        await waitFor(() => expect(document.title).toBe(DASHBOARD_META.title));
+    });
+
     it('shows the same next visit in the card, the calendar and the list, from a single request', async () => {
         const fetchMock = renderDashboard();
 

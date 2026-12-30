@@ -1,13 +1,12 @@
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
 import { LATE_CANCELLATION_FEE } from '@/constants/cancellation';
 import { DEPOSIT } from '@/constants/deposit';
+import { PAGE_META } from '@/constants/page-meta';
 import { LEGAL_EMAIL, type LegalDocument } from './legal-constants';
 
 export const TERMS: LegalDocument = {
-  meta: {
-    title: `Terms of Service | ${BRAND_NAME}`,
-    description: `The terms for booking a home or workplace organizing visit with ${BRAND_NAME}: prices, quotes, the ${DEPOSIT} deposit, cancellations and your belongings.`,
-  },
+  path: '/terms',
+  meta: PAGE_META.terms,
   title: 'Terms of',
   accent: 'service.',
   intro: `These terms are the agreement between you and ${BRAND_NAME} (“we”, “us”) when you use our website or book a home or workplace organizing visit.`,

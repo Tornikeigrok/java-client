@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router";
 import {
     HERO_CALLOUTS,
     HERO_CTA,
+    HERO_EYEBROW,
     HERO_HOTSPOTS,
     HERO_HOUSE,
     HERO_PERKS,
@@ -27,6 +28,11 @@ describe('LandingHero', () => {
 
     it('displays the main heading', () => {
         expect(screen.getByRole('heading', { level: 1, name: /make room.*for living/i })).toBeInTheDocument();
+    });
+
+    it('names the home base in the only main heading', () => {
+        expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+        expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName(new RegExp(`^${HERO_EYEBROW} make room\\s*for living\\.$`, 'i'));
     });
 
     it('displays the subtext and tagline', () => {

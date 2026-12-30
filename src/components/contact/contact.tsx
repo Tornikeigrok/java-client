@@ -2,7 +2,9 @@ import { useLocation } from 'react-router';
 import { useMe } from '@/components/auth/hooks/use-login';
 import { Spinner } from '@/components/auth/spinner';
 import { DashboardHeader } from '@/components/dashboard/components/dashboard-header';
+import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import { SiteHeader } from '@/components/legal/components/site-header';
+import { SITE_URL } from '@/constants/site';
 import { ContactForm } from './components/contact-form';
 import { CONTACT_COPY as COPY, CONTACT_META } from './constants/contact-constants';
 
@@ -18,6 +20,7 @@ export const Contact = () => {
       <main aria-labelledby='contact-title' className='overflow-x-clip px-4 pt-10 pb-20 sm:px-8 lg:pt-12'>
         <title>{CONTACT_META.title}</title>
         <meta name='description' content={CONTACT_META.description} />
+        <link rel='canonical' href={`${SITE_URL}${CONTACT_ROUTE}`} />
 
         <div className='mx-auto flex max-w-2xl flex-col gap-10'>
           <div className='text-center motion-safe:animate-item-in'>

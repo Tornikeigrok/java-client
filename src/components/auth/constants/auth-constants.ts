@@ -70,6 +70,8 @@ export const FORGOT_PASSWORD_ROUTE = '/forgot-password';
 export const FORGOT_PASSWORD_ENDPOINT = '/api/auth/forgot-password';
 export const RESET_PASSWORD_ENDPOINT = '/api/auth/reset-password';
 
+export const SIGN_IN_META = { title: `Sign in · ${BRAND_NAME}` };
+
 export const FORGOT_PASSWORD_META = {
   title: `Reset your password · ${BRAND_NAME}`,
   description: `Get back into your ${BRAND_NAME} account.`,

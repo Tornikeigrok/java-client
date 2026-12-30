@@ -1,3 +1,7 @@
+import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
+
+export const DASHBOARD_META = { title: `Dashboard · ${BRAND_NAME}` };
+
 export const DASHBOARD_HOME_ROUTE = '/dashboard';
 export const VISITS_ROUTE = '/dashboard/visits';
 export const QUOTES_ROUTE = '/dashboard/quotes';

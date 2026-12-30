@@ -1,5 +1,6 @@
 import { LATE_CANCELLATION_FEE } from '@/constants/cancellation';
 import { DEPOSIT } from '@/constants/deposit';
+import { SERVICE_AREA } from '@/constants/service-area';
 
 // Copy + data for the landing body. Bracketed values are placeholders to replace with real numbers.
 import type { Variants } from 'motion/react';
@@ -163,6 +164,7 @@ export const FAQ_PROMISES = [
   'Guidance on where to donate',
 ];
 export const FAQS = [
+  { q: 'Which areas do you serve?', a: `Mainly ${SERVICE_AREA}, Maryland. Live nearby, such as in Gaithersburg, Germantown or Washington, DC? Contact us and we’ll tell you if we can come to you.` },
   { q: 'Do I need to be home?', a: 'For the first visit, yes: we edit with you, so nothing leaves without your say-so. We suggest being home for follow-up visits as well.' },
   { q: 'Do I have to buy bins and containers?', a: 'No. We start with what you already have. If something new would help, we suggest it with a price first and only buy it with your OK.' },
   { q: 'What happens to things I don’t keep?', a: 'They’re yours to pass on, but we help you decide where. We point you to local places to donate, recycle or resell, so less ends up in the trash. We don’t haul or drop items off.' },

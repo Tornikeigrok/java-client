@@ -1,11 +1,10 @@
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
+import { PAGE_META } from '@/constants/page-meta';
 import { LEGAL_EMAIL, type LegalDocument } from './legal-constants';
 
 export const PRIVACY: LegalDocument = {
-  meta: {
-    title: `Privacy Policy | ${BRAND_NAME}`,
-    description: `What ${BRAND_NAME} collects when you book a home or workplace organizing visit, how we use your details and room photos, and the choices you have.`,
-  },
+  path: '/privacy',
+  meta: PAGE_META.privacy,
   title: 'Privacy',
   accent: 'policy.',
   intro: `You let us into your home or workplace, so we’re careful with what we learn about it. This policy explains what ${BRAND_NAME} (“we”, “us”) collects, why, and the choices you have.`,
