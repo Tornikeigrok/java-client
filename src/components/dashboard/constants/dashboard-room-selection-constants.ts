@@ -117,6 +117,6 @@ export const WORKPLACE_COPY = {
 
 export const WORKPLACE_ERRORS = {
   businessName: 'Please enter the business name.',
-  visitAddress: 'Please enter the street number and name, city, state and ZIP code.',
+  visitAddress: 'Please enter the street number and name, city and state, ending with the ZIP code.',
   visitAddressLength: `Please keep the address to ${VISIT_ADDRESS_MAX_LENGTH} characters or fewer.`,
 };
