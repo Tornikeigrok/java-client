@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import indexHtml from '../../../index.html?raw';
+import sitemap from '../../../public/sitemap.xml?raw';
 import App from '@/App';
 import { LOGIN_RIGHT, SIGN_IN_META } from '@/components/auth/constants/auth-constants';
 import { FOOTER_LEGAL_LINKS } from '@/components/landing/constants/landing-footer-constants';
@@ -9,7 +10,9 @@ import { BRAND_NAME } from '@/components/landing/constants/landing-header-consta
 import { HERO_CTA } from '@/components/landing/constants/landing-hero-constants';
 import { WORKPLACES_CTA, WORKPLACES_MORE } from '@/components/landing/constants/landing-workplaces-constants';
 import { LEGAL_COPY } from '@/components/legal/constants/legal-constants';
+import { NOT_FOUND_COPY, NOT_FOUND_META } from '@/constants/not-found';
 import { PAGE_META } from '@/constants/page-meta';
+import { SITE_URL } from '@/constants/site';
 import { withPageMeta } from '@/lib/utils/page-html';
 import { stubFetch } from '../utils/fetch';
 import { renderWithProviders } from '../utils/render';
@@ -26,6 +29,7 @@ beforeAll(async () => {
         import('@/components/auth/login'),
         import('@/components/contact/contact'),
         import('@/components/workplace/workplace-page'),
+        import('@/pages/not-found-page'),
         import('@/pages/terms-page'),
         import('@/pages/privacy-page'),
     ]);
@@ -90,6 +94,52 @@ describe('Workplace page', () => {
         await workplacePage();
         await userEvent.click(screen.getAllByRole('link', { name: WORKPLACES_CTA.label })[0]);
         expect(await signInPage()).toBeInTheDocument();
+    });
+});
+
+describe('Canonical address', () => {
+    const canonicals = () => [...document.head.querySelectorAll('link[rel="canonical"]')].map((link) => link.getAttribute('href'));
+    const addresses = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map(([, address]) => address);
+
+    it.each(addresses)('is %s on that page, once', async (address) => {
+        renderApp(new URL(address).pathname);
+        await waitFor(() => expect(canonicals()).toEqual([address]));
+    });
+
+    it('ignores the query string', async () => {
+        renderApp('/contact?utm_source=google');
+        await waitFor(() => expect(canonicals()).toEqual([`${SITE_URL}/contact`]));
+    });
+
+    it('follows the visitor to the next page', async () => {
+        renderApp('/terms');
+        await waitFor(() => expect(canonicals()).toEqual([`${SITE_URL}/terms`]));
+        await userEvent.click(screen.getByRole('link', { name: `${BRAND_NAME} home` }));
+        await pageHeading(/make room.*for living/i);
+        await waitFor(() => expect(canonicals()).toEqual([`${SITE_URL}/`]));
+    });
+
+    it('is not in index.html, which also serves sign-in, the dashboard and unknown addresses', () => {
+        expect(indexHtml).not.toMatch(/canonical/i);
+    });
+});
+
+describe('Unknown address', () => {
+    const robots = () => document.head.querySelector('meta[name="robots"]');
+
+    it.each(['/nope', '/contact/nope', '/dashboard/nope'])('shows the not found page at %s, kept out of search', async (route) => {
+        renderApp(route);
+        expect(await pageHeading(/nothing here/i)).toBeInTheDocument();
+        await waitFor(() => expect(document.title).toBe(NOT_FOUND_META.title));
+        expect(robots()).toHaveAttribute('content', 'noindex');
+        expect(document.head.querySelector('link[rel="canonical"]')).not.toBeInTheDocument();
+    });
+
+    it('leads back to the homepage, which can be indexed', async () => {
+        renderApp('/nope');
+        await userEvent.click(await screen.findByRole('link', { name: NOT_FOUND_COPY.home.label }));
+        expect(await pageHeading(/make room.*for living/i)).toBeInTheDocument();
+        await waitFor(() => expect(robots()).not.toBeInTheDocument());
     });
 });
 
