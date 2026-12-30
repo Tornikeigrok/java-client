@@ -26,27 +26,12 @@ import { HowItWorks } from './how-it-works';
 import { RoomChecklist } from './room-checklist';
 import { ServicesMobile } from './services-mobile';
 import { ThingsYouSay } from './things-you-say';
+import { ArrowIcon, CheckIcon } from './utils/icons';
 
 const loadMotionFeatures = () => import('./utils/motion-features').then((mod) => mod.default);
 
 const SERIF = "font-serif";
 const SECTION = 'mx-auto max-w-7xl scroll-mt-28 px-6 lg:px-10';
-
-function CheckIcon({ className = 'size-4' }: { className?: string }) {
-  return (
-    <svg viewBox='0 0 24 24' className={className} fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-      <path d='M20 6 9 17l-5-5' />
-    </svg>
-  );
-}
-
-function ArrowIcon() {
-  return (
-    <svg viewBox='0 0 24 24' className='size-4 transition-transform duration-300 group-hover:-rotate-45' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-      <path d='M5 12h14M13 6l6 6-6 6' />
-    </svg>
-  );
-}
 
 // Tiny floor plan: the rooms a service covers light up one after another when its column is active.
 function ScopePlan({ cells, active }: { cells: number[]; active: boolean }) {
