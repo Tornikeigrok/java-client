@@ -7,7 +7,7 @@ import App from '@/App';
 import { AVAILABILITY_ENDPOINT, CALENDAR_COPY } from '@/components/dashboard/constants/dashboard-calendar-constants';
 import { BOOK_VISIT_ROUTE, PHOTOS_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import { NO_ROOMS, PHOTOS_COPY } from '@/components/dashboard/constants/dashboard-photos-constants';
-import { BOOKING_STEPS, OTHER_ROOM, ROOM_SELECTION_COPY, VISIT_COPY } from '@/components/dashboard/constants/dashboard-room-selection-constants';
+import { BOOKING_STEPS, OTHER_ROOM, ROOM_SELECTION_COPY, SPACE_COUNT_COPY, VISIT_COPY, WORKPLACE_COPY } from '@/components/dashboard/constants/dashboard-room-selection-constants';
 import { renderWithProviders } from '../utils/render';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
 import { photoFile, stubPhotoApis } from '../utils/photos';
@@ -160,4 +160,50 @@ describe('Booking a visit: rooms to photos to sent', () => {
         expect(await screen.findAllByLabelText('Email', {}, LAZY)).not.toHaveLength(0);
         expect(screen.queryByRole('heading', photosHeading)).not.toBeInTheDocument();
     }, 15_000);
+});
+
+describe('Booking a visit: a workplace', () => {
+    const more = () => screen.getByRole('button', { name: SPACE_COUNT_COPY.more('Private offices') });
+    const { businessName, visitAddress } = WORKPLACE_COPY.details;
+
+    const chooseWorkplace = async () => {
+        await userEvent.click(screen.getByRole('radio', { name: /^Workplace/ }));
+        await userEvent.click(roomBox('Private offices'));
+        await userEvent.click(more());
+        await userEvent.type(screen.getByLabelText(businessName.label), 'Maple Dental');
+        await userEvent.type(screen.getByLabelText(visitAddress.label), '40 Oak Ave, New York, NY 10001');
+        await userEvent.click(screen.getByRole('button', { name: ROOM_SELECTION_COPY.next }));
+        await screen.findByRole('heading', photosHeading, LAZY);
+    };
+
+    it('sends the spaces, how many, the business and its address', async () => {
+        const fetchMock = renderApp('/dashboard');
+        await book('1:00 pm');
+        await chooseWorkplace();
+        await userEvent.upload(screen.getByLabelText(PHOTOS_COPY.inputLabel('Private offices')), photoFile('office.jpg'));
+        await screen.findByRole('img', { name: 'office.jpg' });
+        await userEvent.click(screen.getByRole('button', { name: PHOTOS_COPY.next }));
+
+        expect(await screen.findByRole('button', { name: '1:00 pm' }, LAZY)).toBeInTheDocument();
+        const calls = callsTo(fetchMock, SCHEDULE) as [string, FormData][];
+        expect(calls).toHaveLength(1);
+        const form = calls[0][1];
+        expect(form.get('time')).toBe('13:00');
+        expect(form.get('rooms[0].name')).toBe('Private offices × 2');
+        expect(form.get('customerNote')).toMatch(/^Workplace: Maple Dental\r?\nVisit address: 40 Oak Ave, New York, NY 10001$/);
+    }, 20_000);
+
+    it('is still a workplace, with everything filled in, when going back to change rooms', async () => {
+        renderApp(`${BOOK_VISIT_ROUTE}?slot=5`);
+        await screen.findByRole('heading', roomsHeading, LAZY);
+        await chooseWorkplace();
+        await userEvent.click(screen.getByRole('link', { name: BOOKING_STEPS.rooms.change }));
+        await screen.findByRole('heading', roomsHeading, LAZY);
+
+        expect(screen.getByRole('radio', { name: /^Workplace/ })).toBeChecked();
+        expect(roomBox('Private offices')).toBeChecked();
+        expect(screen.getByRole('group', { name: SPACE_COUNT_COPY.group('Private offices') })).toHaveTextContent('2');
+        expect(screen.getByLabelText(businessName.label)).toHaveValue('Maple Dental');
+        expect(screen.getByLabelText(visitAddress.label)).toHaveValue('40 Oak Ave, New York, NY 10001');
+    }, 20_000);
 });
