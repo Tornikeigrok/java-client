@@ -3,8 +3,7 @@ import { WORKPLACE_ROUTE } from '@/components/landing/constants/landing-workplac
 import { DEPOSIT } from '@/constants/deposit';
 import { PAGE_META } from '@/constants/page-meta';
 import { HOME_BASE, SERVICE_AREA } from '@/constants/service-area';
-
-const SITE_URL = 'https://dwellody.com';
+import { SITE_URL } from '@/constants/site';
 
 export const WORKPLACE_META = PAGE_META['workplace-organizing'];
 export const WORKPLACE_URL = `${SITE_URL}${WORKPLACE_ROUTE}`;
