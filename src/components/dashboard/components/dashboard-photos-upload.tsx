@@ -1,7 +1,7 @@
 import { startTransition, useLayoutEffect, useRef, useState, ViewTransition, type DragEvent, type SubmitEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { BOOK_VISIT_ROUTE } from '../constants/dashboard-header-constants';
-import { ROOMS } from '../constants/dashboard-room-selection-constants';
+import { ROOMS, WORKPLACE_SPACES } from '../constants/dashboard-room-selection-constants';
 import {
   MAX_ROOM_PHOTOS,
   NO_ROOMS,
@@ -13,7 +13,7 @@ import {
   PHOTOS_MOTION as MOTION,
   SAMPLE_PRINTS,
 } from '../constants/dashboard-photos-constants';
-import { readDraft, roomNames } from '../utils/dashboard-booking-draft-utils';
+import { placeOf, readDraft, requestNote, requestRoomName, roomNames, spaceCount } from '../utils/dashboard-booking-draft-utils';
 import { BookingRail, BookingSubmit, CLIP, EASE, startAt } from '../utils/dashboard-booking-shared-components';
 import { PlusIcon } from '../utils/dashboard-header-shared-components';
 import { makePreview, pickPhotos, roomPhotosSchema, sendProblem, timeProblem, type Photo } from '../utils/dashboard-photos-utils';
@@ -85,6 +85,7 @@ function Print({ photo: { file, ratio, preview }, room, onRemove }: { photo: Pho
 
 interface RoomPhotosProps {
   name: string;
+  count: number;
   index: number;
   photos: Photo[];
   error?: string;
@@ -94,12 +95,12 @@ interface RoomPhotosProps {
 
 // One chosen room: its name, then a row of two places for photos. The name turns to serif once the room has a photo,
 // the way it does when it's picked on the page before.
-function RoomPhotos({ name, index, photos, error, onAdd, onRemove }: RoomPhotosProps) {
+function RoomPhotos({ name, count, index, photos, error, onAdd, onRemove }: RoomPhotosProps) {
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const id = inputId(index);
   const errorId = `${id}-error`;
-  const covers = ROOMS.find((room) => room.name === name)?.covers;
+  const covers = count > 1 ? PHOTOS_COPY.typical(count) : [...ROOMS, ...WORKPLACE_SPACES].find((room) => room.name === name)?.covers;
   const delay = startAt(MOTION.rooms + index * MOTION.roomGap);
 
   return (
@@ -222,7 +223,8 @@ export const DashboardPhotosUpload = () => {
     ?.flatMap((day) => day.slots.map((slot) => ({ ...slot, date: day.date })))
     .find(({ id }) => id === Number(slot));
 
-  const rooms = roomNames(readDraft(state));
+  const draft = readDraft(state);
+  const rooms = roomNames(draft);
   const [photos, setPhotos] = useState<Record<string, Photo[]>>({});
   const [messages, setMessages] = useState<Record<string, string>>({});
   // Missing photos are only pointed out after the first try at sending.
@@ -282,8 +284,8 @@ export const DashboardPhotosUpload = () => {
         {
             date: visit.date,
             time: visit.time,
-            rooms: request.data,
-            customerNote: readDraft(state).customerNote,
+            rooms: request.data.map((room) => ({ ...room, name: requestRoomName(draft, room.name) })),
+            customerNote: requestNote(draft),
         },
         { 
             onSuccess: () => navigate(DASHBOARD_HOME_ROUTE),
@@ -333,13 +335,17 @@ export const DashboardPhotosUpload = () => {
                   style={{ scale: `${readyCount / rooms.length} 1` }}
                 />
               </div>
-              <p className='py-5 text-[15px] leading-relaxed text-[#6B655B] motion-safe:animate-item-in'>{limits}</p>
+              <p className='py-5 text-[15px] leading-relaxed text-[#6B655B] motion-safe:animate-item-in'>
+                {limits}
+                {placeOf(draft) === 'WORKPLACE' && <span className='mt-1 block font-medium text-[#1C1A17]'>{PHOTOS_COPY.workplacePrivacy}</span>}
+              </p>
 
               <ul>
                 {rooms.map((room, index) => (
                   <RoomPhotos
                     key={room}
                     name={room}
+                    count={spaceCount(draft, room)}
                     index={index}
                     photos={photosOf(room)}
                     error={messages[room] || issues.find(({ path }) => path[0] === index)?.message}
