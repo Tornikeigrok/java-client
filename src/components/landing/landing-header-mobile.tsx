@@ -23,8 +23,13 @@ export const LandingHeaderMobile = ({ scrolled }: LandingHeaderProps) => {
     if (!href) return;
     e.preventDefault();
     pickedHref.current = null;
-    window.history.replaceState(window.history.state, '', href);
-    document.getElementById(href.slice(1))?.scrollIntoView();
+    if (window.location.hash !== href) window.history.pushState(window.history.state, '', href);
+    const target = document.getElementById(href.slice(1));
+    if (!target) return;
+    target.tabIndex = -1;
+    target.style.outline = 'none';
+    target.focus({ preventScroll: true });
+    target.scrollIntoView();
   };
 
   return (
