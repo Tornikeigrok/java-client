@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { m, useInView } from 'motion/react';
+import { useIsMobile } from '@/hooks/use-is-mobile';
 import { FADE_UP, IN_VIEW, ROOMS, ROOMS_HEADING, ROOMS_START, ROOM_AUTOPLAY_MS, ROOM_PHASES, STAGGER } from './constants/landing-body-constants';
+import { ArrowIcon } from './utils/icons';
 import { sortLetters } from './utils/sort-letters';
 
 const EASE = 'ease-[cubic-bezier(0.16,1,0.3,1)]';
@@ -65,6 +67,7 @@ function Items({ items, from, on, className = '' }: { items: string[]; from: num
 export function RoomChecklist() {
   const [active, setActive] = useState(ROOMS_START);
   const [playing, setPlaying] = useState(true);
+  const isMobile = useIsMobile();
   const stage = useRef<HTMLDivElement>(null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const inView = useInView(stage, { amount: 0.5 });
@@ -97,9 +100,7 @@ export function RoomChecklist() {
         </div>
         <m.a variants={FADE_UP} href='#pricing' className='group inline-flex items-center gap-1.5 border-b border-[#1C1A17] pb-0.5 text-[15px] text-[#1C1A17]'>
           See pricing
-          <svg viewBox='0 0 24 24' className='size-4 transition-transform duration-300 group-hover:-rotate-45' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-            <path d='M5 12h14M13 6l6 6-6 6' />
-          </svg>
+          <ArrowIcon />
         </m.a>
       </m.div>
 
@@ -108,7 +109,7 @@ export function RoomChecklist() {
           <div className='lg:flex lg:items-end lg:justify-between'>
             <RoomWord active={active} />
 
-            <div role='tablist' aria-label='Rooms' aria-orientation='vertical' onKeyDown={onKeyDown} className='mt-2 flex justify-between lg:mt-0 lg:mb-8 lg:w-40 lg:flex-col'>
+            <div role='tablist' aria-label='Rooms' aria-orientation={isMobile ? 'horizontal' : 'vertical'} onKeyDown={onKeyDown} className='mt-2 flex justify-between lg:mt-0 lg:mb-8 lg:w-40 lg:flex-col'>
               {ROOMS.map(({ name }, i) => {
                 const on = i === active;
                 return (
