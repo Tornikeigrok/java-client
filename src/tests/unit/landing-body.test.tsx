@@ -14,6 +14,7 @@ import {
     STEPS,
 } from '@/components/landing/constants/landing-body-constants';
 import { PHRASES_HEADING } from '@/components/landing/constants/landing-phrases-constants';
+import { WORKPLACES_HEADING } from '@/components/landing/constants/landing-workplaces-constants';
 import { navLinks } from '@/components/landing/constants/landing-header-constants';
 
 const renderBody = () => {
@@ -280,5 +281,21 @@ describe('LandingBody: FAQ', () => {
 
         expect(question(faq.q)).toHaveAttribute('open');
         expect(within(question(faq.q)).getByText(faq.a)).toBeInTheDocument();
+    });
+});
+
+describe('LandingBody: workplaces', () => {
+    it('sits between the room checklist and the things you say', () => {
+        const workplaces = screen.getByRole('region', { name: `${WORKPLACES_HEADING.title} ${WORKPLACES_HEADING.accent}` });
+        const checklist = screen.getByRole('tablist', { name: 'Rooms' });
+        const phrases = screen.getByRole('region', { name: `${PHRASES_HEADING.title} ${PHRASES_HEADING.accent}` });
+
+        expect(checklist.compareDocumentPosition(workplaces) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(workplaces.compareDocumentPosition(phrases) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it('answers in the FAQ whether workplaces are organized', () => {
+        const faq = FAQS.find(({ q }) => /offices and other workplaces/i.test(q))!;
+        expect(section('faq').getByText(faq.a)).toHaveTextContent(/^Yes\..*non-clinical/);
     });
 });
