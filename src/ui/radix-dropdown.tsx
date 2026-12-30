@@ -39,17 +39,6 @@ export function DropdownMenuItem({ className = '', ...props }: ComponentProps<ty
     );
 }
 
-export function DropdownMenuLabel({ 
-    className = '', 
-    ...props }: ComponentProps<typeof DropdownMenuPrimitive.Label>) {
-    return (
-        <DropdownMenuPrimitive.Label
-          className={`px-3 pt-2 pb-1.5 text-[11px] font-medium tracking-[0.14em] text-[#7A7368] uppercase ${className}`}
-          {...props}
-        />
-    );
-}
-
 export function DropdownMenuSeparator({ 
     className = '', 
     ...props }: ComponentProps<typeof DropdownMenuPrimitive.Separator>) {
