@@ -6,17 +6,17 @@ import { LEGAL_EMAIL, type LegalDocument } from './legal-constants';
 export const TERMS: LegalDocument = {
   meta: {
     title: `Terms of Service | ${BRAND_NAME}`,
-    description: `The terms for booking a home organizing visit with ${BRAND_NAME}: prices, quotes, the ${DEPOSIT} deposit, cancellations and your belongings.`,
+    description: `The terms for booking a home or workplace organizing visit with ${BRAND_NAME}: prices, quotes, the ${DEPOSIT} deposit, cancellations and your belongings.`,
   },
   title: 'Terms of',
   accent: 'service.',
-  intro: `These terms are the agreement between you and ${BRAND_NAME} (“we”, “us”) when you use our website or book a home organizing visit.`,
+  intro: `These terms are the agreement between you and ${BRAND_NAME} (“we”, “us”) when you use our website or book a home or workplace organizing visit.`,
   summary: [
-    'We organize homes. We don’t clean them, and we don’t move them.',
+    'We organize homes and workplaces. We don’t clean them, and we don’t move them.',
     'Your price depends on your rooms, how disorganized they are and how long the work will take.',
     `You see your price in a quote first. Nothing is confirmed until you accept it and pay a ${DEPOSIT} deposit.`,
     'After your visit, we charge the remaining balance to the card you used for your deposit.',
-    'Nothing leaves your home without your OK.',
+    'Nothing leaves your home or workplace without your OK.',
   ],
   sections: [
     {
@@ -25,17 +25,18 @@ export const TERMS: LegalDocument = {
       body: [
         'By creating an account, requesting a visit or accepting a quote, you agree to these terms. If you don’t agree with them, please don’t use the service.',
         'You must be at least 18, and either live in the home we’re organizing or have permission from the person who does.',
+        'If you book for a workplace, you confirm that the business has authorized you to book the visit, accept quotes and give us access. “You” then also means that business.',
       ],
     },
     {
       id: 'service',
       title: 'What we do',
       body: [
-        `${BRAND_NAME} provides in-home organizing, and only organizing. During a visit we may:`,
+        `${BRAND_NAME} provides organizing for homes and workplaces, and only organizing. During a visit we may:`,
         [
           'Sort and edit your belongings with you',
           'Group, arrange, fold and label what you keep',
-          'Set up layouts and storage for closets, kitchens, pantries and other rooms',
+          'Set up layouts and storage for closets, kitchens, pantries, offices, supply rooms and other spaces',
           'Suggest places to donate, recycle or resell the things you don’t keep',
         ],
       ],
@@ -52,6 +53,8 @@ export const TERMS: LegalDocument = {
           'Repairs, assembly, electrical work, or mounting things to walls',
           'Lifting heavy furniture or appliances',
           'Appraising or selling your belongings',
+          'Work in treatment areas, or handling patient records, medication or medical waste',
+          'Reading, sorting or destroying confidential files. We can organize the shelves and closed boxes that hold them',
         ],
       ],
     },
@@ -59,7 +62,7 @@ export const TERMS: LegalDocument = {
       id: 'pricing',
       title: 'How pricing works',
       body: [
-        'Every home is different, so our prices are ranges, not one fixed rate. Your price depends on:',
+        'Every space is different, so our prices are ranges, not one fixed rate. Your price depends on:',
         ['Which rooms you want organized, and how many', 'How disorganized each room is', 'How much time we expect the work to take'],
         'Prices on our website are starting prices. They help you plan, but they are not an offer. Your actual price is the one in your quote.',
       ],
@@ -97,12 +100,12 @@ export const TERMS: LegalDocument = {
       body: [
         'We ask you to:',
         [
-          'Give us safe access to your home and the rooms we’re organizing',
-          'Be there for the first visit, so you can make the decisions',
-          'Put away cash, jewelry, medication, firearms and private documents before we arrive',
+          'Give us safe access to the property and the rooms we’re organizing',
+          'Be there for the first visit, or have someone there who can make the decisions',
+          'Put away cash, jewelry, medication, firearms and private or confidential documents before we arrive',
           'Tell us about anything fragile, valuable or unsafe, and about any pets',
         ],
-        'An organizer may stop or leave a visit if the home is unsafe, or if they are threatened or harassed.',
+        'An organizer may stop or leave a visit if the property is unsafe, or if they are threatened or harassed.',
       ],
     },
     {
@@ -117,7 +120,7 @@ export const TERMS: LegalDocument = {
       id: 'damage',
       title: 'If something is damaged',
       body: [
-        `We take care with your home. If you think we damaged something, email ${LEGAL_EMAIL} as soon as you can after the visit, with photos if possible, and we’ll look into it with you.`,
+        `We take care with your property. If you think we damaged something, email ${LEGAL_EMAIL} as soon as you can after the visit, with photos if possible, and we’ll look into it with you.`,
         'We aren’t responsible for damage caused by existing wear or faults, such as a loose shelf or an unstable cabinet, or by hazards you knew about and didn’t mention.',
       ],
     },
@@ -134,7 +137,7 @@ export const TERMS: LegalDocument = {
       title: 'Your account',
       body: [
         'Keep your details correct and your password private. Tell us right away if you think someone else has used your account.',
-        'Only upload photos you have the right to share. You keep ownership of them, and you allow us to use them to prepare your quote and carry out your visit.',
+        'Only upload photos you have the right to share. Workplace photos must not show patient information or confidential documents. You keep ownership of them, and you allow us to use them to prepare your quote and carry out your visit.',
         'We may suspend an account that is used for fraud, abuse or to break these terms.',
       ],
     },
