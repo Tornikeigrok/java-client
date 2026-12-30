@@ -12,7 +12,6 @@ import {
   ROOM_SELECTION_META,
   ROOM_SELECTION_MOTION as MOTION,
   WORKPLACE_COPY,
-  WORKPLACE_NOTES_MAX_LENGTH,
   type Place,
 } from '../constants/dashboard-room-selection-constants';
 import {
@@ -252,16 +251,14 @@ export const DashboardRoomSelection = () => {
                 id='customer-note'
                 name='customerNote'
                 rows={2}
-                maxLength={atWork ? WORKPLACE_NOTES_MAX_LENGTH : NOTES_MAX_LENGTH}
+                maxLength={NOTES_MAX_LENGTH}
                 defaultValue={saved.customerNote}
-                aria-invalid={!!errors.customerNote}
-                aria-describedby={errors.customerNote ? 'customer-note-hint customer-note-error' : 'customer-note-hint'}
+                aria-describedby='customer-note-hint'
                 placeholder={atWork ? WORKPLACE_COPY.notesPlaceholder : notes.placeholder}
                 className='peer block min-h-[84px] w-full resize-none rounded-none border-b border-[#1C1A17]/30 bg-transparent pb-4 text-[20px] leading-[1.5] text-[#1C1A17] outline-none field-sizing-content placeholder:font-serif placeholder:text-[1.15em] placeholder:text-[#7A7368] placeholder:italic sm:text-[22px]'
               />
               <span aria-hidden='true' className={`absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-[#5E6E4F] motion-safe:transition-[scale] ${EASE} peer-focus:scale-x-100`} />
             </div>
-            <p id='customer-note-error' role='alert' className='mt-2.5 text-[15px] text-[#9B3D2E] empty:hidden'>{errors.customerNote?.[0]}</p>
           </div>
 
           <BookingSubmit>{next}</BookingSubmit>
