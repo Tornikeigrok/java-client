@@ -32,7 +32,7 @@ export const POINTS_COPY = {
   almost: 'One more visit, and the next is free.',
   left: (visits: number) => `${visits} visits to go until a free one.`,
   rules: (perVisit: number, goal: number) =>
-    `You earn ${perVisit} points for every visit. We add them once our team has been to your home and finished organizing. Reach ${goal} points, and your next visit is free.`,
+    `You earn ${perVisit} points for every visit. We add them once our team has visited and finished organizing. Reach ${goal} points, and your next visit is free.`,
   loading: 'Getting your points…',
   error: 'We couldn’t load your points.',
   retry: 'Try again',
