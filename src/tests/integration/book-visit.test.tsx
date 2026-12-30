@@ -128,6 +128,7 @@ describe('Booking a visit: rooms to photos to sent', () => {
             ['rooms[1].name', 'Attic'],
             ['rooms[1].images', 'Attic.jpg'],
             ['customerNote', 'Ring twice'],
+            ['place', 'HOME'],
         ]);
     }, 20_000);
 
@@ -190,7 +191,10 @@ describe('Booking a visit: a workplace', () => {
         const form = calls[0][1];
         expect(form.get('time')).toBe('13:00');
         expect(form.get('rooms[0].name')).toBe('Private offices × 2');
-        expect(form.get('customerNote')).toMatch(/^Workplace: Maple Dental\r?\nVisit address: 40 Oak Ave, New York, NY 10001$/);
+        expect(form.get('place')).toBe('WORKPLACE');
+        expect(form.get('businessName')).toBe('Maple Dental');
+        expect(form.get('visitAddress')).toBe('40 Oak Ave, New York, NY 10001');
+        expect(form.get('customerNote')).toBe('');
     }, 20_000);
 
     it('is still a workplace, with everything filled in, when going back to change rooms', async () => {
