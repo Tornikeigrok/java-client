@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { m, useInView } from 'motion/react';
 import { FADE_UP, IN_VIEW, PRICING_EXTRAS, SCOPE_PLAN_CELLS, SERVICES, SERVICES_HEADING, STAGGER } from './constants/landing-body-constants';
 import { ArrowPillLink } from './utils/arrow-pill-link';
+import { CheckIcon } from './utils/icons';
 
 const TONES = [
   { card: 'bg-[#F1ECE3] text-[#1C1A17]', soft: 'text-[#4A463F]', accent: 'text-[#5E6E4F]', cell: 'bg-[#5E6E4F]', link: 'dark' },
@@ -66,7 +67,7 @@ export function ServicesMobile() {
             <m.li
               key={service.name}
               variants={FADE_UP}
-              className={`flex min-h-[27.5rem] flex-col rounded-[28px] px-5 pb-5 shadow-[0_-12px_32px_-20px_rgba(28,26,23,0.4)] portrait:sticky ${tone.card}`}
+              className={`flex min-h-[27.5rem] flex-col rounded-[28px] px-5 pb-5 shadow-[0_-12px_32px_-20px_rgba(28,26,23,0.4)] [@media(orientation:portrait)_and_(min-height:32.5rem)]:sticky ${tone.card}`}
               style={stackPosition(i)}
             >
               <div className='flex h-14 shrink-0 items-center justify-between gap-3 whitespace-nowrap'>
@@ -82,9 +83,7 @@ export function ServicesMobile() {
               <ul className={`mt-5 mb-6 grid gap-2 text-[15px] leading-5 ${tone.soft}`}>
                 {service.includes.map((item) => (
                   <li key={item} className='flex gap-2.5'>
-                    <svg viewBox='0 0 24 24' className={`mt-0.5 size-4 shrink-0 ${tone.accent}`} fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-                      <path d='M20 6 9 17l-5-5' />
-                    </svg>
+                    <CheckIcon className={`mt-0.5 size-4 shrink-0 ${tone.accent}`} />
                     {item}
                   </li>
                 ))}
