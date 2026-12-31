@@ -39,7 +39,7 @@ export function ContactForm({ email, about }: { email: string; about?: string })
   };
 
   return (
-    <div className='grid *:col-start-1 *:row-start-1'>
+    <div className='grid grid-cols-1 *:col-start-1 *:row-start-1'>
       <form
         noValidate
         onSubmit={handleSubmit(send)}
