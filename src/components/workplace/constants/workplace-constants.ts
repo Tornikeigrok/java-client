@@ -1,18 +1,17 @@
-import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
-import { WORKPLACE_ROUTE } from '@/components/landing/constants/landing-workplaces-constants';
+import { WORKPLACES_CONTACT, WORKPLACES_CTA, WORKPLACE_ROUTE } from '@/components/landing/constants/landing-workplaces-constants';
+import { serviceUrl, type ServiceContent } from '@/components/services/constants/service-page-constants';
 import { DEPOSIT } from '@/constants/deposit';
 import { PAGE_META } from '@/constants/page-meta';
 import { HOME_BASE, SERVICE_AREA } from '@/constants/service-area';
-import { SITE_URL } from '@/constants/site';
 
 export const WORKPLACE_META = PAGE_META['workplace-organizing'];
-export const WORKPLACE_URL = `${SITE_URL}${WORKPLACE_ROUTE}`;
+export const WORKPLACE_URL = serviceUrl(WORKPLACE_ROUTE);
 
 export const WORKPLACE_HERO = {
   eyebrow: `${HOME_BASE} & Bethesda, MD`,
   title: 'Workplace organizing,',
   accent: 'made practical.',
-  body: `We organize offices, clinics, shops, studios and schools in ${SERVICE_AREA}. Supplies, files and shared rooms each get a clear place, so your team can find what they need and put it back.`,
+  body: `Our workplace organizing services cover offices, clinics, shops, studios and schools in ${SERVICE_AREA}. Supplies, files and shared rooms each get a clear place, so your team can find what they need and put it back.`,
 };
 
 export const WORKPLACE_PLACES_HEADING = { title: 'Set up for', accent: 'how you work.' };
@@ -79,13 +78,19 @@ export const WORKPLACE_CLOSING = {
   home: { label: 'Looking for home organizing?', to: '/' },
 };
 
-export const WORKPLACE_SCHEMA = JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': 'Service',
+export const WORKPLACE_CONTENT: ServiceContent = {
   name: 'Workplace organizing',
-  serviceType: 'Workplace organizing',
-  description: WORKPLACE_META.description,
-  url: WORKPLACE_URL,
-  areaServed: ['North Bethesda', 'Bethesda', 'Chevy Chase'].map((name) => ({ '@type': 'Place', name: `${name}, MD` })),
-  provider: { '@type': 'Organization', name: BRAND_NAME, url: SITE_URL },
-});
+  route: WORKPLACE_ROUTE,
+  meta: WORKPLACE_META,
+  hero: WORKPLACE_HERO,
+  cta: WORKPLACES_CTA,
+  contact: WORKPLACES_CONTACT,
+  placesHeading: WORKPLACE_PLACES_HEADING,
+  places: WORKPLACE_PLACES,
+  stepsHeading: WORKPLACE_STEPS_HEADING,
+  steps: WORKPLACE_STEPS,
+  limits: WORKPLACE_LIMITS,
+  faqHeading: WORKPLACE_FAQ_HEADING,
+  faqs: WORKPLACE_FAQS,
+  closing: WORKPLACE_CLOSING,
+};

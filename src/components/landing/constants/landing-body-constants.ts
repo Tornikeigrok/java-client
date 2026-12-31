@@ -1,6 +1,7 @@
 import { LATE_CANCELLATION_FEE } from '@/constants/cancellation';
 import { DEPOSIT } from '@/constants/deposit';
 import { SERVICE_AREA } from '@/constants/service-area';
+import { CLOSET_STARTING_PRICE, KITCHEN_STARTING_PRICE, homeServiceRoute } from '@/constants/services';
 
 // Copy + data for the landing body. Bracketed values are placeholders to replace with real numbers.
 import type { Variants } from 'motion/react';
@@ -11,30 +12,34 @@ export const SCOPE_PLAN_CELLS = 8;
 export const SERVICES = [
   {
     name: 'Closets & drawers',
+    to: homeServiceRoute('closet-organizing'),
     pitch: 'Streamline your everyday with organized, easy-to-maintain storage.',
     includes: ['Sort and declutter', 'Create a functional layout', 'Add simple, lasting systems'],
-    price: 'From $150',
+    price: `From ${CLOSET_STARTING_PRICE}`,
     scope: { cells: [3], label: 'One space' },
     featured: false,
   },
   {
     name: 'Kitchen & pantry',
+    to: homeServiceRoute('kitchen-pantry-organizing'),
     pitch: 'Bring calm and efficiency to the spaces you use most.',
     includes: ['Declutter and edit', 'Group and zone essentials', 'Set up intuitive, keep-it-simple systems'],
-    price: 'From $189',
+    price: `From ${KITCHEN_STARTING_PRICE}`,
     scope: { cells: [5, 6], label: 'Two connected spaces' },
     featured: false,
   },
   {
     name: 'Whole home',
+    to: homeServiceRoute('whole-home-organizing'),
     pitch: 'A comprehensive, top-to-bottom reset for a calmer, more functional home.',
-    includes: ['Plan and organize every key space', 'Create a cohesive, intuitive system', 'Set up long-term habits for lasting order'],
+    includes: ['Every key space, over more than one visit', 'Create a cohesive, intuitive system', 'Set up long-term habits for lasting order'],
     price: 'By quote',
     scope: { cells: [4, 0, 5, 1, 6, 2, 7, 3], label: 'Every room' },
     featured: true,
   },
 ] satisfies {
   name: string;
+  to: string;
   pitch: string;
   includes: string[];
   price: string;
@@ -62,7 +67,7 @@ export const ROOMS_HEADING = {
   eyebrow: 'What’s included',
   title: 'Nothing left',
   accent: 'to guess.',
-  more: { lead: 'Any room you have.', text: 'Garage, attic, laundry room, home office and more. If it’s in your house, we can organize it.' },
+  more: { lead: 'Any room you have.', text: 'Garage, attic, laundry room, home office and more. If it’s in your house, we can organize it.', link: { label: 'Garage & basement organizing', to: homeServiceRoute('garage-basement-organizing') } },
   note: 'Labels, dividers and donation guidance included.',
 };
 export const ROOM_PHASES = { edit: 'Sort & edit', order: 'Set in order' };
@@ -144,7 +149,7 @@ export const FAQS = [
   { q: 'Do I need to be home?', a: 'For the first visit, yes: we edit with you, so nothing leaves without your say-so. We suggest being home for follow-up visits as well.' },
   { q: 'Do I have to buy bins and containers?', a: 'No. We start with what you already have. If something new would help, we suggest it with a price first and only buy it with your OK.' },
   { q: 'What happens to things I don’t keep?', a: 'They’re yours to pass on, but we help you decide where. We point you to local places to donate, recycle or resell, so less ends up in the trash. We don’t haul or drop items off.' },
-  { q: 'Do I pay anything upfront?', a: `Quotes are free. When you accept one, you pay a ${DEPOSIT} deposit by card to confirm your visit. It counts toward your total. After your visit, we charge the remaining balance to the same card.` },
+  { q: 'Do I pay anything upfront?', a: `Quotes are free. When you accept one, you pay a ${DEPOSIT} deposit by card to confirm your visit. It counts toward your total. After your visit, we charge the remaining balance to the same card. If your quote covers more than one visit, we charge it once, after the final visit.` },
   { q: 'How do cancellations work?', a: `Reschedule or cancel for free up to 24 hours before your visit, right from your account. If you cancel in that time, we’ll refund your deposit. If you cancel later, there’s a ${LATE_CANCELLATION_FEE} fee.` },
   { q: 'Do you organize offices and other workplaces?', a: 'Yes. We organize offices, shops, studios and schools, and the non-clinical spaces of clinics and hospitals, such as reception, break rooms and supply rooms. Choose Workplace when you book, or contact us about a larger project.' },
 ];

@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { m, useInView } from 'motion/react';
+import { Link } from 'react-router';
 import { FADE_UP, IN_VIEW, PRICING_EXTRAS, SCOPE_PLAN_CELLS, SERVICES, SERVICES_HEADING, STAGGER } from './constants/landing-body-constants';
 import { ArrowPillLink } from './utils/arrow-pill-link';
 import { CheckIcon } from './utils/icons';
@@ -71,7 +72,9 @@ export function ServicesMobile() {
               style={stackPosition(i)}
             >
               <div className='flex h-14 shrink-0 items-center justify-between gap-3 whitespace-nowrap'>
-                <h3 className='text-[min(6.4vw,26px)] leading-none font-medium tracking-[-0.04em]'>{service.name}</h3>
+                <h3 className='text-[min(6.4vw,26px)] leading-none font-medium tracking-[-0.04em]'>
+                  <Link to={service.to} className='underline decoration-current/25 decoration-1 underline-offset-[0.2em] transition-colors hover:decoration-current'>{service.name}</Link>
+                </h3>
                 <span className='text-[15px] font-medium tabular-nums'>{service.price}</span>
               </div>
 

@@ -14,7 +14,7 @@ export const TERMS: LegalDocument = {
     'We organize homes and workplaces. We don’t clean them, and we don’t move them.',
     'Your price depends on your rooms, how disorganized they are and how long the work will take.',
     `You see your price in a quote first. Nothing is confirmed until you accept it and pay a ${DEPOSIT} deposit.`,
-    'After your visit, we charge the remaining balance to the card you used for your deposit.',
+    'After your visit, or the final visit if your quote covers more than one, we charge the remaining balance to the card you used for your deposit.',
     'Nothing leaves your home or workplace without your OK.',
   ],
   sections: [
@@ -72,6 +72,7 @@ export const TERMS: LegalDocument = {
       body: [
         'To request a visit, you choose a time and your rooms, and send us photos. We review them and aim to send your quote within 48 hours.',
         'Your visit is confirmed only when you accept the quote and pay the deposit. Each quote shows the date to accept it by. After that date it expires, and the time may go to someone else.',
+        'Larger projects, such as a whole home, take more than one visit. The quote is then one price for the whole project, not a price per visit. Any number of visits we give you is an estimate and may change.',
         'We base the quote on your photos and notes, so please show each room as it is. If a room is very different when we arrive, or you ask for more work, we’ll explain any change in price or time first. We won’t do extra work or charge more unless you agree.',
       ],
     },
@@ -81,7 +82,7 @@ export const TERMS: LegalDocument = {
       body: [
         `To accept a quote, you pay a deposit of ${DEPOSIT} of its total by card. The deposit counts toward your total; it isn’t an extra charge. Card payments are handled by Stripe, our payment provider.`,
         'You agree to pay the total in the quote you accepted, plus any extra work or items you approved.',
-        'When your visit is complete, we’ll charge the remaining balance to the card you used for your deposit. By paying the deposit, you allow us to save that card with Stripe and make this charge. If the payment doesn’t go through, we’ll contact you to arrange another way to pay.',
+        'When your visit is complete, or the final visit if your quote covers more than one, we’ll charge the remaining balance to the card you used for your deposit. By paying the deposit, you allow us to save that card with Stripe and make this charge. If the payment doesn’t go through, we’ll contact you to arrange another way to pay.',
         'Containers and other products are not included unless your quote says so. If something new would help, we’ll tell you the price first and buy it only with your OK.',
       ],
     },
@@ -90,6 +91,7 @@ export const TERMS: LegalDocument = {
       title: 'Rescheduling and cancellations',
       body: [
         `You can reschedule or cancel for free up to 24 hours before your visit. If you cancel in that time, we’ll refund your deposit in full. If you cancel later than that, or we can’t get in at the agreed time, we’ll charge a ${LATE_CANCELLATION_FEE} late cancellation fee.`,
+        'If your quote covers more than one visit and you end the project after the first one, you pay for the work already done. Your deposit counts toward that amount, and we’ll refund any part of it left over.',
         'If we need to move or cancel your visit, we’ll tell you as soon as we can and offer another time. If no other time works, we’ll refund your deposit and anything else you’ve paid for that visit.',
       ],
     },

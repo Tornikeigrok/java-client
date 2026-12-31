@@ -7,6 +7,7 @@ import { HERO_EYEBROW, HERO_SUBTEXT } from '@/components/landing/constants/landi
 import { WORKPLACE_META } from '@/components/workplace/constants/workplace-constants';
 import { PRIVACY } from '@/components/legal/constants/privacy-constants';
 import { TERMS } from '@/components/legal/constants/terms-constants';
+import { HOME_SERVICES } from '@/components/services/constants/home-services-constants';
 import { HOME_TITLE, PAGE_META } from '@/constants/page-meta';
 import { HOME_BASE, SERVICE_AREA } from '@/constants/service-area';
 import { withPageMeta } from '@/lib/utils/page-html';
@@ -123,12 +124,23 @@ describe('service area copy', () => {
         expect(home.title).toMatch(/^Home Organizer in North Bethesda/);
     });
 
+    it.each([
+        ['closet-organizing', /^Closet Organizer in North Bethesda/],
+        ['kitchen-pantry-organizing', /^Kitchen & Pantry Organizer in North Bethesda/],
+        ['garage-basement-organizing', /^Garage & Basement Organizer in North Bethesda/],
+        ['whole-home-organizing', /^Home Decluttering & Organizing in Bethesda/],
+    ] as const)('targets its own searches on /%s, and names the service area', (slug, title) => {
+        expect(PAGE_META[slug].title).toMatch(title);
+        expect(PAGE_META[slug].description).toContain(SERVICE_AREA);
+        expect(HOME_SERVICES[slug].meta).toEqual(PAGE_META[slug]);
+    });
+
     it('offers places further out only on request', () => {
         expect(areaAnswer).toMatch(/Gaithersburg, Germantown or Washington, DC\? Contact us/);
     });
 
     it('never names Rockville', () => {
-        const copy = JSON.stringify([indexHtml, PAGE_META, HERO_EYEBROW, HERO_SUBTEXT, FOOTER_TAGLINE, FAQS]);
+        const copy = JSON.stringify([indexHtml, PAGE_META, HERO_EYEBROW, HERO_SUBTEXT, FOOTER_TAGLINE, FAQS, HOME_SERVICES]);
         expect(copy).not.toMatch(/rockville/i);
     });
 });

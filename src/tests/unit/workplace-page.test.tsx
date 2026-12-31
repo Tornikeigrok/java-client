@@ -18,6 +18,8 @@ import {
     WORKPLACE_URL,
 } from '@/components/workplace/constants/workplace-constants';
 import { WorkplacePage } from '@/components/workplace/workplace-page';
+import { RELATED_SERVICES_TITLE } from '@/components/services/constants/service-page-constants';
+import { HOME_SERVICE_SLUGS, homeServiceRoute } from '@/constants/services';
 
 const nameOf = ({ title, accent }: { title: string; accent: string }) => `${title} ${accent}`;
 const region = (name: string) => within(screen.getByRole('region', { name }));
@@ -111,6 +113,13 @@ describe('WorkplacePage: links', () => {
     it('links to the contact page and back to home organizing', () => {
         expect(screen.getByRole('link', { name: WORKPLACES_CONTACT.label })).toHaveAttribute('href', '/contact');
         expect(screen.getByRole('link', { name: WORKPLACE_CLOSING.home.label })).toHaveAttribute('href', '/');
+    });
+});
+
+describe('WorkplacePage: related services', () => {
+    it('links to every home service', () => {
+        const related = within(screen.getByRole('navigation', { name: RELATED_SERVICES_TITLE })).getAllByRole('link');
+        expect(related.map((link) => link.getAttribute('href'))).toEqual(HOME_SERVICE_SLUGS.map(homeServiceRoute));
     });
 });
 

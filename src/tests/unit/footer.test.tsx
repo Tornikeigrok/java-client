@@ -9,6 +9,7 @@ import {
     FOOTER_LEGAL_LINKS,
     FOOTER_TAGLINE,
 } from '@/components/landing/constants/landing-footer-constants';
+import { SERVICE_LINKS } from '@/constants/services';
 
 describe('Footer', () => {
     beforeEach(() => {
@@ -42,6 +43,10 @@ describe('Footer', () => {
 
     it('links to the workplace page', () => {
         expect(screen.getByRole('link', { name: 'Workplace organizing' })).toHaveAttribute('href', '/workplace-organizing');
+    });
+
+    it.each(SERVICE_LINKS)('links to the $label page', ({ label, href }) => {
+        expect(screen.getByRole('link', { name: label })).toHaveAttribute('href', href);
     });
 
     it('has no placeholders left', () => {

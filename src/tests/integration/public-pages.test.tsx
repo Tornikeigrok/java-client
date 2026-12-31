@@ -10,15 +10,18 @@ import { BRAND_NAME } from '@/components/landing/constants/landing-header-consta
 import { HERO_CTA } from '@/components/landing/constants/landing-hero-constants';
 import { WORKPLACES_CTA, WORKPLACES_MORE } from '@/components/landing/constants/landing-workplaces-constants';
 import { LEGAL_COPY } from '@/components/legal/constants/legal-constants';
+import { HOME_SERVICES } from '@/components/services/constants/home-services-constants';
+import { RELATED_SERVICES_TITLE } from '@/components/services/constants/service-page-constants';
 import { NOT_FOUND_COPY, NOT_FOUND_META } from '@/constants/not-found';
 import { PAGE_META } from '@/constants/page-meta';
+import { HOME_SERVICE_SLUGS, SERVICE_LINKS, homeServiceRoute } from '@/constants/services';
 import { SITE_URL } from '@/constants/site';
 import { withPageMeta } from '@/lib/utils/page-html';
 import { stubFetch } from '../utils/fetch';
 import { renderWithProviders } from '../utils/render';
 import { setMobile } from '../utils/viewport';
 
-const PUBLIC_ROUTES = ['/', '/signin', '/terms', '/privacy', '/contact', '/workplace-organizing'];
+const PUBLIC_ROUTES = ['/', '/signin', '/terms', '/privacy', '/contact', '/workplace-organizing', ...HOME_SERVICE_SLUGS.map(homeServiceRoute)];
 
 const renderApp = (route: string) => renderWithProviders(<Suspense fallback={null}><App /></Suspense>, { route });
 const pageHeading = (name: RegExp) => screen.findByRole('heading', { level: 1, name });
@@ -28,6 +31,7 @@ beforeAll(async () => {
     await Promise.all([
         import('@/components/auth/login'),
         import('@/components/contact/contact'),
+        import('@/components/services/home-service-page'),
         import('@/components/workplace/workplace-page'),
         import('@/pages/not-found-page'),
         import('@/pages/terms-page'),
@@ -93,6 +97,45 @@ describe('Workplace page', () => {
         renderApp('/workplace-organizing');
         await workplacePage();
         await userEvent.click(screen.getAllByRole('link', { name: WORKPLACES_CTA.label })[0]);
+        expect(await signInPage()).toBeInTheDocument();
+    });
+});
+
+describe('Home service pages', () => {
+    const servicePage = async (slug: (typeof HOME_SERVICE_SLUGS)[number]) => {
+        const { title, accent } = HOME_SERVICES[slug].hero;
+        expect(await screen.findByRole('heading', { level: 1, name: `${title} ${accent}` })).toBeInTheDocument();
+    };
+
+    it.each(HOME_SERVICE_SLUGS)('opens /%s without signing in or calling the server', async (slug) => {
+        const fetchMock = stubFetch({});
+        renderApp(`/${slug}`);
+
+        await servicePage(slug);
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it.each(HOME_SERVICE_SLUGS)('opens /%s from the landing footer', async (slug) => {
+        const { label } = SERVICE_LINKS.find(({ href }) => href === `/${slug}`)!;
+        renderApp('/');
+        await userEvent.click(within(await screen.findByRole('contentinfo')).getByRole('link', { name: label }));
+        await servicePage(slug);
+    });
+
+    it('goes from one service to the next', async () => {
+        renderApp('/closet-organizing');
+        await servicePage('closet-organizing');
+        const related = within(screen.getByRole('navigation', { name: RELATED_SERVICES_TITLE }));
+        await userEvent.click(related.getByRole('link', { name: 'Garage & basement' }));
+
+        await servicePage('garage-basement-organizing');
+        await waitFor(() => expect(document.title).toBe(PAGE_META['garage-basement-organizing'].title));
+    });
+
+    it('takes a signed-out visitor from the quote button to sign in', async () => {
+        renderApp('/closet-organizing');
+        await servicePage('closet-organizing');
+        await userEvent.click(screen.getAllByRole('link', { name: HOME_SERVICES['closet-organizing'].cta.label })[0]);
         expect(await signInPage()).toBeInTheDocument();
     });
 });

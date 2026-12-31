@@ -27,7 +27,7 @@ export const Footer = () => {
             <p className='mt-4 max-w-xs text-[16px] leading-relaxed text-[#4A463F]'>{FOOTER_TAGLINE}</p>
           </div>
 
-          <nav aria-label='Footer' className='flex flex-wrap gap-x-20 gap-y-10'>
+          <nav aria-label='Footer' className='flex flex-wrap gap-x-14 gap-y-10'>
             {FOOTER_COLUMNS.map((col) => (
               <div key={col.title}>
                 <p className='font-serif text-[22px] leading-none text-[#5E6E4F] italic'>{col.title}</p>
