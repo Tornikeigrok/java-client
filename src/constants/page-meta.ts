@@ -7,6 +7,22 @@ export type PageMeta = { title: string; description: string };
 export const HOME_TITLE = `Home Organizer in North Bethesda & Bethesda, MD | ${BRAND_NAME}`;
 
 export const PAGE_META = {
+  'closet-organizing': {
+    title: `Closet Organizer in North Bethesda, MD | ${BRAND_NAME}`,
+    description: `Professional closet organizing in ${SERVICE_AREA}, MD. Clothes, shoes and drawers sorted with you. Free quote within 48 hours.`,
+  },
+  'kitchen-pantry-organizing': {
+    title: `Kitchen & Pantry Organizer in North Bethesda, MD | ${BRAND_NAME}`,
+    description: `Kitchen and pantry organizing in ${SERVICE_AREA}, MD. Cabinets and shelves set up for how you cook. Free quote within 48 hours.`,
+  },
+  'garage-basement-organizing': {
+    title: `Garage & Basement Organizer in North Bethesda, MD | ${BRAND_NAME}`,
+    description: `Garage, basement and attic organizing in ${SERVICE_AREA}, MD. Tools and gear sorted and labeled. Free quote within 48 hours.`,
+  },
+  'whole-home-organizing': {
+    title: `Home Decluttering & Organizing in Bethesda, MD | ${BRAND_NAME}`,
+    description: `Whole home organizing and decluttering in ${SERVICE_AREA}, MD. One plan for every room. Free quote within 48 hours.`,
+  },
   'workplace-organizing': {
     title: `Workplace Organizer in North Bethesda, MD | ${BRAND_NAME}`,
     description: `Workplace organizing for offices, clinics, shops and schools in ${SERVICE_AREA}, MD. Send photos for a free quote within 48 hours.`,
