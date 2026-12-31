@@ -60,6 +60,11 @@ describe('LandingBody: services', () => {
         }
     });
 
+    it('links every service name to its own page', () => {
+        for (const { name, to } of SERVICES) expect(within(card(name)).getByRole('link', { name })).toHaveAttribute('href', to);
+        expect(new Set(SERVICES.map(({ to }) => to)).size).toBe(SERVICES.length);
+    });
+
     it('rests on the featured service, follows the hovered one, and returns on leave', async () => {
         const user = userEvent.setup();
         const featured = SERVICES.find((s) => s.featured)!;
