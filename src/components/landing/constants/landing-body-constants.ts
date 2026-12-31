@@ -158,7 +158,6 @@ export const FAQ_HEADING = {
 };
 // Short service promises beside the questions; keep them true to the answers below.
 export const FAQ_PROMISES = [
-  'Insured, background-checked organizers',
   'Nothing leaves without your OK',
   'Free rescheduling up to 24 hours before',
   'Guidance on where to donate',
