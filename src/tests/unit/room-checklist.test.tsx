@@ -143,6 +143,13 @@ describe('RoomChecklist: keyboard', () => {
         expect(tab(1)).toHaveAttribute('aria-selected', 'true');
     });
 
+    it.each(['altKey', 'ctrlKey', 'metaKey'])('leaves arrow shortcuts with %s to the browser', (modifier) => {
+        const notPrevented = fireEvent.keyDown(tab(0), { key: 'ArrowLeft', [modifier]: true });
+
+        expect(notPrevented).toBe(true);
+        expect(tab(0)).toHaveAttribute('aria-selected', 'true');
+    });
+
     it('puts only the open room in the tab order', () => {
         const inOrder = within(screen.getByRole('tablist')).getAllByRole('tab').filter((t) => t.tabIndex === 0);
         expect(inOrder).toEqual([tab(0)]);
