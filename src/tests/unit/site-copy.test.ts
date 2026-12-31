@@ -18,6 +18,7 @@ import * as hero from '@/components/landing/constants/landing-hero-constants';
 import * as workplaces from '@/components/landing/constants/landing-workplaces-constants';
 import * as pricing from '@/components/landing/constants/landing-pricing-constants';
 import * as quotes from '@/components/quotes/constants/quotes-constants';
+import * as homeServices from '@/components/services/constants/home-services-constants';
 import * as workplace from '@/components/workplace/constants/workplace-constants';
 import { PRIVACY } from '@/components/legal/constants/privacy-constants';
 import { TERMS } from '@/components/legal/constants/terms-constants';
@@ -29,7 +30,7 @@ import * as notFound from '@/constants/not-found';
 
 // Dwellody is home organizing only. Guards against cleaning / moving copy creeping back into any user-facing text.
 describe('site copy', () => {
-    const modules = { address, auth, contact, dashboardAddress, dashboardAllBookings, dashboardCalendar, dashboardFeedback, dashboardHeader, dashboardPhotos, dashboardRoomSelection, dashboardVisitCard, dashboardWelcome, body, day, footer, header, hero, notFound, quoteReview, quotes, settings, visits, workplace, workplaces };
+    const modules = { address, auth, contact, dashboardAddress, dashboardAllBookings, dashboardCalendar, dashboardFeedback, dashboardHeader, dashboardPhotos, dashboardRoomSelection, dashboardVisitCard, dashboardWelcome, body, day, footer, header, hero, homeServices, notFound, quoteReview, quotes, settings, visits, workplace, workplaces };
 
     it.each(Object.entries(modules))('%s copy is organizing only', (_, mod) => {
         const text = JSON.stringify(mod);
@@ -63,6 +64,7 @@ describe('deposit copy', () => {
     const places = {
         'the hero': hero.HERO_PERKS,
         'the workplace page steps': workplace.WORKPLACE_STEPS,
+        ...Object.fromEntries(Object.entries(homeServices.HOME_SERVICES).map(([slug, { steps }]) => [`the ${slug} steps`, steps])),
         'the pricing notes': body.PRICING_EXTRAS,
         'the first step': body.STEPS[0],
         'the FAQ': body.FAQS,
@@ -92,6 +94,25 @@ describe('deposit copy', () => {
 
         expect(changes).toMatch(/refund your deposit in full/);
         expect(cancellations).toMatch(/refund your deposit/);
+    });
+
+    it.each([
+        ['the whole home page', homeServices.HOME_SERVICES['whole-home-organizing'].faqs],
+        ['the FAQ', body.FAQS],
+        ['the terms in short', TERMS.summary],
+        ['the payment terms', TERMS.sections.find(({ id }) => id === 'payment')],
+    ])('says the balance is charged after the final visit in %s', (_, copy) => {
+        expect(JSON.stringify(copy)).toMatch(/balance[^"]*final visit|final visit[^"]*balance/);
+    });
+
+    it('prices a project with several visits once, and calls the number of visits an estimate', () => {
+        const wholeHome = JSON.stringify(homeServices.HOME_SERVICES['whole-home-organizing'].faqs);
+        const quoteTerms = JSON.stringify(TERMS.sections.find(({ id }) => id === 'quotes'));
+
+        for (const text of [wholeHome, quoteTerms]) {
+            expect(text).toMatch(/one price for the whole project, not a price per visit/);
+            expect(text).toMatch(/estimate/);
+        }
     });
 
     it('never promises a confirmed visit for accepting alone', () => {
