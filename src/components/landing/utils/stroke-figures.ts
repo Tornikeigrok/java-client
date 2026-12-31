@@ -138,24 +138,21 @@ function pantry(): Figure {
 const DOORS = 13;
 const INSET = 0.93;
 const FAR = 0.8 ** (DOORS - 1);
-export const LAST_DOOR = { x: 0.575, y: 0.6, side: 0.5 * FAR * INSET, above: 0.59 * FAR * INSET, below: 0.39 * FAR };
+const THRESHOLD = FAR * INSET;
+export const LAST_DOOR = { x: 0.575, y: 0.6, side: 0.5 * THRESHOLD, above: 0.59 * THRESHOLD, below: 0.39 * THRESHOLD, floorReach: 1 / THRESHOLD };
 
 function doorway(): Figure {
   const { x, y: horizon } = LAST_DOOR;
-  const frames = range(DOORS).map((i) => {
-    const scale = 0.8 ** i;
+  const frame = (scale: number): Line => {
     const half = 0.5 * scale;
     const top = horizon - 0.59 * scale;
     const floor = horizon + 0.39 * scale;
-    const inset = INSET;
-    return [
-      [[x - half, floor], [x - half, top], [x + half, top], [x + half, floor]] as Line,
-      [[x - half * inset, floor], [x - half * inset, horizon - 0.59 * scale * inset], [x + half * inset, horizon - 0.59 * scale * inset], [x + half * inset, floor]] as Line,
-    ];
-  });
+    return [[x - half, floor], [x - half, top], [x + half, top], [x + half, floor]];
+  };
+  const frames = range(DOORS).map((i) => [frame(0.8 ** i), frame(0.8 ** i * INSET)]);
   const boards = range(9).map((i): Line => {
     const spread = (i - 4) / 4;
-    return [[x + spread * 0.5, horizon + 0.39], [x + spread * 0.5 * FAR, horizon + 0.39 * FAR]];
+    return [[x + spread * 0.5, horizon + 0.39], [x + spread * 0.5 * THRESHOLD, horizon + 0.39 * THRESHOLD]];
   });
   return { main: [{ lines: [...frames.slice(0, 7).flat(), ...boards] }], accent: [{ lines: frames.slice(7).flat() }] };
 }

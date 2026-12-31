@@ -1,4 +1,4 @@
-import { ACTS, STROKES, WALK } from '../constants/landing-phrases-constants';
+import { ACTS, DOORS, STROKES, WALK } from '../constants/landing-phrases-constants';
 import { locate } from './phrase-timeline';
 import {
   CLOTHES_GAP,
@@ -82,17 +82,76 @@ export function startStrokeField(canvas: HTMLCanvasElement, host: HTMLElement, n
   let last = 0;
   let drawnAs = '';
 
-  const drawLight = (pen: CanvasRenderingContext2D, x: number, y: number, door: { side: number; above: number; below: number }, strength: number) => {
+  const drawLight = (pen: CanvasRenderingContext2D, x: number, y: number, door: { side: number; above: number; below: number }, strength: number, swing: number, lineWidth: number) => {
+    const away = (across: number) => 1 / (1 + DOORS.depth * across * Math.sin(swing));
+    const gap = Math.min(1, (1 - Math.cos(swing)) * away(1));
     const reachOfLight = Math.min(door.side * 9, Math.hypot(width, height));
     const glow = pen.createRadialGradient(x, y, 0, x, y, reachOfLight);
-    glow.addColorStop(0, 'rgba(251, 250, 247, 0.5)');
-    glow.addColorStop(0.35, 'rgba(251, 250, 247, 0.14)');
+    glow.addColorStop(0, 'rgba(251, 250, 247, 0.36)');
+    glow.addColorStop(0.35, 'rgba(251, 250, 247, 0.09)');
     glow.addColorStop(1, 'rgba(251, 250, 247, 0)');
-    pen.globalAlpha = strength;
+    pen.globalAlpha = strength * (0.35 + 0.65 * gap);
     pen.fillStyle = glow;
     pen.fillRect(0, 0, width, height);
+    pen.globalAlpha = strength;
+
+    const sill = y + door.below;
+    const nearSide = door.side * LAST_DOOR.floorReach;
+    const nearEdge = y + door.below * LAST_DOOR.floorReach;
+    const spill = pen.createLinearGradient(0, sill, 0, nearEdge);
+    spill.addColorStop(0, 'rgba(251, 250, 247, 0.62)');
+    spill.addColorStop(0.12, 'rgba(251, 250, 247, 0.34)');
+    spill.addColorStop(0.45, 'rgba(251, 250, 247, 0.12)');
+    spill.addColorStop(1, 'rgba(251, 250, 247, 0)');
+    pen.fillStyle = spill;
+    pen.beginPath();
+    pen.moveTo(x - door.side * gap, sill);
+    pen.lineTo(x + door.side * gap, sill);
+    pen.lineTo(x + nearSide * gap, nearEdge);
+    pen.lineTo(x - nearSide * gap, nearEdge);
+    pen.fill();
+
     pen.fillStyle = WALK.light;
     pen.fillRect(x - door.side, y - door.above, door.side * 2, door.above + door.below);
+    if (gap === 1) return;
+
+    const tall = door.above + door.below;
+    const detail = clamp(door.side / (40 * unit) - 0.3);
+    pen.save();
+    pen.beginPath();
+    pen.rect(x - door.side, y - door.above, door.side * 2, tall);
+    pen.clip();
+    pen.fillStyle = DOORS.color;
+    pen.strokeStyle = STROKES.colors.accent;
+    pen.lineWidth = lineWidth;
+    for (const hinge of [-1, 1]) {
+      const at = (across: number, down: number) => {
+        const shrink = away(across);
+        return [x + hinge * door.side * (1 - across * Math.cos(swing)) * shrink, y + (tall * down - door.above) * shrink] as const;
+      };
+      const trace = (left: number, top: number, right: number, bottom: number) => {
+        pen.beginPath();
+        pen.moveTo(...at(left, top));
+        pen.lineTo(...at(right, top));
+        pen.lineTo(...at(right, bottom));
+        pen.lineTo(...at(left, bottom));
+        pen.closePath();
+      };
+      pen.globalAlpha = strength;
+      trace(0, 0, 1, 1);
+      pen.fill();
+      pen.stroke();
+      pen.globalAlpha = strength * detail;
+      trace(0.18, 0.08, 0.82, 0.44);
+      pen.stroke();
+      trace(0.18, 0.54, 0.82, 0.92);
+      pen.stroke();
+      const [knobX, knobY] = at(0.91, 0.49);
+      pen.beginPath();
+      pen.arc(knobX, knobY, door.side * 0.035 * away(0.91), 0, 2 * Math.PI);
+      pen.stroke();
+    }
+    pen.restore();
   };
 
   const drawLayer = (pen: CanvasRenderingContext2D, { scene, gathered, poured, turn, part, slide, eye, nudge, time, opening }: Layer) => {
@@ -267,7 +326,8 @@ export function startStrokeField(canvas: HTMLCanvasElement, host: HTMLElement, n
       const zoom = fullZoom ** (arrival ** 1.6);
       const eye = { fromX: doorX, fromY: doorY, x: doorX + (width / 2 - doorX) * centring, y: doorY + (height / 2 - doorY) * centring, zoom };
       const lit = smooth(within(gathered, [act.headStart, 1]));
-      drawLight(ctx, eye.x, eye.y, { side: side * zoom, above: above * zoom, below: below * zoom }, lit);
+      const swing = DOORS.ajar * lit + (DOORS.open - DOORS.ajar) * smooth(within(arrival, DOORS.opens));
+      drawLight(ctx, eye.x, eye.y, { side: side * zoom, above: above * zoom, below: below * zoom }, lit, swing, STROKES.lineWidth * unit * zoom ** 0.2);
       drawLayer(ctx, { scene, gathered, poured, turn, part, slide: 0, eye, nudge, time });
     } else {
       const { eye, beyond, opening } = passThrough(names[scene], pass);

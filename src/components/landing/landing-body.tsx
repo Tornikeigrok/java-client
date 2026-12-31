@@ -20,7 +20,6 @@ import {
   SERVICES_HEADING,
 } from './constants/landing-body-constants';
 import { HERO_CTA } from './constants/landing-hero-constants';
-import { BeforeAfter } from './before-after';
 import { Faq } from './faq';
 import { HowItWorks } from './how-it-works';
 import { RoomChecklist } from './room-checklist';
@@ -60,7 +59,7 @@ function Services() {
   const [active, setActive] = useState(featured);
 
   return (
-    <section id='services' className={`${SECTION} pb-28 lg:pb-36`}>
+    <section id='services' className={SECTION}>
       <m.div {...IN_VIEW} variants={STAGGER}>
         <div className='flex flex-wrap mt-32 items-start justify-between gap-6'>
           <m.h2 variants={FADE_UP} className='text-[48px] leading-[0.95] font-medium tracking-[-0.045em] text-[#1C1A17] sm:text-[64px] lg:text-[70px]'>
@@ -262,7 +261,6 @@ export const LandingBody = () => {
     <LazyMotion features={loadMotionFeatures} strict>
       <MotionConfig reducedMotion='user'>
         {isPhone ? <ServicesMobile /> : <Services />}
-        <BeforeAfter />
         <HowItWorks />
         <RoomChecklist />
         <Workplaces />

@@ -41,6 +41,7 @@ export const PHRASES: Phrase[] = [
 
 export const PHRASE_SCREENS = 2.6;
 export const WALK = { startsBeforeEnd: 0.36, screens: 2, overlapScreens: 0.8, arrivesAt: 0.94, light: '#FBFAF7' };
+export const DOORS = { ajar: 0.8, open: 2.15, opens: [0.25, 0.95], depth: 0.5, color: '#1D2219' };
 export const PHRASE_SETTLES_AT = 0.2;
 
 type Span = [from: number, to: number];
