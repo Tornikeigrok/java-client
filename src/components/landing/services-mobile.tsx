@@ -43,7 +43,7 @@ function ScopeGrid({ cells, fill }: { cells: number[]; fill: string }) {
 
 export function ServicesMobile() {
   return (
-    <section id='services' className='scroll-mt-20 px-4 pt-24 pb-24'>
+    <section id='services' className='scroll-mt-20 px-4 pt-24'>
       <m.div {...IN_VIEW} variants={STAGGER} className='px-2'>
         <m.h2 variants={FADE_UP} className='text-[min(15vw,68px)] leading-[0.92] font-medium tracking-[-0.05em] text-[#1C1A17]'>
           {SERVICES_HEADING.title}
