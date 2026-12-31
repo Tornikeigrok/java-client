@@ -1,4 +1,5 @@
 import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
+import type { WorkplaceIconName } from '../utils/workplace-icons';
 
 export const WORKPLACE_ROUTE = '/workplace-organizing';
 
@@ -6,15 +7,49 @@ export const WORKPLACES_HEADING = {
   eyebrow: 'Office & workplace organizing',
   title: 'We organize',
   accent: 'workplaces, too.',
-  body: 'The same careful work, for the places people work in. Supplies are easy to find, shared rooms stay usable, and everyone knows where things go.',
+  body: 'Shared supplies, files and equipment each get a clear place, so everyone on your team knows where things go.',
 };
 
 export const WORKPLACES_DIRECTORY_LABEL = 'Workplaces we organize';
-export const WORKPLACES = [
-  { name: 'Offices', spaces: 'Workstations, meeting rooms, file rooms and break rooms' },
-  { name: 'Clinics & hospitals', spaces: 'Reception, staff rooms, offices and general supply rooms' },
-  { name: 'Shops & showrooms', spaces: 'Stockrooms, displays and checkout counters' },
-  { name: 'Schools & studios', spaces: 'Classrooms, materials, storage and staff rooms' },
+type Space = { icon: WorkplaceIconName; name: string; covers: string };
+
+export const WORKPLACES: { name: string; spaces: Space[] }[] = [
+  {
+    name: 'Offices',
+    spaces: [
+      { icon: 'desk', name: 'Workstations', covers: 'Desks, drawers and cables' },
+      { icon: 'meeting', name: 'Meeting rooms', covers: 'Cabinets, equipment and supplies' },
+      { icon: 'cabinet', name: 'File rooms', covers: 'Shelves, boxes and binders' },
+      { icon: 'cup', name: 'Break rooms', covers: 'Kitchens, cabinets and counters' },
+    ],
+  },
+  {
+    name: 'Clinics & hospitals',
+    spaces: [
+      { icon: 'bell', name: 'Reception', covers: 'Front desk and waiting area' },
+      { icon: 'lockers', name: 'Staff rooms', covers: 'Lockers, cabinets and counters' },
+      { icon: 'bookshelf', name: 'Offices', covers: 'Desks, drawers and shelves' },
+      { icon: 'supplies', name: 'Supply rooms', covers: 'General supplies, grouped and labeled' },
+    ],
+  },
+  {
+    name: 'Shops & showrooms',
+    spaces: [
+      { icon: 'boxes', name: 'Stockrooms', covers: 'Inventory and back-stock' },
+      { icon: 'rack', name: 'Displays', covers: 'Shelves, racks and tables' },
+      { icon: 'register', name: 'Checkout counters', covers: 'Drawers, bags and supplies' },
+      { icon: 'desk', name: 'Back offices', covers: 'Desks, shelves and paperwork' },
+    ],
+  },
+  {
+    name: 'Schools & studios',
+    spaces: [
+      { icon: 'board', name: 'Classrooms', covers: 'Desks, shelves and cubbies' },
+      { icon: 'pencils', name: 'Materials', covers: 'Art, craft and teaching supplies' },
+      { icon: 'bins', name: 'Storage', covers: 'Equipment and shared gear' },
+      { icon: 'cup', name: 'Staff rooms', covers: 'Kitchens, cabinets and counters' },
+    ],
+  },
 ];
 
 export const WORKPLACES_NOTE = 'In healthcare, we work in non-clinical spaces only.';
