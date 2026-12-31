@@ -109,7 +109,9 @@ function Services() {
                   </div>
                 </div>
 
-                <h3 className='mt-8 text-[32px] leading-none font-medium tracking-[-0.035em] text-[#1C1A17] lg:text-[36px]'>{service.name}</h3>
+                <h3 className='mt-8 text-[32px] leading-none font-medium tracking-[-0.035em] text-[#1C1A17] lg:text-[36px]'>
+                  <Link to={service.to} className='underline decoration-current/25 decoration-1 underline-offset-[0.2em] transition-colors hover:decoration-current'>{service.name}</Link>
+                </h3>
                 <p className='mt-4 max-w-xs text-[16px] leading-relaxed text-[#4A463F]'>{service.pitch}</p>
 
                 <ul className='mt-8 flex flex-col gap-3 pb-10'>
