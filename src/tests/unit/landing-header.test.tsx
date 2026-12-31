@@ -21,6 +21,12 @@ describe('LandingHeader (desktop)', () => {
         expect(screen.getByRole('link', { name: `${BRAND_NAME} home` } )).toBeInTheDocument();
     });
 
+    it('shows the brand name with no dot after it', () => {
+        const logo = screen.getByRole('link', { name: `${BRAND_NAME} home` });
+        expect(logo).toHaveTextContent(new RegExp(`^${BRAND_NAME}$`));
+        expect(logo.querySelector('.rounded-full')).not.toBeInTheDocument();
+    });
+
     it("shows the main nav links", () => {
         expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
     });

@@ -25,6 +25,12 @@ describe('Footer', () => {
         expect(screen.getByText(FOOTER_TAGLINE)).toBeInTheDocument();
     });
 
+    it('shows the brand name with no dot after it', () => {
+        const logo = screen.getByRole('link', { name: `${BRAND_NAME} home` });
+        expect(logo).toHaveTextContent(new RegExp(`^${BRAND_NAME}$`));
+        expect(logo.querySelector('.rounded-full')).not.toBeInTheDocument();
+    });
+
     it('renders every column with its links', () => {
         const nav = within(screen.getByRole('navigation', { name: 'Footer' }));
         for (const col of FOOTER_COLUMNS) {
