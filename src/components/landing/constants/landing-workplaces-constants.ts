@@ -13,9 +13,12 @@ export const WORKPLACES_HEADING = {
 export const WORKPLACES_DIRECTORY_LABEL = 'Workplaces we organize';
 type Space = { icon: WorkplaceIconName; name: string; covers: string };
 
-export const WORKPLACES: { name: string; spaces: Space[] }[] = [
+export const WORKPLACES_AND_MORE = 'And more:';
+
+export const WORKPLACES: { name: string; more: string; spaces: Space[] }[] = [
   {
     name: 'Offices',
+    more: 'private offices, supply rooms, mail rooms, or any other space your team uses.',
     spaces: [
       { icon: 'desk', name: 'Workstations', covers: 'Desks, drawers and cables' },
       { icon: 'meeting', name: 'Meeting rooms', covers: 'Cabinets, equipment and supplies' },
@@ -25,6 +28,7 @@ export const WORKPLACES: { name: string; spaces: Space[] }[] = [
   },
   {
     name: 'Clinics & hospitals',
+    more: 'break rooms, meeting rooms, or any other non-clinical space.',
     spaces: [
       { icon: 'bell', name: 'Reception', covers: 'Front desk and waiting area' },
       { icon: 'lockers', name: 'Staff rooms', covers: 'Lockers, cabinets and counters' },
@@ -34,6 +38,7 @@ export const WORKPLACES: { name: string; spaces: Space[] }[] = [
   },
   {
     name: 'Shops & showrooms',
+    more: 'break rooms, supply rooms, or any other space your team uses.',
     spaces: [
       { icon: 'boxes', name: 'Stockrooms', covers: 'Inventory and back-stock' },
       { icon: 'rack', name: 'Displays', covers: 'Shelves, racks and tables' },
@@ -43,6 +48,7 @@ export const WORKPLACES: { name: string; spaces: Space[] }[] = [
   },
   {
     name: 'Schools & studios',
+    more: 'offices, supply rooms, or any other space your team uses.',
     spaces: [
       { icon: 'board', name: 'Classrooms', covers: 'Desks, shelves and cubbies' },
       { icon: 'pencils', name: 'Materials', covers: 'Art, craft and teaching supplies' },
