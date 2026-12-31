@@ -23,11 +23,10 @@ export const AuthLeftContent = () => {
         className='pointer-events-none absolute -top-3 -left-3 h-[calc(100%+1.5rem)] w-[calc(100%+0.75rem)] mask-[linear-gradient(transparent_5%,black_26%,black_48%,transparent_76%)]'
       />
 
-      <Link to='/' className='group relative inline-flex items-baseline gap-1.5 self-start' aria-label={`${BRAND_NAME} home`}>
+      <Link to='/' className='relative inline-flex self-start' aria-label={`${BRAND_NAME} home`}>
         <span className='font-serif text-[28px] leading-none tracking-tight'>
           Dwell<em className='text-[#5E6E4F]'>ody</em>
         </span>
-        <span className='size-1.5 rounded-full bg-[#5E6E4F] transition-transform duration-300 group-hover:scale-150' />
       </Link>
 
       <div className='pointer-events-none relative'>
