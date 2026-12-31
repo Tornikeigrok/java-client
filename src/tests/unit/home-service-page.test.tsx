@@ -180,6 +180,14 @@ describe('Home services: regressions', () => {
         }
     });
 
+    it('asks for room counts in the note, as home bookings have no quantity field', () => {
+        const closets = HOME_SERVICES['closet-organizing'].faqs.find(({ q }) => /more than one closet/i.test(q))!.a;
+        const wholeHome = HOME_SERVICES['whole-home-organizing'].steps[0].body;
+
+        for (const text of [closets, wholeHome]) expect(text).toMatch(/in the note/);
+        expect(JSON.stringify(HOME_SERVICES)).not.toMatch(/set the number|photos of each (one|room|closet)/i);
+    });
+
     it('never offers junk hauling, installation or hazardous materials', () => {
         const { limits } = HOME_SERVICES['garage-basement-organizing'];
         expect(JSON.stringify(limits)).toMatch(/hauling.*hazardous.*mounting/i);
