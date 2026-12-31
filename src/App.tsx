@@ -7,6 +7,7 @@ import { useLayoutEffect } from "react";
 import { useNavigationType } from "react-router";
 import { Toaster } from "./ui/toaster";
 import { Spinner } from "./components/auth/spinner";
+import { HOME_SERVICE_SLUGS, homeServiceRoute } from "./constants/services";
 
 
 const Login = lazy(() => import('./components/auth/login').then((m) => ({ default: m.Login })));
@@ -26,6 +27,7 @@ const TermsPage = lazy(() => import('./pages/terms-page').then((m) => ({ default
 const PrivacyPage = lazy(() => import('./pages/privacy-page').then((m) => ({ default: m.PrivacyPage })));
 const QuoteReview = lazy(() => import('./admin/quote-review').then((m) => ({ default: m.QuoteReview })));
 const WorkplacePage = lazy(() => import('./components/workplace/workplace-page').then((m) => ({ default: m.WorkplacePage })));
+const HomeServicePage = lazy(() => import('./components/services/home-service-page').then((m) => ({ default: m.HomeServicePage })));
 const NotFoundPage = lazy(() => import('./pages/not-found-page').then((m) => ({ default: m.NotFoundPage })));
 const Contact = lazy(() => import('./components/contact/contact').then((m) => ({ default: m.Contact })));
 
@@ -58,6 +60,9 @@ function App() {
        <Route path="/terms" element={<TermsPage />} />
        <Route path="/privacy" element={<PrivacyPage />} />
        <Route path="/workplace-organizing" element={<WorkplacePage />} />
+       {HOME_SERVICE_SLUGS.map((slug) => (
+         <Route key={slug} path={homeServiceRoute(slug)} element={<HomeServicePage slug={slug} />} />
+       ))}
        <Route path="/contact" element={<Contact />} />
        {/** Require auth for the following children pages */}
        <Route element={<RequireAuth />}>
