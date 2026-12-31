@@ -72,6 +72,13 @@ describe('DashboardHeader (desktop)', () => {
         expect(screen.getByRole('link', { name: `${BRAND_NAME} dashboard` })).toHaveAttribute('href', '/dashboard');
     });
 
+    it('shows the brand name with no dot after it', () => {
+        renderHeader();
+        const logo = screen.getByRole('link', { name: `${BRAND_NAME} dashboard` });
+        expect(logo).toHaveTextContent(new RegExp(`^${BRAND_NAME}$`));
+        expect(logo.querySelector('.rounded-full')).not.toBeInTheDocument();
+    });
+
     it('shows every section in the nav, in order', () => {
         renderHeader();
         const nav = within(screen.getByRole('navigation', { name: 'Dashboard' }));
