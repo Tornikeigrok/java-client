@@ -67,7 +67,7 @@ export const ROOMS_HEADING = {
   eyebrow: 'What’s included',
   title: 'Nothing left',
   accent: 'to guess.',
-  more: { lead: 'Any room you have.', text: 'Garage, attic, laundry room, home office and more. If it’s in your house, we can organize it.' },
+  more: { lead: 'Any room you have.', text: 'Garage, attic, laundry room, home office and more. If it’s in your house, we can organize it.', link: { label: 'Garage & basement organizing', to: homeServiceRoute('garage-basement-organizing') } },
   note: 'Labels, dividers and donation guidance included.',
 };
 export const ROOM_PHASES = { edit: 'Sort & edit', order: 'Set in order' };

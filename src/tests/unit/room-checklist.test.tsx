@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
 import { ROOMS, ROOMS_HEADING, ROOM_AUTOPLAY_MS } from '@/components/landing/constants/landing-body-constants';
 import { RoomChecklist } from '@/components/landing/room-checklist';
 import { setMobile } from '../utils/viewport';
@@ -15,16 +16,18 @@ const tab = (i: number) => screen.getByRole('tab', { name: ROOMS[i].name });
 const timer = () => screen.getByRole('tab', { selected: true }).querySelector<HTMLElement>('[style*="animation-duration"]')!;
 const finishTimer = () => fireEvent(timer(), new Event('webkitAnimationEnd', { bubbles: true }));
 
+const checklist = () => <MemoryRouter><RoomChecklist /></MemoryRouter>;
+
 let rerender: ReturnType<typeof render>['rerender'];
 
 const setInView = (inView: boolean) => {
     view.inView = inView;
-    rerender(<RoomChecklist />);
+    rerender(checklist());
 };
 
 beforeEach(() => {
     view.inView = true;
-    ({ rerender } = render(<RoomChecklist />));
+    ({ rerender } = render(checklist()));
 });
 
 describe('RoomChecklist: copy', () => {
@@ -43,6 +46,10 @@ describe('RoomChecklist: copy', () => {
             expect(screen.getByText(ROOMS_HEADING.more.lead).closest('p')).toHaveTextContent(`${ROOMS_HEADING.more.lead} ${ROOMS_HEADING.more.text}`);
             expect(screen.getByText(ROOMS_HEADING.note)).toBeInTheDocument();
         }
+    });
+
+    it('links to the garage and basement page', () => {
+        expect(screen.getByRole('link', { name: ROOMS_HEADING.more.link.label })).toHaveAttribute('href', '/garage-basement-organizing');
     });
 
     it('keeps every checklist in the page, but only the open one reachable', () => {

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { m, useInView } from 'motion/react';
+import { Link } from 'react-router';
 import { useIsMobile } from '@/hooks/use-is-mobile';
 import { FADE_UP, IN_VIEW, ROOMS, ROOMS_HEADING, ROOMS_START, ROOM_AUTOPLAY_MS, ROOM_PHASES, STAGGER } from './constants/landing-body-constants';
 import { ArrowIcon } from './utils/icons';
@@ -177,7 +178,10 @@ export function RoomChecklist() {
 
         <div className='mt-10 flex flex-wrap items-baseline justify-between gap-x-10 gap-y-4 border-t border-[#1C1A17]/15 pt-6'>
           <p className='max-w-2xl text-[17px] leading-relaxed text-pretty text-[#2E2B26]'>
-            <span className='font-medium text-[#1C1A17]'>{ROOMS_HEADING.more.lead}</span> {ROOMS_HEADING.more.text}
+            <span className='font-medium text-[#1C1A17]'>{ROOMS_HEADING.more.lead}</span> {ROOMS_HEADING.more.text}{' '}
+            <Link to={ROOMS_HEADING.more.link.to} className='text-[#1C1A17] underline decoration-current/40 underline-offset-4 transition-colors hover:decoration-current'>
+              {ROOMS_HEADING.more.link.label}
+            </Link>
           </p>
           <p className='text-[14px] text-[#4A463F]'>{ROOMS_HEADING.note}</p>
         </div>
