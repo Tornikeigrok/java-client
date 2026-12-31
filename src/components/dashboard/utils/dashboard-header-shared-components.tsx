@@ -35,11 +35,10 @@ export function headerBarClass(scrolled: boolean) {
 
 export function BrandLogo({ className = 'text-[26px]' }: { className?: string }) {
   return (
-    <Link to={DASHBOARD_HOME_ROUTE} className='group flex w-fit items-baseline gap-1.5' aria-label={`${BRAND_NAME} dashboard`}>
+    <Link to={DASHBOARD_HOME_ROUTE} className='flex w-fit' aria-label={`${BRAND_NAME} dashboard`}>
       <span className={`font-serif leading-none tracking-tight text-[#1C1A17] ${className}`}>
         Dwell<em className='text-[#5E6E4F]'>ody</em>
       </span>
-      <span className='size-1.5 rounded-full bg-[#5E6E4F] transition-transform duration-300 group-hover:scale-150' />
     </Link>
   );
 }
