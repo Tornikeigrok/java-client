@@ -80,7 +80,7 @@ export function RoomChecklist() {
 
   const onKeyDown = (e: KeyboardEvent) => {
     const step = STEP_BY_KEY[e.key];
-    if (!step) return;
+    if (!step || e.altKey || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     const next = (active + step + ROOMS.length) % ROOMS.length;
     pick(next);

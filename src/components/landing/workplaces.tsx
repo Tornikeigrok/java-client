@@ -135,7 +135,7 @@ function Folder() {
 
   const onKeyDown = (e: KeyboardEvent) => {
     const target = TARGET_BY_KEY[e.key];
-    if (!target) return;
+    if (!target || e.altKey || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     const next = target(active);
     pick(next);
