@@ -5,9 +5,6 @@ import { SERVICE_AREA } from '@/constants/service-area';
 // Copy + data for the landing body. Bracketed values are placeholders to replace with real numbers.
 import type { Variants } from 'motion/react';
 
-// Photos live in /public. src: null renders a labelled placeholder until the real photo exists.
-export type Photo = { src: string | null; alt: string; width: number; height: number; objectPosition?: string; srcSet?: string; sizes?: string };
-
 export const SERVICES_HEADING = { title: 'Order, made', accent: 'personal.', aside: 'From one drawer to the entire home.' };
 
 export const SCOPE_PLAN_CELLS = 8;
@@ -51,26 +48,6 @@ export const PRICING_EXTRAS = [
   { label: 'See your price first.', text: `Send photos and get a quote within 48 hours. If it suits you, a ${DEPOSIT} deposit confirms your visit.` },
   { label: 'Save 15% on recurring visits.', text: 'Any service except whole home.' },
 ];
-
-// The same photo at several widths; the browser downloads only the one that fits the screen.
-// sizes = how wide the whole image is drawn: twice the frame, since each side shows half of it.
-const PANTRY_PHOTO = {
-  src: '/pantry-before-after-3168.webp',
-  srcSet: '/pantry-before-after-960.webp 960w, /pantry-before-after-1600.webp 1600w, /pantry-before-after-2400.webp 2400w, /pantry-before-after-3168.webp 3168w',
-  sizes: '(min-width: 1024px) 80vw, 190vw',
-  width: 3168,
-  height: 990,
-};
-
-export const BEFORE_AFTER = {
-  eyebrow: 'The difference',
-  title: 'Same pantry,',
-  accent: 'one afternoon.',
-  body: 'A home organizer works one shelf at a time: empty it, edit it, give everything a place.',
-  // One side-by-side image (before | after), each half 1584x990 (16:10).
-  before: { ...PANTRY_PHOTO, alt: 'Cluttered pantry with bags and boxes before organizing' },
-  after: { ...PANTRY_PHOTO, alt: 'Organized pantry with glass jars and baskets after a visit' },
-} satisfies Record<string, unknown> & { before: Photo; after: Photo };
 
 // Section reads "Simple by design."; the eyebrow names it for visitors and search.
 export const STEPS_HEADING = { eyebrow: 'How it works', title: 'Simple by', accent: 'design.' };
