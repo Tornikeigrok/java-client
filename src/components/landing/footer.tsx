@@ -18,11 +18,10 @@ export const Footer = () => {
       <div className='rounded-t-[28px] bg-[#F1ECE3] px-6 lg:px-12'>
         <div className='flex flex-col gap-12 border-b border-[#1C1A17]/12 py-14 lg:flex-row lg:justify-between'>
           <div>
-            <Link to='/' className='group inline-flex items-baseline gap-1.5' aria-label={`${BRAND_NAME} home`}>
+            <Link to='/' className='inline-flex' aria-label={`${BRAND_NAME} home`}>
               <span className='font-serif text-[40px] leading-none tracking-tight text-[#1C1A17]'>
                 Dwell<em className='text-[#5E6E4F]'>ody</em>
               </span>
-              <span className='size-1.5 rounded-full bg-[#5E6E4F] transition-transform duration-300 group-hover:scale-150' />
             </Link>
             <p className='mt-4 max-w-xs text-[16px] leading-relaxed text-[#4A463F]'>{FOOTER_TAGLINE}</p>
           </div>
