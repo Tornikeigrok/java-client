@@ -115,6 +115,13 @@ describe('deposit copy', () => {
         }
     });
 
+    it('says what is owed when a project with several visits ends early', () => {
+        const changes = JSON.stringify(TERMS.sections.find(({ id }) => id === 'changes'));
+
+        expect(changes).toMatch(/more than one visit and you end the project after the first one, you pay for the work already done/);
+        expect(changes).toMatch(/deposit counts toward that amount/);
+    });
+
     it('never promises a confirmed visit for accepting alone', () => {
         const text = JSON.stringify([hero, body, dashboardAllBookings, visits, quotes, TERMS]);
 

@@ -91,6 +91,7 @@ export const TERMS: LegalDocument = {
       title: 'Rescheduling and cancellations',
       body: [
         `You can reschedule or cancel for free up to 24 hours before your visit. If you cancel in that time, we’ll refund your deposit in full. If you cancel later than that, or we can’t get in at the agreed time, we’ll charge a ${LATE_CANCELLATION_FEE} late cancellation fee.`,
+        'If your quote covers more than one visit and you end the project after the first one, you pay for the work already done. Your deposit counts toward that amount, and we’ll refund any part of it left over.',
         'If we need to move or cancel your visit, we’ll tell you as soon as we can and offer another time. If no other time works, we’ll refund your deposit and anything else you’ve paid for that visit.',
       ],
     },
