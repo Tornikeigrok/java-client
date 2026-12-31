@@ -29,13 +29,16 @@ describe('Workplaces', () => {
         expect(screen.getByText(WORKPLACES_HEADING.body)).toBeInTheDocument();
     });
 
-    it('lists every workplace in order with its spaces', () => {
-        const rows = within(screen.getByRole('list', { name: WORKPLACES_DIRECTORY_LABEL })).getAllByRole('listitem');
+    it('has a tab for every workplace, in order, each with its spaces', () => {
+        const tabs = within(screen.getByRole('tablist', { name: WORKPLACES_DIRECTORY_LABEL })).getAllByRole('tab');
 
-        expect(rows).toHaveLength(WORKPLACES.length);
-        WORKPLACES.forEach(({ name, spaces }, i) => {
-            expect(within(rows[i]).getByRole('heading', { level: 3, name })).toBeInTheDocument();
-            expect(within(rows[i]).getByText(spaces)).toBeInTheDocument();
+        expect(tabs.map(({ textContent }) => textContent)).toEqual(WORKPLACES.map(({ name }) => name));
+        WORKPLACES.forEach(({ spaces }, i) => {
+            const panel = document.getElementById(tabs[i].getAttribute('aria-controls')!)!;
+            spaces.forEach(({ name, covers }) => {
+                expect(within(panel).getByText(name, { selector: 'h4' })).toBeInTheDocument();
+                expect(within(panel).getByText(covers)).toBeInTheDocument();
+            });
         });
     });
 
