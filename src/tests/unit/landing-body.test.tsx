@@ -126,7 +126,8 @@ describe('LandingBody: how it works', () => {
 
 describe('LandingBody: room checklist', () => {
     const tab = (name: string) => screen.getByRole('tab', { name });
-    const panel = () => screen.getByRole('tabpanel');
+    const checklist = () => within(screen.getByRole('region', { name: /to guess/i }));
+    const panel = () => checklist().getByRole('tabpanel');
     const items = (room: (typeof ROOMS)[number]) => [...room.edit, ...room.order];
 
     it('starts on the first room', () => {
@@ -154,7 +155,7 @@ describe('LandingBody: room checklist', () => {
         const user = userEvent.setup();
         for (const room of ROOMS) {
             await user.click(tab(room.name));
-            const selected = screen.getAllByRole('tab').filter((t) => t.getAttribute('aria-selected') === 'true');
+            const selected = checklist().getAllByRole('tab').filter((t) => t.getAttribute('aria-selected') === 'true');
             expect(selected).toEqual([tab(room.name)]);
         }
     });
