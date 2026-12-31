@@ -21,6 +21,12 @@ describe('AuthRightContent: top bar', () => {
         expect(screen.getByRole('link', { name: `${BRAND_NAME} home` })).toHaveAttribute('href', '/');
         expect(screen.getByRole('link', { name: 'Back to site' })).toHaveAttribute('href', '/');
     });
+
+    it('shows the brand name with no dot after it', () => {
+        const logo = screen.getByRole('link', { name: `${BRAND_NAME} home` });
+        expect(logo).toHaveTextContent(new RegExp(`^${BRAND_NAME}$`));
+        expect(logo.querySelector('.rounded-full')).not.toBeInTheDocument();
+    });
 });
 
 describe('AuthRightContent: login (default)', () => {

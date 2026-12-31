@@ -21,6 +21,12 @@ describe('AuthLeftContent', () => {
         expect(screen.getByRole('link', { name: `${BRAND_NAME} home` })).toHaveAttribute('href', '/');
     });
 
+    it('shows the brand name with no dot after it', () => {
+        const logo = screen.getByRole('link', { name: `${BRAND_NAME} home` });
+        expect(logo).toHaveTextContent(new RegExp(`^${BRAND_NAME}$`));
+        expect(logo.querySelector('.rounded-full')).not.toBeInTheDocument();
+    });
+
     it('shows the quote and every proof point', () => {
         expect(screen.getByText(AUTH_LEFT.quoteAccent)).toBeInTheDocument();
         for (const point of AUTH_LEFT.proof) {

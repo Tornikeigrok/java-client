@@ -19,11 +19,10 @@ export function AuthPanel({ children }: { children: ReactNode }) {
   return (
     <section className='flex flex-1 flex-col bg-[#FBFAF7] lg:shadow-[0_12px_40px_-16px_rgba(28,26,23,0.16)] px-6 sm:px-10 lg:min-w-0 lg:overflow-y-auto lg:rounded-[18px] lg:py-4'>
       <div className='flex items-center justify-between pt-5 lg:-mr-5 lg:justify-end lg:pt-0'>
-        <Link to='/' className='inline-flex items-baseline gap-1 lg:hidden' aria-label={`${BRAND_NAME} home`}>
+        <Link to='/' className='inline-flex lg:hidden' aria-label={`${BRAND_NAME} home`}>
           <span className='font-serif text-[28px] leading-none tracking-tight text-[#1C1A17]'>
             Dwell<em className='text-[#5E6E4F]'>ody</em>
           </span>
-          <span className='size-1.5 rounded-full bg-[#5E6E4F]' />
         </Link>
         <Link to='/' className='group -mr-4 inline-flex h-10 items-center gap-2 rounded-full px-4 text-[14px] text-[#4A463F] transition-colors outline-none hover:text-[#1C1A17] focus-visible:ring-2 focus-visible:ring-[#5E6E4F] lg:mr-0 lg:hover:bg-[#F1ECE3]'>
           <svg viewBox='0 0 24 24' className='size-4 transition-transform duration-300 group-hover:-translate-x-0.5' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>

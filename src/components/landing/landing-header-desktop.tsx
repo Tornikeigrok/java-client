@@ -18,11 +18,10 @@ export const LandingHeaderDesktop = ({ scrolled }: LandingHeaderProps) => {
               : 'border-[#E6E1D8]/70 shadow-[0_4px_20px_-12px_rgba(28,26,23,0.12)]'
           }`}
         >
-          <Link to='/' className='group flex items-baseline gap-1.5' aria-label={`${BRAND_NAME} home`}>
+          <Link to='/' className='flex' aria-label={`${BRAND_NAME} home`}>
             <span className="font-serif text-[28px] leading-none tracking-tight text-[#1C1A17]">
               Dwell<em className='text-[#5E6E4F]'>ody</em>
             </span>
-            <span className='size-1.5 rounded-full bg-[#5E6E4F] transition-transform duration-300 group-hover:scale-150' />
           </Link>
 
           <NavLinks className='flex items-center' />
