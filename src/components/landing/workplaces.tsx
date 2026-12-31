@@ -5,6 +5,7 @@ import { slotOf, type Slot } from '@/ui/glide-highlight';
 import { FADE_UP, IN_VIEW, STAGGER } from './constants/landing-body-constants';
 import {
   WORKPLACES,
+  WORKPLACES_AND_MORE,
   WORKPLACES_CONTACT,
   WORKPLACES_CTA,
   WORKPLACES_DIRECTORY_LABEL,
@@ -81,27 +82,37 @@ function GlidingTab({ left, width }: Slot) {
 }
 
 function Spaces({ index, on, from }: { index: number; on: boolean; from: 'left' | 'right' }) {
+  const { spaces, more } = WORKPLACES[index];
+  const arrive = 'motion-safe:duration-800 motion-safe:ease-[cubic-bezier(0.16,1,0.3,1)]';
   const away = `motion-safe:duration-200 motion-safe:ease-in opacity-0 ${from === 'left' ? 'motion-safe:-translate-x-6' : 'motion-safe:translate-x-6'}`;
   return (
-    <ul className='grid lg:grid-cols-4'>
-      {WORKPLACES[index].spaces.map(({ icon, name, covers }, i) => {
-        const delay = SPACE_START_MS + i * SPACE_DELAY_MS;
-        return (
-          <li key={name} className={`py-5 not-first:border-t lg:px-8 lg:py-2 lg:not-first:border-t-0 lg:not-first:border-l ${on ? 'border-[#1C1A17]/12' : 'border-transparent'}`}>
-            <div
-              className={`flex items-center gap-5 motion-safe:transition-[opacity,translate] lg:flex-col lg:items-start lg:gap-10 ${on ? 'motion-safe:duration-800 motion-safe:ease-[cubic-bezier(0.16,1,0.3,1)]' : away}`}
-              style={{ transitionDelay: on ? `${delay}ms` : undefined }}
-            >
-              <WorkplaceIcon name={icon} drawn={on} delay={delay} />
-              <div>
-                <h4 className='text-[21px] leading-tight font-medium tracking-[-0.03em] text-[#1C1A17] lg:text-[26px]'>{name}</h4>
-                <p className='mt-1 text-[15px] leading-snug text-pretty text-[#4A463F] lg:mt-2 lg:text-[16px]'>{covers}</p>
+    <>
+      <ul className='grid lg:grid-cols-4'>
+        {spaces.map(({ icon, name, covers }, i) => {
+          const delay = SPACE_START_MS + i * SPACE_DELAY_MS;
+          return (
+            <li key={name} className={`py-5 not-first:border-t lg:px-8 lg:py-0 lg:not-first:border-t-0 ${on ? 'border-[#1C1A17]/12' : 'border-transparent'}`}>
+              <div
+                className={`flex items-center gap-5 motion-safe:transition-[opacity,translate] lg:flex-col lg:items-start lg:gap-7 ${on ? arrive : away}`}
+                style={{ transitionDelay: on ? `${delay}ms` : undefined }}
+              >
+                <WorkplaceIcon name={icon} drawn={on} delay={delay} />
+                <div>
+                  <h4 className='text-[21px] leading-tight font-medium tracking-[-0.03em] text-[#1C1A17] lg:text-[26px]'>{name}</h4>
+                  <p className='mt-1 text-[15px] leading-snug text-pretty text-[#4A463F] lg:mt-2 lg:text-[16px]'>{covers}</p>
+                </div>
               </div>
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+            </li>
+          );
+        })}
+      </ul>
+      <p
+        className={`border-t pt-5 pb-2 text-[16px] leading-relaxed text-pretty text-[#4A463F] motion-safe:transition-[opacity,translate] lg:mt-10 lg:border-t-0 lg:px-8 lg:py-0 lg:text-[17px] ${on ? `border-[#1C1A17]/12 ${arrive}` : `border-transparent ${away}`}`}
+        style={{ transitionDelay: on ? `${SPACE_START_MS + spaces.length * SPACE_DELAY_MS}ms` : undefined }}
+      >
+        <em className='mr-1 font-serif text-[1.3em] leading-none tracking-[-0.01em] text-[#4E5D41]'>{WORKPLACES_AND_MORE}</em> {more}
+      </p>
+    </>
   );
 }
 
@@ -179,11 +190,15 @@ function Folder() {
         })}
       </div>
 
-      <div className='relative z-10 -mt-px grid rounded-b-[28px] bg-[#E0E4D1] px-6 py-4 lg:rounded-tr-[28px] lg:px-0 lg:py-14 [&>*]:col-start-1 [&>*]:row-start-1'>
+      <div className='relative z-10 -mt-px grid bg-linear-to-b from-[#E0E4D1] from-45% to-[#E0E4D1]/0 px-6 pt-4 pb-6 [--icon-height:5.5rem] lg:rounded-tr-[28px] lg:px-0 lg:pt-16 lg:pb-12 xl:[--icon-height:6.5rem]'>
+        <span
+          aria-hidden='true'
+          className={`absolute right-0 left-8 top-[calc(4rem+var(--icon-height))] hidden h-px origin-left bg-linear-to-r from-[#4E5D41]/40 from-75% to-[#4E5D41]/0 motion-safe:transition-[scale] motion-safe:duration-1200 motion-safe:ease-[cubic-bezier(0.65,0,0.35,1)] lg:block ${seen ? '' : 'scale-x-0'}`}
+        />
         {WORKPLACES.map(({ name }, i) => {
           const on = i === active;
           return (
-            <div key={name} id={`workplace-panel-${i}`} role='tabpanel' aria-labelledby={`workplace-tab-${i}`} aria-hidden={!on} inert={!on} className={on ? '' : 'invisible motion-safe:transition-[visibility] motion-safe:duration-200'}>
+            <div key={name} id={`workplace-panel-${i}`} role='tabpanel' aria-labelledby={`workplace-tab-${i}`} aria-hidden={!on} inert={!on} className={`relative col-start-1 row-start-1 ${on ? '' : 'invisible motion-safe:transition-[visibility] motion-safe:duration-200'}`}>
               <h3 className='sr-only'>{name}</h3>
               <Spaces index={i} on={on && seen} from={i < active ? 'left' : 'right'} />
             </div>
