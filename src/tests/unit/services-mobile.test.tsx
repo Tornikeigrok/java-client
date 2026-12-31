@@ -43,6 +43,10 @@ describe('ServicesMobile', () => {
         expect(within(card(name)).getByRole('link', { name: `Get a quote for ${name}` })).toHaveAttribute('href', '/signin');
     });
 
+    it.each(SERVICES)('links the name $name to its own page', ({ name, to }) => {
+        expect(within(card(name)).getByRole('link', { name })).toHaveAttribute('href', to);
+    });
+
     it.each(SERVICES)('fills one block per space $name covers', ({ name, scope }) => {
         expect(card(name).querySelectorAll('div[aria-hidden="true"] > span > span')).toHaveLength(scope.cells.length);
     });
