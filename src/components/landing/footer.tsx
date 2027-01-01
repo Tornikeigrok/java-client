@@ -6,6 +6,7 @@ import {
   FOOTER_LEGAL_LINKS,
   FOOTER_TAGLINE,
 } from './constants/landing-footer-constants';
+import { Wordmark } from '@/ui/wordmark';
 
 const UNDERLINE =
   'bg-[linear-gradient(currentColor,currentColor)] bg-no-repeat [background-position:0_100%] [background-size:0%_1px] transition-[background-size,color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:[background-size:100%_1px] focus-visible:[background-size:100%_1px]';
@@ -20,7 +21,7 @@ export const Footer = () => {
           <div>
             <Link to='/' className='inline-flex' aria-label={`${BRAND_NAME} home`}>
               <span className='font-serif text-[40px] leading-none tracking-tight text-[#1C1A17]'>
-                Dwell<em className='text-[#5E6E4F]'>ody</em>
+                <Wordmark />
               </span>
             </Link>
             <p className='mt-4 max-w-xs text-[16px] leading-relaxed text-[#4A463F]'>{FOOTER_TAGLINE}</p>
