@@ -54,7 +54,7 @@ export const visitorContactValidation = contactValidation.extend({
     name: z.string().trim().min(1, 'Please enter your name.').max(80, 'Your name must be 80 characters or fewer.'),
     phone: z.string().trim().max(25, 'Please enter a valid phone number.').refine((phone) => !phone || isPhone(phone), 'Please enter a valid phone number.'),
     zip,
-    service: z.string(),
+    service: z.string().nullable(),
     other: z.string().trim().max(80, 'Please keep this to 80 characters or fewer.').optional(),
     message: z.string().trim().min(1, 'Please write a message.').max(1500, 'Your message must be 1500 characters or fewer.'),
 });

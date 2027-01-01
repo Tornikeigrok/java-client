@@ -11,7 +11,7 @@ export type LegalDocument = {
 };
 
 export const LEGAL_EMAIL = 'dwellody.support@gmail.com';
-export const LEGAL_UPDATED = 'December, 2026';
+export const LEGAL_UPDATED = 'January, 2027';
 
 export const LEGAL_FOCUS = 'rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#5E6E4F]';
 

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Contact } from '@/components/contact/contact';
 import {
@@ -217,6 +217,21 @@ describe('Contact for visitors: sending', () => {
     it('sends the required details above the message, and leaves out what was skipped', async () => {
         await renderVisitor();
         await fillIn('  The pantry is full  ');
+        await submit();
+
+        await screen.findByRole('heading', sentHeading);
+        expect(sentMessages()).toEqual([
+            ['POST', { from: 'sam@example.com', message: 'Full name: Sam Lee\nZIP code: 20852\n\nThe pantry is full' }],
+        ]);
+    });
+
+    it('sends without a service when they tab past the choices', async () => {
+        await renderVisitor();
+        act(() => service(VISITOR_SERVICES[0].label).focus());
+        await userEvent.tab();
+        expect(field(COPY.name)).toHaveFocus();
+
+        await fillIn();
         await submit();
 
         await screen.findByRole('heading', sentHeading);
