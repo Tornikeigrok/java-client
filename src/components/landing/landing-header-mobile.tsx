@@ -1,11 +1,14 @@
 import { useRef, useState, type MouseEvent } from "react";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { Link } from "react-router";
-import { BRAND_NAME, MENU_ITEM_DELAY_MS, MENU_ITEM_STAGGER_MS, navLinks } from "./constants/landing-header-constants";
+import { CONTACT_ROUTE } from "@/components/dashboard/constants/dashboard-header-constants";
+import { BRAND_NAME, CONTACT_LABEL, MENU_ITEM_DELAY_MS, MENU_ITEM_STAGGER_MS, navLinks } from "./constants/landing-header-constants";
 import type { LandingHeaderProps } from "./landing-header";
 
 const stagger = (i: number) => ({ animationDelay: `${MENU_ITEM_DELAY_MS + i * MENU_ITEM_STAGGER_MS}ms` });
 
+const SECTION_ITEM = 'block cursor-pointer overflow-hidden py-3 outline-none transition-colors duration-300 select-none';
+const SECTION_LABEL = 'block text-[min(8.5vw,36px)] leading-[1.2] font-medium tracking-[-0.045em] motion-safe:animate-rise-in';
 const ACTION = 'flex h-13 cursor-pointer items-center justify-center rounded-full text-[15px] font-medium outline-none transition-[background-color,scale] duration-300 active:scale-[0.97]';
 
 export const LandingHeaderMobile = ({ scrolled }: LandingHeaderProps) => {
@@ -81,16 +84,23 @@ export const LandingHeaderMobile = ({ scrolled }: LandingHeaderProps) => {
                   <Menu.Group className='divide-y divide-[#FBFAF7]/12 px-3 pt-1 pb-4 [&:has([data-highlighted])>a:not([data-highlighted])]:text-[#FBFAF7]/45'>
                     {navLinks.map((link, i) => (
                       <Menu.Item key={link.href} asChild>
-                        <a href={link.href} onClick={(e) => pickSection(e, link.href)} className='block cursor-pointer overflow-hidden py-3 outline-none transition-colors duration-300 select-none'>
-                          <span className='block text-[min(8.5vw,36px)] leading-[1.2] font-medium tracking-[-0.045em] motion-safe:animate-rise-in' style={stagger(i)}>
+                        <a href={link.href} onClick={(e) => pickSection(e, link.href)} className={SECTION_ITEM}>
+                          <span className={SECTION_LABEL} style={stagger(i)}>
                             {link.label}
                           </span>
                         </a>
                       </Menu.Item>
                     ))}
+                    <Menu.Item asChild>
+                      <Link to={CONTACT_ROUTE} className={SECTION_ITEM}>
+                        <span className={SECTION_LABEL} style={stagger(navLinks.length)}>
+                          {CONTACT_LABEL}
+                        </span>
+                      </Link>
+                    </Menu.Item>
                   </Menu.Group>
 
-                  <div className='grid grid-cols-2 gap-2 motion-safe:animate-item-in' style={stagger(navLinks.length)}>
+                  <div className='grid grid-cols-2 gap-2 motion-safe:animate-item-in' style={stagger(navLinks.length + 1)}>
                     <Menu.Item asChild>
                       <Link to='/signin' className={`${ACTION} border border-[#FBFAF7]/25 data-highlighted:bg-[#FBFAF7]/10`}>
                         Log in
