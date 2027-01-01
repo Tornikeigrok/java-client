@@ -63,6 +63,7 @@ const sendsAbout = async (about: string) => {
 beforeAll(async () => {
     await Promise.all([
         import('@/components/contact/contact'),
+        import('@/components/contact/dashboard-contact'),
         import('@/components/dashboard/components/dashboard-header'),
         import('@/components/visits/visits'),
         import('@/components/quotes/quotes'),
@@ -88,11 +89,21 @@ afterEach(() => {
 });
 
 describe('Contact page for visitors', () => {
-    it('opens without signing in', async () => {
+    it('opens without signing in or calling the server', async () => {
         signOut();
         renderApp('/contact');
 
         expect(await visitorPage()).toBeInTheDocument();
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('is the same page for someone signed in, without checking who they are', async () => {
+        renderApp('/contact');
+
+        expect(await visitorPage()).toBeInTheDocument();
+        expect(screen.getByRole('textbox', { name: VISITOR_COPY.email })).toHaveValue('');
+        expect(screen.queryByRole('navigation', { name: 'Dashboard' })).not.toBeInTheDocument();
+        expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it('opens from the landing footer', async () => {
@@ -158,6 +169,23 @@ describe('Contact page for visitors', () => {
 });
 
 describe('Contact page for customers', () => {
+    it('opens directly in the dashboard, with their email filled in', async () => {
+        renderApp('/dashboard/contact');
+
+        await contactPage();
+        expect(screen.getByRole('textbox', { name: `${CONTACT_COPY.from} ${CONTACT_COPY.fromLabel}` })).toHaveValue(testUser.email);
+        expect(screen.getAllByRole('navigation', { name: 'Dashboard' })).toHaveLength(1);
+        expect(screen.getAllByRole('main')).toHaveLength(1);
+    });
+
+    it('asks a signed-out visitor to sign in first', async () => {
+        signOut();
+        renderApp('/dashboard/contact');
+
+        expect(await screen.findByRole('heading', { level: 1, name: /^sign in\.?$/i })).toBeInTheDocument();
+        expect(screen.queryByRole('textbox', { name: CONTACT_COPY.message })).not.toBeInTheDocument();
+    });
+
     it('opens from the menu, without a subject', async () => {
         renderApp('/dashboard/visits');
         const menu = within(await screen.findByRole('navigation', { name: 'Dashboard' }));
@@ -195,7 +223,7 @@ describe('Contact page for customers', () => {
 
     it('still goes to sign in after logging out here', async () => {
         routes['/api/auth/logout'] = [204];
-        renderApp('/contact');
+        renderApp('/dashboard/contact');
         await contactPage();
         await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
         signOut();

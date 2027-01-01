@@ -1,21 +1,21 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Contact } from '@/components/contact/contact';
+import { ME_QUERY_KEY } from '@/components/auth/hooks/use-login';
+import { DashboardContact } from '@/components/contact/dashboard-contact';
 import {
     CONTACT_COPY as COPY,
     CONTACT_ENDPOINT,
     CONTACT_ERRORS,
-    CONTACT_META,
     CONTACT_SENT_COPY as SENT,
+    DASHBOARD_CONTACT_META,
     MAX_CONTACT_MESSAGE_LENGTH,
 } from '@/components/contact/constants/contact-constants';
-import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
-import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
+import { DASHBOARD_CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import { QUOTE_COPY } from '@/components/quotes/constants/quotes-constants';
 import { RESCHEDULE_COPY } from '@/components/visits/constants/visits-constants';
 import { visitTime } from '@/components/visits/utils/visits-utils';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
-import { renderWithProviders } from '../utils/render';
+import { createTestClient, renderWithProviders } from '../utils/render';
 import { testUser } from '../utils/user';
 
 const VALIDATE = '/api/auth/validate';
@@ -32,7 +32,9 @@ const sentHeading = { level: 2, name: `${SENT.title} ${SENT.accent}` };
 const sentMessages = () => callsTo(fetchMock, CONTACT_ENDPOINT);
 
 const renderContact = async ({ about }: { about?: string } = {}) => {
-    renderWithProviders(<Contact />, { route: { pathname: CONTACT_ROUTE, state: about ? { about } : null } });
+    const client = createTestClient();
+    client.setQueryData(ME_QUERY_KEY, testUser);
+    renderWithProviders(<DashboardContact />, { client, route: { pathname: DASHBOARD_CONTACT_ROUTE, state: about ? { about } : null } });
     await screen.findByRole('heading', { level: 1, name: `${COPY.title} ${COPY.accent}` });
 };
 
@@ -42,35 +44,27 @@ const writeAndSend = async (message = 'Do you organize garages?') => {
 };
 
 beforeEach(() => {
-    routes = { [VALIDATE]: [200, testUser], '/api/bookings': [200, []], [CONTACT_ENDPOINT]: [204] };
+    routes = { [VALIDATE]: [200, testUser], [CONTACT_ENDPOINT]: [204] };
     fetchMock = stubFetch(routes);
 });
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe('Contact for customers', () => {
-    it('fills in the email of a signed-in customer and keeps their menu', async () => {
+    it('fills in the email of the customer and leaves the message empty', async () => {
         await renderContact();
 
         expect(emailField()).toHaveValue(testUser.email);
         expect(messageField()).toHaveValue('');
-        expect(screen.getByRole('navigation', { name: 'Dashboard' })).toBeInTheDocument();
-        expect(screen.queryByRole('link', { name: `${BRAND_NAME} home` })).not.toBeInTheDocument();
     });
 
-    it('waits to know who it is, so the email is not left empty', () => {
-        routes[VALIDATE] = 'never';
-        renderWithProviders(<Contact />, { route: CONTACT_ROUTE });
-
-        expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
-    });
-
-    it('has its own title and description, and can appear in search results', async () => {
+    it('has its own title and description, and stays out of search results', async () => {
         await renderContact();
 
-        await waitFor(() => expect(document.title).toBe(CONTACT_META.title));
-        expect(document.head.querySelector('meta[name="description"]')).toHaveAttribute('content', CONTACT_META.description);
-        expect(document.head.querySelector('meta[name="robots"]')).not.toBeInTheDocument();
+        await waitFor(() => expect(document.title).toBe(DASHBOARD_CONTACT_META.title));
+        expect(document.head.querySelector('meta[name="description"]')).toHaveAttribute('content', DASHBOARD_CONTACT_META.description);
+        expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+        expect(document.head.querySelector('link[rel="canonical"]')).not.toBeInTheDocument();
     });
 });
 

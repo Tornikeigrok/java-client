@@ -10,9 +10,8 @@ import {
     useRegister,
 } from '@/components/auth/hooks/use-login';
 import { LOGOUT_ENDPOINT } from '@/components/dashboard/constants/dashboard-header-constants';
-import { reconnect, returnToTab } from '../utils/focus';
 import { createWrapper } from '../utils/render';
-import { callsTo, stubFetch, type Reply } from '../utils/fetch';
+import { callsTo, stubFetch } from '../utils/fetch';
 import { testUser } from '../utils/user';
 
 // Renders a hook together with the router state, so tests can see where it navigated and how.
@@ -124,41 +123,6 @@ describe('useMe', () => {
         const { result } = renderHook(() => useMe(), { wrapper });
 
         expect(result.current.data).toEqual(testUser);
-    });
-
-    describe.each([
-        ['coming back to the tab', returnToTab],
-        ['reconnecting', reconnect],
-    ])('on %s', (_, comeBack) => {
-        it('does not ask again once the server said signed out', async () => {
-            const fetchMock = stubFetch({ '/api/auth/validate': [401, {}] });
-            const { result } = renderAuthHook(useMe, '/contact');
-            await waitFor(() => expect(result.current.hook.isError).toBe(true));
-            await comeBack();
-
-            expect(result.current.hook.isError).toBe(true);
-            expect(callsTo(fetchMock, '/api/auth/validate')).toHaveLength(1);
-        });
-
-        it('checks a signed-in user again', async () => {
-            const fetchMock = stubFetch({ '/api/auth/validate': [200, testUser] });
-            const { result } = renderAuthHook(useMe, '/dashboard');
-            await waitFor(() => expect(result.current.hook.isSuccess).toBe(true));
-            await comeBack();
-
-            await waitFor(() => expect(callsTo(fetchMock, '/api/auth/validate')).toHaveLength(2));
-        });
-
-        it('tries again when the server could not be reached', async () => {
-            const routes: Record<string, Reply> = {};
-            stubFetch(routes);
-            const { result } = renderAuthHook(useMe, '/dashboard');
-            await waitFor(() => expect(result.current.hook.isError).toBe(true));
-            routes['/api/auth/validate'] = [200, testUser];
-            await comeBack();
-
-            await waitFor(() => expect(result.current.hook.data).toEqual(testUser));
-        });
     });
 });
 

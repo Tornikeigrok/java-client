@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { FieldError, FormAlert } from '@/components/auth/components/auth-form-parts';
 import { useAuthForm } from '@/components/auth/hooks/use-auth-form';
 import { errorProps } from '@/components/auth/utils/auth-form-utils';
-import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
+import { DASHBOARD_CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import { otherReasonValidation } from '@/lib/utils/input-validation';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/ui/radix-dialog';
 import { DECLINE_COPY as COPY, DECLINE_REASONS, QUOTE_COPY } from '../constants/quotes-constants';
@@ -78,7 +78,7 @@ export function DeclineQuote({ quoteId }: { quoteId: number }) {
             {reason === 'TOO_EXPENSIVE' && (
               <>
                 {COPY.tooExpensive}{' '}
-                <Link to={CONTACT_ROUTE} state={{ about: QUOTE_COPY.contactAbout(quoteId) }} className='border-b border-[#1C1A17]/40 pb-0.5 text-[#1C1A17] transition-colors hover:border-[#1C1A17]'>{COPY.tooExpensiveLink}</Link>
+                <Link to={DASHBOARD_CONTACT_ROUTE} state={{ about: QUOTE_COPY.contactAbout(quoteId) }} className='border-b border-[#1C1A17]/40 pb-0.5 text-[#1C1A17] transition-colors hover:border-[#1C1A17]'>{COPY.tooExpensiveLink}</Link>
               </>
             )}
           </p>

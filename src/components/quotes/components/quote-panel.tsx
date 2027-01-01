@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
+import { DASHBOARD_CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import { startAt } from '@/components/dashboard/utils/dashboard-booking-shared-components';
 import { ArrowIcon, CheckIcon } from '@/components/dashboard/utils/dashboard-header-shared-components';
 import { LONG_PRICE_LENGTH, QUOTE_BALANCE, QUOTE_COPY as COPY, QUOTE_EYEBROW, QUOTE_MOTION as MOTION, QUOTE_RESULT } from '../constants/quotes-constants';
@@ -112,7 +112,7 @@ export function QuotePanel({ quote, paid }: { quote: Quote; paid: boolean }) {
 
       <p className='mt-6 text-center text-[14px] leading-relaxed text-[#6B655B]'>
         {COPY.question}{' '}
-        <Link to={CONTACT_ROUTE} state={{ about: COPY.contactAbout(id) }} className='border-b border-[#1C1A17]/40 pb-0.5 whitespace-nowrap text-[#1C1A17] transition-colors hover:border-[#1C1A17]'>{COPY.contactUs}</Link>
+        <Link to={DASHBOARD_CONTACT_ROUTE} state={{ about: COPY.contactAbout(id) }} className='border-b border-[#1C1A17]/40 pb-0.5 whitespace-nowrap text-[#1C1A17] transition-colors hover:border-[#1C1A17]'>{COPY.contactUs}</Link>
       </p>
     </section>
   );

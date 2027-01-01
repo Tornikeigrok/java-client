@@ -20,7 +20,6 @@ import { callsTo, stubFetch, type Reply } from '../utils/fetch';
 import { returnToTab } from '../utils/focus';
 import { renderWithProviders } from '../utils/render';
 
-const VALIDATE = '/api/auth/validate';
 const SERVER_MESSAGE_LIMIT = 2000;
 const PHONE = `${COPY.phone} ${COPY.optional}`;
 const REQUIRED_ERRORS = [
@@ -55,7 +54,7 @@ const fillIn = async (message = 'The pantry is full') => {
 };
 
 beforeEach(() => {
-    routes = { [VALIDATE]: [401, {}], [CONTACT_ENDPOINT]: [204] };
+    routes = { [CONTACT_ENDPOINT]: [204] };
     fetchMock = stubFetch(routes);
     Element.prototype.scrollIntoView = scrollIntoView;
 });
@@ -196,25 +195,21 @@ describe('Contact for visitors: choosing a service', () => {
     });
 });
 
-describe('Contact for visitors: leaving the tab and coming back', () => {
-    it('does not check the sign-in again, and keeps what they typed', async () => {
-        await renderVisitor();
-        await userEvent.type(field(COPY.name), 'Sam Lee');
-        await returnToTab();
+describe('Contact for visitors: no session needed', () => {
+    it('shows the form straight away', () => {
+        renderWithProviders(<Contact />, { route: CONTACT_ROUTE });
 
-        expect(field(COPY.name)).toHaveValue('Sam Lee');
-        expect(callsTo(fetchMock, VALIDATE)).toHaveLength(1);
+        expect(field(COPY.name)).toBeInTheDocument();
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
     });
 
-    it('keeps the form on screen while it retries an unreachable server', async () => {
-        delete routes[VALIDATE];
+    it('never calls the server before sending, and keeps what they typed when they come back to the tab', async () => {
         await renderVisitor();
         await userEvent.type(field(COPY.name), 'Sam Lee');
-        routes[VALIDATE] = 'never';
         await returnToTab();
 
-        await waitFor(() => expect(callsTo(fetchMock, VALIDATE)).toHaveLength(2));
         expect(field(COPY.name)).toHaveValue('Sam Lee');
+        expect(fetchMock).not.toHaveBeenCalled();
     });
 });
 

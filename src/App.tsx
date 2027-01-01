@@ -30,6 +30,7 @@ const WorkplacePage = lazy(() => import('./components/workplace/workplace-page')
 const HomeServicePage = lazy(() => import('./components/services/home-service-page').then((m) => ({ default: m.HomeServicePage })));
 const NotFoundPage = lazy(() => import('./pages/not-found-page').then((m) => ({ default: m.NotFoundPage })));
 const Contact = lazy(() => import('./components/contact/contact').then((m) => ({ default: m.Contact })));
+const DashboardContact = lazy(() => import('./components/contact/dashboard-contact').then((m) => ({ default: m.DashboardContact })));
 
 
 
@@ -80,6 +81,7 @@ function App() {
             <Route path="/dashboard/upload-pictures" element={<DashboardPhotosUpload />} />
           </Route>
           <Route path="/dashboard/visits" element={<Visits />} />
+          <Route path="/dashboard/contact" element={<DashboardContact />} />
         </Route>
        </Route>
        <Route path="*" element={<NotFoundPage />} />

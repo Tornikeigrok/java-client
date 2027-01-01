@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { ACCEPT_COPY, DECLINE_COPY, DECLINE_REASONS, DECLINED_TOAST, DEPOSIT_PAID_TOAST, QUOTE_BACK, QUOTE_BALANCE, QUOTE_COPY, QUOTE_ERRORS, QUOTE_HEADING, QUOTE_META, QUOTE_RESULT, QUOTES_ENDPOINT } from '@/components/quotes/constants/quotes-constants';
 import type { Quote, QuoteStage, QuoteStatus } from '@/components/quotes/hooks/use-quote';
 import { Quotes } from '@/components/quotes/quotes';
-import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
+import { DASHBOARD_CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import { Toaster } from '@/ui/toaster';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
 import { renderWithProviders } from '../utils/render';
@@ -384,7 +384,7 @@ describe('Quotes: page', () => {
         expect(visit).toHaveTextContent('Tuesday, January 19 2:00 pm');
         expect(visit).toHaveAttribute('datetime', '2027-01-19T14:00:00');
         expect(screen.getByRole('link', { name: QUOTE_BACK.label })).toHaveAttribute('href', '/dashboard/visits');
-        expect(screen.getByRole('link', { name: QUOTE_COPY.contactUs })).toHaveAttribute('href', CONTACT_ROUTE);
+        expect(screen.getByRole('link', { name: QUOTE_COPY.contactUs })).toHaveAttribute('href', DASHBOARD_CONTACT_ROUTE);
     });
 
     it.each([
@@ -545,7 +545,7 @@ describe('Quotes: answering, either way', () => {
         expect(dialog.queryByRole('link', { name: DECLINE_COPY.tooExpensiveLink })).not.toBeInTheDocument();
 
         await userEvent.click(dialog.getByRole('radio', { name: expensive.label }));
-        expect(dialog.getByRole('link', { name: DECLINE_COPY.tooExpensiveLink })).toHaveAttribute('href', CONTACT_ROUTE);
+        expect(dialog.getByRole('link', { name: DECLINE_COPY.tooExpensiveLink })).toHaveAttribute('href', DASHBOARD_CONTACT_ROUTE);
 
         await userEvent.click(dialog.getByRole('radio', { name: time.label }));
         expect(dialog.queryByRole('link', { name: DECLINE_COPY.tooExpensiveLink })).not.toBeInTheDocument();

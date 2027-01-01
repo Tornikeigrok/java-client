@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
 import { PAGE_META } from '@/constants/page-meta';
 import { SERVICE_AREA } from '@/constants/service-area';
 
@@ -6,6 +7,10 @@ export const MAX_CONTACT_MESSAGE_LENGTH = 1900;
 export const MAX_VISITOR_MESSAGE_LENGTH = 1500;
 
 export const CONTACT_META = PAGE_META.contact;
+export const DASHBOARD_CONTACT_META = {
+  title: `Contact · ${BRAND_NAME}`,
+  description: `Send ${BRAND_NAME} a question about a visit, a quote or a larger project.`,
+};
 
 export const CONTACT_COPY = {
   title: 'Drop us',

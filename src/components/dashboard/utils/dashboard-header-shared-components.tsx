@@ -12,7 +12,7 @@ import {
 import {
   BOOK_VISIT_LINK,
   BOOK_VISIT_ROUTE,
-  CONTACT_ROUTE,
+  DASHBOARD_CONTACT_ROUTE,
   DASHBOARD_HOME_ROUTE,
   GREETINGS,
   accountMenuLinks,
@@ -139,7 +139,7 @@ const accountLinkIcon = (to: string): ((props: { className?: string }) => ReactE
     [DASHBOARD_HOME_ROUTE]: HouseIcon,
     '/dashboard/visits': CalendarIcon,
     '/dashboard/settings': GearIcon,
-    [CONTACT_ROUTE]: MailIcon,
+    [DASHBOARD_CONTACT_ROUTE]: MailIcon,
     [BOOK_VISIT_ROUTE]: PlusIcon,
   })[to];
 

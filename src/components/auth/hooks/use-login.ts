@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiRequest, type ApiError } from "@/lib/utils/api-request";
+import { apiRequest } from "@/lib/utils/api-request";
 import { useNavigate } from "react-router";
 import { LOGOUT_ENDPOINT, SIGNIN_ROUTE } from "@/components/dashboard/constants/dashboard-header-constants";
 
@@ -63,15 +63,11 @@ export function useRegister() {
     });
 }
 
-const unlessSignedOut = ({ state }: { state: { error: ApiError | null } }) => state.error?.status !== 401;
-
 export function useMe() {
-    return useQuery<SignInResponse, ApiError>({
+    return useQuery<SignInResponse>({
         queryKey: ME_QUERY_KEY,
         queryFn: () => apiRequest('/api/auth/validate', 'GET'),
         retry: false,
-        refetchOnWindowFocus: unlessSignedOut,
-        refetchOnReconnect: unlessSignedOut,
     })
 }
 
