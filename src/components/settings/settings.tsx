@@ -14,6 +14,7 @@ import { StripePortal } from './components/stripe-portal';
 export const Settings = () => {
   const { data: user } = useMe();
   const { mutate: logout, isPending: isLoggingOut, isError } = useLogout();
+  const feedbackGiven = !!user?.feedbackGiven;
 
   if (!user) return null;
 
@@ -41,9 +42,12 @@ export const Settings = () => {
           <SettingsRow id='address' {...SETTINGS_ROWS.address} step={6}>
             <AddressPanel user={user} />
           </SettingsRow>
-          <SettingsRow id='feedback' {...SETTINGS_ROWS.feedback} step={7}>
-            <FeedbackPanel user={user} />
-          </SettingsRow>
+          {/** If feedback is given don't display the row as it is useless */}
+          {!feedbackGiven && 
+           <SettingsRow id='feedback' {...SETTINGS_ROWS.feedback} step={7}>
+             <FeedbackPanel user={user} />
+           </SettingsRow>
+          }
           <SettingsRow id='stripe-portal' {...SETTINGS_ROWS.stripe_portal} step={8}>
             <StripePortal />
           </SettingsRow>
