@@ -1,26 +1,33 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowPillLink } from './utils/arrow-pill-link';
+import { CrookedFrame } from './utils/crooked-frame';
 import { Fire } from './utils/fire';
 import { Motes } from './utils/motes';
 import { RoofBirds, StartledBirds } from './utils/roof-birds';
 import { SantaSleigh } from './utils/santa-sleigh';
 import { stringLights } from './utils/string-lights';
+import { SwayingLamps } from './utils/swaying-lamps';
 import {
   HERO_CALLOUT_STAGGER_MS,
   HERO_CALLOUTS,
   HERO_CALLOUTS_IN_MS,
-  HERO_HOTSPOTS,
+  HERO_FLOOR_NOTES,
+  HERO_FRAME,
   HERO_CTA,
   HERO_DETAILS_IN_MS,
   HERO_DUST,
   HERO_EYEBROW,
   HERO_FIRE,
   HERO_HOUSE,
+  HERO_IN_VIEW,
+  HERO_LAMPS,
   HERO_LAND_AFTER_MS,
   HERO_LEAVES,
   HERO_LIGHTS,
   HERO_PERKS,
   HERO_PERKS_LABEL,
+  HERO_SCOPE,
+  HERO_SCOPE_MOBILE,
   HERO_SLEIGH_IN_MS,
   HERO_SMOKE,
   HERO_SNOW_ENABLED,
@@ -68,7 +75,7 @@ const srcSet = (name: string, widths: number[], ext: 'avif' | 'webp') =>
 const layerSizes = (share: number) =>
   `(min-width: 1512px) min(${(0.476 * share).toFixed(1)}vw, ${Math.round(10 * share)}px), (min-width: 1280px) ${Math.round(7.2 * share)}px, (min-width: 1024px) ${(0.55 * share).toFixed(1)}vw, ${share}vw`;
 
-// Shared by a floor and its hotspot overlay so both slide out together.
+// Shared by a floor and its note so both slide out together.
 const STEP_MOTION =
   'motion-safe:transition-[translate] motion-safe:duration-[500ms] motion-safe:ease-[cubic-bezier(0.45,0,0.2,1)]';
 const stepVars = (layer: HouseLayerData) => ({ '--step-x': layer.step.x, '--step-y': layer.step.y }) as CSSProperties;
@@ -102,6 +109,9 @@ const imageBox = (layer: HouseLayerData): CSSProperties => ({
 });
 
 const landsAt = (layer: HouseLayerData) => layer.delay + HERO_LAND_AFTER_MS;
+
+const TOP_FLOOR_LANDS_MS = landsAt(HERO_HOUSE.layers[2]);
+const ROOF_LANDS_MS = landsAt(HERO_HOUSE.layers[3]);
 
 const SMOKE_PUFF = 'radial-gradient(closest-side, rgba(128,136,150,0.26), rgba(128,136,150,0.12) 55%, transparent)';
 
@@ -189,6 +199,16 @@ function HouseLayer({ layer, active }: { layer: HouseLayerData; active: boolean 
         aria-hidden='true'
       />
       <LayerImage layer={layer} />
+      {HERO_FRAME.layer === layer.name && (
+        <div className='absolute motion-reduce:hidden' style={imageBox(layer)} aria-hidden='true'>
+          <CrookedFrame startMs={ROOF_LANDS_MS} />
+        </div>
+      )}
+      {HERO_LAMPS.layer === layer.name && (
+        <div className='absolute motion-reduce:hidden' style={imageBox(layer)} aria-hidden='true'>
+          <SwayingLamps startMs={TOP_FLOOR_LANDS_MS} />
+        </div>
+      )}
       <Sunlight layer={layer} />
       <LivingDetails layer={layer} />
       <div className='hidden lg:block'>
@@ -204,39 +224,22 @@ function HouseLayer({ layer, active }: { layer: HouseLayerData; active: boolean 
   );
 }
 
-// Desktop only: dots on the key items of the floor that's slid out; hovering one shows what we do there.
-// Lives above the hover zones (a floor's own stacking context sits below them) and slides with its floor.
-function HouseHotspots({ layer, active }: { layer: HouseLayerData; active: boolean }) {
-  const spots = HERO_HOTSPOTS.filter((h) => h.layer === layer.name);
-  if (!spots.length) return null;
+function FloorNote({ layer, active }: { layer: HouseLayerData; active: boolean }) {
+  const note = HERO_FLOOR_NOTES.find((n) => n.layer === layer.name);
+  if (!note) return null;
 
   return (
     <div
-      data-hotspots={layer.name}
+      data-note={layer.name}
       data-active={active}
-      className={`pointer-events-none absolute inset-0 z-30 hidden lg:block ${STEP_MOTION} ${active ? 'translate-x-(--step-x) translate-y-(--step-y)' : ''}`}
-      style={stepVars(layer)}
+      className={`pointer-events-none absolute right-0 z-30 hidden -translate-y-1/2 rounded-2xl bg-[#FBFAF7] px-5 py-4 whitespace-nowrap shadow-[0_12px_32px_rgba(28,26,23,0.16)] transition-opacity lg:block ${
+        active ? 'opacity-100 delay-300 duration-500' : 'opacity-0 duration-200'
+      }`}
+      style={{ top: `${note.y}%` }}
       aria-hidden='true'
     >
-      {spots.map((h, i) => (
-        <div
-          key={h.title}
-          className={`group absolute -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500 ${
-            active ? 'pointer-events-auto opacity-100' : 'opacity-0'
-          }`}
-          // Fade in once the floor has mostly slid out, one after another; vanish at once when it goes back.
-          style={{ left: `${h.x}%`, top: `${h.y}%`, transitionDelay: active ? `${450 + i * 120}ms` : '0ms' }}
-        >
-          <span className='relative flex size-6 items-center justify-center'>
-            <span className='absolute inset-0 rounded-full bg-[#FBFAF7]/60 motion-safe:animate-ping [animation-duration:2.4s]' />
-            <span className='size-2.5 rounded-full bg-[#1C1A17] ring-[3px] ring-[#FBFAF7] transition-transform duration-300 group-hover:scale-125' />
-          </span>
-          <div className='pointer-events-none absolute bottom-full left-1/2 mb-2 w-52 -translate-x-1/2 translate-y-1 rounded-xl bg-[#FBFAF7] px-3.5 py-3 text-left opacity-0 shadow-[0_8px_24px_rgba(28,26,23,0.14)] transition-[opacity,translate] duration-300 group-hover:translate-y-0 group-hover:opacity-100'>
-            <p className='text-[13px] font-medium text-[#1C1A17]'>{h.title}</p>
-            <p className='mt-1 text-[12px] leading-snug text-[#2E2B26]'>{h.text}</p>
-          </div>
-        </div>
-      ))}
+      <p className='font-serif text-[26px] leading-none tracking-[-0.01em] text-[#1C1A17]'>{note.title}</p>
+      <p className='mt-2 text-[13px] leading-snug text-[#4A463F]'>{note.text}</p>
     </div>
   );
 }
@@ -353,11 +356,22 @@ function LandingDust({ layer }: { layer: HouseLayerData }) {
 // Starts with the floors held apart, then each drops into place and knocks up a puff of dust. Hovering a floor slides just that floor out toward the viewer.
 function HeroHouse() {
   const [active, setActive] = useState<HouseLayerData['name'] | null>(null);
+  const [seen, setSeen] = useState(() => !('IntersectionObserver' in window));
+  const house = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (seen || !house.current) return;
+    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && setSeen(true), { threshold: HERO_IN_VIEW });
+    observer.observe(house.current);
+    return () => observer.disconnect();
+  }, [seen]);
 
   return (
     <div
+      ref={house}
       role='img'
       aria-label={HERO_HOUSE.alt}
+      data-waiting={!seen}
       className='relative'
       style={{ aspectRatio: `${HERO_HOUSE.width} / ${HERO_HOUSE.height}` }}
       onPointerLeave={() => setActive(null)}
@@ -369,7 +383,7 @@ function HeroHouse() {
       />
       {HERO_SNOW_ENABLED && <SantaFlight />}
       {HERO_SNOW_ENABLED && <HouseSnow depth='back' />}
-      <StartledBirds startMs={landsAt(HERO_HOUSE.layers[3])} />
+      <StartledBirds startMs={ROOF_LANDS_MS} />
       {HERO_HOUSE.layers.map((layer) => (
         // The roof lifts with the top floor too, so that floor has room to slide out from under it.
         <HouseLayer key={layer.name} layer={layer} active={active === layer.name || (layer.name === 'roof' && active === 'floor-3')} />
@@ -384,14 +398,14 @@ function HeroHouse() {
         <div
           key={name}
           data-hit={name}
-          className='absolute inset-x-0 z-20'
+          className='absolute inset-x-0 z-20 hidden lg:block'
           style={{ top: `${top}%`, height: `${bottom - top}%` }}
           onPointerEnter={() => setActive(name)}
           aria-hidden='true'
         />
       ))}
       {HERO_HOUSE.layers.map((layer) => (
-        <HouseHotspots key={layer.name} layer={layer} active={active === layer.name} />
+        <FloorNote key={layer.name} layer={layer} active={active === layer.name} />
       ))}
     </div>
   );
@@ -442,6 +456,11 @@ export const LandingHero = () => {
             <div className='pointer-events-none absolute -inset-6' style={GRID_STYLE} aria-hidden='true' />
             <div className='mx-auto max-w-[52rem]'>
               <HeroHouse />
+            </div>
+            <p className='relative mt-10 hidden text-center text-[15px] text-[#4A463F] lg:block'>{HERO_SCOPE}</p>
+            <div className='relative mt-6 px-3 text-center lg:hidden'>
+              <p className='font-serif text-[30px] leading-none tracking-[-0.01em] text-[#1C1A17]'>{HERO_SCOPE_MOBILE.title}</p>
+              <p className='mx-auto mt-2.5 max-w-xs text-[15px] leading-snug text-balance text-[#4A463F]'>{HERO_SCOPE_MOBILE.text}</p>
             </div>
           </div>
         </div>

@@ -1,14 +1,21 @@
-import { screen, render, fireEvent, within } from "@testing-library/react";
+import { act, screen, render, fireEvent, within } from "@testing-library/react";
 import { LandingHero } from "@/components/landing/landing-hero";
 import { MemoryRouter } from "react-router";
 import {
     HERO_CALLOUTS,
     HERO_CTA,
     HERO_EYEBROW,
-    HERO_HOTSPOTS,
+    HERO_FLOOR_NOTES,
+    HERO_FRAME,
     HERO_HOUSE,
+    HERO_IN_VIEW,
+    HERO_LAMPS,
+    HERO_LAND_AFTER_MS,
     HERO_PERKS,
     HERO_PERKS_LABEL,
+    HERO_SCOPE,
+    HERO_SCOPE_MOBILE,
+    HERO_STARTLED_BIRDS,
     HERO_SUBTEXT,
     HERO_TAGLINE,
 } from "@/components/landing/constants/landing-hero-constants";
@@ -45,6 +52,12 @@ describe('LandingHero', () => {
         expect(screen.getByRole('link', { name: /explore our services/i })).toHaveAttribute('href', '#services');
     });
 
+    it('says the service covers the whole home', () => {
+        expect(screen.getByText(HERO_SCOPE)).toBeInTheDocument();
+        expect(screen.getByText(HERO_SCOPE_MOBILE.title)).toBeInTheDocument();
+        expect(screen.getByText(HERO_SCOPE_MOBILE.text)).toBeInTheDocument();
+    });
+
     it('lists every account perk with its text, in order', () => {
         const perks = within(screen.getByRole('list', { name: HERO_PERKS_LABEL })).getAllByRole('listitem');
         expect(perks.map((perk) => perk.textContent)).toEqual(HERO_PERKS.map(({ title, text }) => `${title} ${text}`));
@@ -74,12 +87,12 @@ describe('LandingHero', () => {
         const hover = (name: string) => fireEvent.pointerEnter(house().querySelector(`[data-hit="${name}"]`)!);
         const activeLayers = () =>
             [...house().querySelectorAll('[data-layer][data-active="true"]')].map((el) => el.getAttribute('data-layer'));
-        const activeHotspots = () =>
-            [...house().querySelectorAll('[data-hotspots][data-active="true"]')].map((el) => el.getAttribute('data-hotspots'));
+        const activeNotes = () =>
+            [...house().querySelectorAll('[data-note][data-active="true"]')].map((el) => el.getAttribute('data-note'));
 
         it('starts with every floor in place', () => {
             expect(activeLayers()).toEqual([]);
-            expect(activeHotspots()).toEqual([]);
+            expect(activeNotes()).toEqual([]);
         });
 
         it('has one hover zone per layer', () => {
@@ -88,50 +101,93 @@ describe('LandingHero', () => {
             }
         });
 
-        it.each(['floor-1', 'floor-2'])('slides out only %s and shows only its hotspots', (name) => {
+        it.each(['floor-1', 'floor-2'])('slides out only %s and shows only its note', (name) => {
             hover(name);
             expect(activeLayers()).toEqual([name]);
-            expect(activeHotspots()).toEqual([name]);
+            expect(activeNotes()).toEqual([name]);
         });
 
         // Regression: the roof used to stay put and end up behind the top floor as it slid out.
         it('lifts the roof together with the top floor', () => {
             hover('floor-3');
             expect(activeLayers()).toEqual(['floor-3', 'roof']);
-            expect(activeHotspots()).toEqual(['floor-3']);
+            expect(activeNotes()).toEqual(['floor-3']);
         });
 
         it('lifts only the roof when the roof is hovered', () => {
             hover('roof');
             expect(activeLayers()).toEqual(['roof']);
+            expect(activeNotes()).toEqual([]);
         });
 
         it('moves straight to the next floor when hovering across floors', () => {
             hover('floor-1');
             hover('floor-2');
             expect(activeLayers()).toEqual(['floor-2']);
+            expect(activeNotes()).toEqual(['floor-2']);
+        });
+
+        it('leaves the hover zones out on phones, where a tap would slide a floor out with no note', () => {
+            house().querySelectorAll('[data-hit]').forEach((zone) => expect(zone).toHaveClass('hidden', 'lg:block'));
         });
 
         it('puts every floor back when the pointer leaves the house', () => {
             hover('floor-2');
             fireEvent.pointerLeave(house());
             expect(activeLayers()).toEqual([]);
-            expect(activeHotspots()).toEqual([]);
+            expect(activeNotes()).toEqual([]);
         });
 
-        it('renders every hotspot card with its title and text', () => {
-            for (const spot of HERO_HOTSPOTS) {
-                expect(screen.getByText(spot.title)).toBeInTheDocument();
-                expect(screen.getByText(spot.text)).toBeInTheDocument();
+        it('renders every floor note with its title and text', () => {
+            for (const note of HERO_FLOOR_NOTES) {
+                expect(screen.getByText(note.title)).toBeInTheDocument();
+                expect(screen.getByText(note.text)).toBeInTheDocument();
             }
         });
     });
 
-    // Data guards: hotspots and callouts must point at a real layer and sit inside the house box.
+    describe('landing effects', () => {
+        const house = () => screen.getByRole('img', { name: HERO_HOUSE.alt });
+        const layerOf = (el: Element) => el.closest('[data-layer]')?.getAttribute('data-layer');
+        const landsAt = (name: string) => `${HERO_HOUSE.layers.find((l) => l.name === name)!.delay + HERO_LAND_AFTER_MS}ms`;
+        const all = (selector: string) => [...house().querySelectorAll<HTMLElement>(selector)];
+
+        it('knocks one picture crooked on its own floor as the roof lands', () => {
+            const pictures = all('.animate-frame-knock');
+            expect(pictures).toHaveLength(1);
+            expect(layerOf(pictures[0])).toBe(HERO_FRAME.layer);
+            expect(pictures[0].style.animationDelay).toBe(landsAt('roof'));
+        });
+
+        it('sways every lamp on its own floor, the first as the top floor lands', () => {
+            const lamps = all('.animate-lamp-sway');
+            expect(lamps).toHaveLength(HERO_LAMPS.swings.length);
+            lamps.forEach((lamp) => expect(layerOf(lamp)).toBe(HERO_LAMPS.layer));
+            expect(lamps[0].style.animationDelay).toBe(landsAt('floor-3'));
+        });
+
+        it('covers the still picture and lamps only while their copies move', () => {
+            const covers = all('.animate-frame-shown, .animate-lamps-shown');
+            expect(covers).toHaveLength(2);
+            covers.forEach((cover) => expect(cover).toHaveClass('invisible'));
+        });
+
+        it('startles the birds off the roof', () => {
+            expect(all('.animate-bird-startle')).toHaveLength(HERO_STARTLED_BIRDS.length);
+        });
+
+        it('hides every effect from screen readers and for reduced motion', () => {
+            all('.animate-frame-knock, .animate-lamp-sway, .animate-bird-startle, .animate-leaf-fall, .animate-dust').forEach((effect) => {
+                expect(effect.closest('[aria-hidden="true"]')).toHaveClass('motion-reduce:hidden');
+            });
+        });
+    });
+
+    // Data guards: notes and callouts must point at a real layer and sit inside the house box.
     describe('house data', () => {
         const names = HERO_HOUSE.layers.map((l) => l.name);
 
-        it.each([...HERO_HOTSPOTS, ...HERO_CALLOUTS].map((p) => [p.layer, p.x, p.y] as const))(
+        it.each([...HERO_FLOOR_NOTES.map((n) => ({ ...n, x: 100 })), ...HERO_CALLOUTS].map((p) => [p.layer, p.x, p.y] as const))(
             '%s point (%d, %d) is on a real layer, inside the box',
             (layer, x, y) => {
                 expect(names).toContain(layer);
@@ -142,11 +198,65 @@ describe('LandingHero', () => {
             },
         );
 
+        it('has one note for every floor', () => {
+            expect(HERO_FLOOR_NOTES.map((n) => n.layer).sort()).toEqual(names.filter((name) => name !== 'roof').sort());
+        });
+
         it('gives every layer a hover zone inside the box, and the zones tile it top to bottom', () => {
             const zones = HERO_HOUSE.layers.map((l) => l.hit).sort((a, b) => a[0] - b[0]);
             expect(zones[0][0]).toBe(0);
             expect(zones.at(-1)![1]).toBe(100);
             zones.slice(1).forEach(([top], i) => expect(top).toBe(zones[i][1]));
         });
+    });
+});
+
+describe('LandingHero entrance', () => {
+    const original = globalThis.IntersectionObserver;
+    const house = () => screen.getByRole('img', { name: HERO_HOUSE.alt });
+    const disconnect = vi.fn();
+    let options: IntersectionObserverInit | undefined;
+    let observed: Element[] = [];
+    let report: (isIntersecting: boolean) => void;
+
+    beforeEach(() => {
+        observed = [];
+        disconnect.mockClear();
+        globalThis.IntersectionObserver = class {
+            constructor(callback: IntersectionObserverCallback, init?: IntersectionObserverInit) {
+                options = init;
+                report = (isIntersecting) =>
+                    act(() => callback([{ isIntersecting } as IntersectionObserverEntry], this as unknown as IntersectionObserver));
+            }
+            observe(element: Element) { observed.push(element); }
+            disconnect = disconnect;
+        } as unknown as typeof IntersectionObserver;
+    });
+
+    afterEach(() => {
+        globalThis.IntersectionObserver = original;
+    });
+
+    it('waits until enough of the house is on screen', () => {
+        renderHero();
+        expect(observed).toEqual([house()]);
+        expect(options?.threshold).toBe(HERO_IN_VIEW);
+        expect(house()).toHaveAttribute('data-waiting', 'true');
+
+        report(false);
+        expect(house()).toHaveAttribute('data-waiting', 'true');
+    });
+
+    it('starts once the house is on screen, and stops watching', () => {
+        renderHero();
+        report(true);
+        expect(house()).toHaveAttribute('data-waiting', 'false');
+        expect(disconnect).toHaveBeenCalled();
+    });
+
+    it('starts right away in a browser that cannot tell what is on screen', () => {
+        Reflect.deleteProperty(globalThis, 'IntersectionObserver');
+        renderHero();
+        expect(house()).toHaveAttribute('data-waiting', 'false');
     });
 });

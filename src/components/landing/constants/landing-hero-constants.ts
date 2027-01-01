@@ -57,13 +57,18 @@ export const HERO_CALLOUTS = [
   { label: 'Living space', layer: 'floor-1', x: 34, y: 84 },
 ] satisfies { label: string; layer: HouseLayer['name']; x: number; y: number }[];
 
-export const HERO_HOTSPOTS = [
-  { layer: 'floor-3', x: 33.3, y: 27.9, title: 'Closet edit', text: 'Pared back, grouped by type and colour, with labelled bins for the rest.' },
-  { layer: 'floor-3', x: 58, y: 37.6, title: 'Bedroom calm', text: 'Nightstands cleared, drawers divided, a home for everything you reach for.' },
-  { layer: 'floor-2', x: 40.3, y: 56.6, title: 'Kitchen zones', text: 'Cabinets and drawers set up around how you cook: prep, cook, serve.' },
-  { layer: 'floor-2', x: 78.9, y: 53.5, title: 'Pantry system', text: 'Decanted into clear jars, zoned and labelled, so restocking takes minutes.' },
-  { layer: 'floor-1', x: 40.1, y: 85.4, title: 'Living room', text: 'Baskets and hidden storage for throws, toys and remotes, so surfaces stay clear.' },
-] satisfies { layer: HouseLayer['name']; x: number; y: number; title: string; text: string }[];
+export const HERO_FLOOR_NOTES = [
+  { layer: 'floor-3', y: 32, title: 'Every room upstairs.', text: 'Bedrooms, closets, bathrooms, attic.' },
+  { layer: 'floor-2', y: 57, title: 'Well beyond the kitchen.', text: 'Pantry, laundry, home office.' },
+  { layer: 'floor-1', y: 84, title: 'Down to the garage.', text: 'Living room, entryway, basement.' },
+] satisfies { layer: HouseLayer['name']; y: number; title: string; text: string }[];
+
+export const HERO_SCOPE = 'From attic to garage, and every room between.';
+export const HERO_SCOPE_MOBILE = {
+  title: 'From attic to garage.',
+  text: 'Bedrooms, closets, kitchen, bathrooms, laundry, basement and every room between.',
+};
+export const HERO_IN_VIEW = 0.4;
 
 export const HERO_NEXT_SLOT = '[Thu · 10:00 am]';
 export const HERO_RATING = '[4.9]';
@@ -125,6 +130,30 @@ export const HERO_SNOW_SHEETS: SnowSheet[] = [
 export const HERO_DETAILS_IN_MS = 1500;
 export const HERO_FIRE = { layer: 'floor-1', x: 68.8, y: 64 } satisfies { layer: HouseLayer['name']; x: number; y: number };
 export const HERO_SMOKE = { layer: 'roof', x: 84.2, y: 13, puffs: 7, seconds: 7 } satisfies { layer: HouseLayer['name']; x: number; y: number; puffs: number; seconds: number };
+
+export const HERO_FRAME = {
+  layer: 'floor-3' as HouseLayer['name'],
+  x: 31.659,
+  y: 27.259,
+  width: 9.914,
+  ratio: '300 / 610',
+  nail: '54.22% 18.15%',
+  wall: { from: 'matrix(0.3222, -0.119, 0, 1, 0, 0)', to: 'matrix(3.1037, 0.3693, 0, 1, 0, 0)' },
+};
+
+export const HERO_LAMPS = {
+  layer: 'floor-2' as HouseLayer['name'],
+  x: 30.906,
+  y: 13.066,
+  width: 19.379,
+  ratio: '612 / 220',
+  hook: '49.75% 10.9%',
+  swings: [
+    { sway: 8, delay: 0 },
+    { sway: 6.8, delay: 70 },
+    { sway: 8.8, delay: 140 },
+  ],
+};
 
 export const HERO_SUNLIGHT: { layer: HouseLayer['name']; delay: number; motes: Mote[] }[] = [
   { layer: 'floor-1', delay: 0, motes: [[16, 72, 0.4, 11], [21, 60, 0.5, 13], [26, 76, 0.35, 10], [31, 66, 0.45, 12]] },
