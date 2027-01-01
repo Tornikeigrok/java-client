@@ -1,6 +1,8 @@
 import { useState, type CSSProperties } from 'react';
 import { ArrowPillLink } from './utils/arrow-pill-link';
 import { Fire } from './utils/fire';
+import { Motes } from './utils/motes';
+import { RoofBirds } from './utils/roof-birds';
 import { SantaSleigh } from './utils/santa-sleigh';
 import { stringLights } from './utils/string-lights';
 import {
@@ -25,6 +27,7 @@ import {
   HERO_SNOW_SHEETS,
   HERO_STAGGER_MS,
   HERO_SUBTEXT,
+  HERO_SUNLIGHT,
   HERO_TAGLINE,
   type HouseLayer as HouseLayerData,
   type SnowSheet,
@@ -99,6 +102,20 @@ const imageBox = (layer: HouseLayerData): CSSProperties => ({
 
 const SMOKE_PUFF = 'radial-gradient(closest-side, rgba(128,136,150,0.26), rgba(128,136,150,0.12) 55%, transparent)';
 
+function Sunlight({ layer }: { layer: HouseLayerData }) {
+  const light = HERO_SUNLIGHT.find((l) => l.layer === layer.name);
+  if (!light) return null;
+  return (
+    <>
+      <div
+        className='absolute inset-0 animate-sunbeam bg-size-[100%_100%]'
+        style={{ backgroundImage: `url(/hero/sun-${layer.name}.avif)`, animationDelay: `${light.delay}s`, maskImage: layer.fade, maskComposite: layer.fade && 'intersect' }}
+      />
+      <Motes motes={light.motes} />
+    </>
+  );
+}
+
 // Each string is a little out of step with the next.
 const LIGHT_SETS = HERO_LIGHTS.flatMap(({ layer, bulbs }, group) =>
   ([0, 1] as const).map((half) => ({ key: `${group}-${half}`, layer, style: stringLights(bulbs, half, 'min(0.0625rem, 0.17vw)', -0.7 * group) })),
@@ -115,9 +132,11 @@ function LivingDetails({ layer }: { layer: HouseLayerData }) {
     >
       <div className='absolute inset-x-0 top-1/6 bottom-0'>
         <div className='absolute' style={imageBox(layer)}>
+          <Sunlight layer={layer} />
           {LIGHT_SETS.filter((set) => set.layer === layer.name).map((set) => (
             <div key={set.key} className='absolute animate-twinkle' style={set.style} />
           ))}
+          {layer.name === 'roof' && <RoofBirds />}
           {HERO_FIRE.layer === layer.name && <Fire />}
           {HERO_SMOKE.layer === layer.name &&
             Array.from({ length: HERO_SMOKE.puffs }, (_, i) => (
