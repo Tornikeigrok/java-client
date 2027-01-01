@@ -68,19 +68,26 @@ export const HERO_HOTSPOTS = [
 export const HERO_NEXT_SLOT = '[Thu · 10:00 am]';
 export const HERO_RATING = '[4.9]';
 
-// A floor touches down this long after it starts dropping: 64% of floor-in's 700ms (index.css). Its dust starts then.
+// A floor touches down this long after it starts dropping: 64% of floor-in's 700ms (index.css). Its dust, leaves and sunlight start then.
 export const HERO_LAND_AFTER_MS = 450;
 
-// Snow dust along the edge a layer lands on: a floor's bottom front edge, or the roof's eaves (roofY). x/y = centre in % of
+// Dust along the edge a layer lands on: a floor's bottom front edge, or the roof's eaves (roofY). x/y = centre in % of
 // the layer image, size = % of its width (wide enough to overlap into one cloud), dx/dy = drift in % of the puff's own size.
 export const HERO_DUST = [
-  { x: 1, y: 85, roofY: 80, size: 24, dx: -45, dy: -25 },
-  { x: 15, y: 88, roofY: 60, size: 21, dx: -30, dy: 15 },
-  { x: 31, y: 90, roofY: 36, size: 25, dx: -15, dy: 25 },
-  { x: 48, y: 93, roofY: 42, size: 22, dx: 5, dy: 20 },
-  { x: 65, y: 95, roofY: 70, size: 25, dx: 12, dy: 25 },
-  { x: 83, y: 97, roofY: 95, size: 24, dx: 22, dy: 20 },
-  { x: 99, y: 80, roofY: 74, size: 24, dx: 45, dy: -25 },
+  { x: 1, y: 81, roofY: 80, size: 24, dx: -45, dy: -25 },
+  { x: 15, y: 83, roofY: 60, size: 21, dx: -30, dy: 15 },
+  { x: 31, y: 84, roofY: 36, size: 25, dx: -15, dy: 25 },
+  { x: 48, y: 86, roofY: 42, size: 22, dx: 5, dy: 20 },
+  { x: 65, y: 88, roofY: 70, size: 25, dx: 12, dy: 25 },
+  { x: 83, y: 90, roofY: 95, size: 24, dx: 22, dy: 20 },
+  { x: 99, y: 76, roofY: 74, size: 24, dx: 45, dy: -25 },
+];
+
+export const HERO_LEAVES = [
+  { x: 5, y: 82, size: 1.5, dx: -260, dy: 1300, turn: -300, color: '#7E9466', delay: 0 },
+  { x: 29, y: 84, size: 1.2, dx: 220, dy: 950, turn: 260, color: '#5E6E4F', delay: 90, desktopOnly: true },
+  { x: 53, y: 86, size: 1.4, dx: -200, dy: 1150, turn: -220, color: '#93A576', delay: 40 },
+  { x: 77, y: 89, size: 1.2, dx: 280, dy: 1000, turn: 320, color: '#6F8458', delay: 130, desktopOnly: true },
 ];
 
 export const HERO_CALLOUTS_IN_MS = 1600;
@@ -125,9 +132,22 @@ export const HERO_SUNLIGHT: { layer: HouseLayer['name']; delay: number; motes: M
   { layer: 'floor-3', delay: -10, motes: [[12, 62, 0.4, 11], [18, 52, 0.5, 13], [24, 68, 0.4, 10]] },
 ];
 
+export const HERO_BIRD_TRIP_MS = 26000;
+export const HERO_BIRD_RETURN_AT = 0.62;
+export const HERO_BIRDS_RETURN_MS = 900;
+
 export const HERO_BIRDS = [
   { x: 44, y: 27.2, width: 2.3, delay: 0 },
   { x: 46.7, y: 30.4, width: 2.1, delay: 380 },
+];
+
+export const HERO_STARTLED_BIRDS = [
+  { x: 41, y: 10, flyX: -1700, flyY: -500, delay: 60, desktopOnly: true },
+  { x: 45, y: 9, flyX: -1100, flyY: -900, delay: 0 },
+  { x: 50, y: 7, flyX: -500, flyY: -1050, delay: 90, desktopOnly: true },
+  { x: 58, y: 4, flyX: 450, flyY: -950, delay: 30 },
+  { x: 65, y: 6, flyX: 1200, flyY: -850, delay: 0 },
+  { x: 72, y: 9, flyX: 1700, flyY: -450, delay: 110, desktopOnly: true },
 ];
 
 // Bulbs that glow on and off, measured from the renders. Neighbours in a list take turns.

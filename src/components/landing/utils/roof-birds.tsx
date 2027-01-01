@@ -1,7 +1,37 @@
-import { HERO_BIRDS, HERO_DETAILS_IN_MS } from '../constants/landing-hero-constants';
+import type { CSSProperties } from 'react';
+import {
+  HERO_BIRD_RETURN_AT,
+  HERO_BIRD_TRIP_MS,
+  HERO_BIRDS,
+  HERO_BIRDS_RETURN_MS,
+  HERO_STARTLED_BIRDS,
+} from '../constants/landing-hero-constants';
+
+const FIRST_TRIP_MS = HERO_BIRDS_RETURN_MS - HERO_BIRD_RETURN_AT * HERO_BIRD_TRIP_MS;
+const STARTLED_FLAP = { animationIterationCount: 20 };
+
+function FlyingBird({ flap }: { flap?: CSSProperties }) {
+  return (
+    <>
+      <svg viewBox='0 0 48 40' className='absolute size-full origin-[58%_52%] animate-bird-flap' style={flap}>
+        <path d='M22 19C20 9 27 2 37 1C38 9 35 17 30 21Z' fill='#33464F' />
+      </svg>
+      <svg viewBox='0 0 48 40' className='absolute size-full'>
+        <path d='M34 20L47 17L46 24L34 25Z' fill='#33464F' />
+        <path d='M5 20C6 14 13 13 18 16C26 17 33 18 37 22C33 27 22 29 14 27C8 26 5 24 5 20Z' fill='#4E6A76' />
+        <path d='M6 22C12 24 20 25 28 26C20 29 8 28 6 22Z' fill='#F0DFC6' />
+        <path d='M6 18L0 20.5L6 22Z' fill='#E0A04A' />
+        <circle cx='10' cy='18.5' r='1.4' fill='#1C1A17' />
+      </svg>
+      <svg viewBox='0 0 48 40' className='absolute size-full origin-[46%_50%] animate-bird-flap' style={flap}>
+        <path d='M18 19C14 9 18 2 27 0C32 8 31 16 27 21Z' fill='#5F7E8B' />
+      </svg>
+    </>
+  );
+}
 
 function Bird({ x, y, width, delay }: (typeof HERO_BIRDS)[number]) {
-  const timing = { animationDelay: `${HERO_DETAILS_IN_MS + delay}ms` };
+  const timing = { animationDelay: `${FIRST_TRIP_MS + delay}ms` };
   return (
     <div data-bird className='absolute aspect-[1.2] -translate-x-1/2 -translate-y-full' style={{ left: `${x}%`, top: `${y}%`, width: `${width}%` }}>
       <div className='size-full animate-bird-trip' style={timing}>
@@ -17,19 +47,7 @@ function Bird({ x, y, width, delay }: (typeof HERO_BIRDS)[number]) {
           </svg>
         </div>
         <div className='absolute inset-0 animate-bird-flying' style={timing}>
-          <svg viewBox='0 0 48 40' className='absolute size-full origin-[58%_52%] animate-bird-flap'>
-            <path d='M22 19C20 9 27 2 37 1C38 9 35 17 30 21Z' fill='#33464F' />
-          </svg>
-          <svg viewBox='0 0 48 40' className='absolute size-full'>
-            <path d='M34 20L47 17L46 24L34 25Z' fill='#33464F' />
-            <path d='M5 20C6 14 13 13 18 16C26 17 33 18 37 22C33 27 22 29 14 27C8 26 5 24 5 20Z' fill='#4E6A76' />
-            <path d='M6 22C12 24 20 25 28 26C20 29 8 28 6 22Z' fill='#F0DFC6' />
-            <path d='M6 18L0 20.5L6 22Z' fill='#E0A04A' />
-            <circle cx='10' cy='18.5' r='1.4' fill='#1C1A17' />
-          </svg>
-          <svg viewBox='0 0 48 40' className='absolute size-full origin-[46%_50%] animate-bird-flap'>
-            <path d='M18 19C14 9 18 2 27 0C32 8 31 16 27 21Z' fill='#5F7E8B' />
-          </svg>
+          <FlyingBird />
         </div>
       </div>
     </div>
@@ -38,4 +56,22 @@ function Bird({ x, y, width, delay }: (typeof HERO_BIRDS)[number]) {
 
 export function RoofBirds() {
   return HERO_BIRDS.map((bird) => <Bird key={bird.x} {...bird} />);
+}
+
+export function StartledBirds({ startMs }: { startMs: number }) {
+  return (
+    <div className='pointer-events-none absolute inset-0 motion-reduce:hidden' aria-hidden='true'>
+      {HERO_STARTLED_BIRDS.map(({ x, y, flyX, flyY, delay, desktopOnly }) => (
+        <div
+          key={x}
+          className={`absolute aspect-[1.2] w-[2.2%] -translate-1/2 animate-bird-startle opacity-0 ${desktopOnly ? 'hidden lg:block' : ''}`}
+          style={{ left: `${x}%`, top: `${y}%`, '--fly-x': `${flyX}%`, '--fly-y': `${flyY}%`, animationDelay: `${startMs + delay}ms` } as CSSProperties}
+        >
+          <div className={`absolute inset-0 ${flyX > 0 ? '-scale-x-100' : ''}`}>
+            <FlyingBird flap={STARTLED_FLAP} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 }

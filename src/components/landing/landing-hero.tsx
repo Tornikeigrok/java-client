@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { ArrowPillLink } from './utils/arrow-pill-link';
 import { Fire } from './utils/fire';
 import { Motes } from './utils/motes';
-import { RoofBirds } from './utils/roof-birds';
+import { RoofBirds, StartledBirds } from './utils/roof-birds';
 import { SantaSleigh } from './utils/santa-sleigh';
 import { stringLights } from './utils/string-lights';
 import {
@@ -17,6 +17,7 @@ import {
   HERO_FIRE,
   HERO_HOUSE,
   HERO_LAND_AFTER_MS,
+  HERO_LEAVES,
   HERO_LIGHTS,
   HERO_PERKS,
   HERO_PERKS_LABEL,
@@ -100,19 +101,26 @@ const imageBox = (layer: HouseLayerData): CSSProperties => ({
   aspectRatio: `${layer.pxWidth} / ${layer.pxHeight}`,
 });
 
+const landsAt = (layer: HouseLayerData) => layer.delay + HERO_LAND_AFTER_MS;
+
 const SMOKE_PUFF = 'radial-gradient(closest-side, rgba(128,136,150,0.26), rgba(128,136,150,0.12) 55%, transparent)';
 
 function Sunlight({ layer }: { layer: HouseLayerData }) {
   const light = HERO_SUNLIGHT.find((l) => l.layer === layer.name);
   if (!light) return null;
+  const delay = `${landsAt(layer)}ms`;
   return (
-    <>
-      <div
-        className='absolute inset-0 animate-sunbeam bg-size-[100%_100%]'
-        style={{ backgroundImage: `url(/hero/sun-${layer.name}.avif)`, animationDelay: `${light.delay}s`, maskImage: layer.fade, maskComposite: layer.fade && 'intersect' }}
-      />
-      <Motes motes={light.motes} />
-    </>
+    <div className='absolute [content-visibility:auto] motion-reduce:hidden' style={imageBox(layer)} aria-hidden='true'>
+      <div className='absolute inset-0 animate-sun-in overflow-hidden' style={{ '--wipe': '-100%', animationDelay: delay } as CSSProperties}>
+        <div className='absolute inset-0 animate-sun-in' style={{ '--wipe': '100%', animationDelay: delay } as CSSProperties}>
+          <div
+            className='absolute inset-0 animate-sunbeam bg-size-[100%_100%]'
+            style={{ backgroundImage: `url(/hero/sun-${layer.name}.avif)`, animationDelay: `${light.delay}s`, maskImage: layer.fade, maskComposite: layer.fade && 'intersect' }}
+          />
+          <Motes motes={light.motes} />
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -132,7 +140,6 @@ function LivingDetails({ layer }: { layer: HouseLayerData }) {
     >
       <div className='absolute inset-x-0 top-1/6 bottom-0'>
         <div className='absolute' style={imageBox(layer)}>
-          <Sunlight layer={layer} />
           {LIGHT_SETS.filter((set) => set.layer === layer.name).map((set) => (
             <div key={set.key} className='absolute animate-twinkle' style={set.style} />
           ))}
@@ -182,6 +189,7 @@ function HouseLayer({ layer, active }: { layer: HouseLayerData; active: boolean 
         aria-hidden='true'
       />
       <LayerImage layer={layer} />
+      <Sunlight layer={layer} />
       <LivingDetails layer={layer} />
       <div className='hidden lg:block'>
         {HERO_CALLOUTS.map((c, i) =>
@@ -288,22 +296,21 @@ function SantaFlight() {
   );
 }
 
-// One puff: a few loose flakes, soft white powder, and a faint cool haze so it reads on the cream card as well as on the house.
-const DUST_PUFF = [
-  ...['14% 38%', '27% 74%', '44% 20%', '63% 80%', '74% 28%', '88% 60%'].map((at) => `radial-gradient(circle at ${at}, #fff 1px, rgba(150,166,190,0.35) 1.6px, transparent 2.4px)`),
-  'radial-gradient(28% 40% at 34% 56%, rgba(255,255,255,0.85), transparent)',
-  'radial-gradient(32% 44% at 62% 48%, rgba(255,255,255,0.8), transparent)',
-  'radial-gradient(closest-side, rgba(255,255,255,0.6), rgba(172,186,207,0.3) 55%, transparent)',
-].join(', ');
+const dustPuff = (core: string, speck: string, haze: string) =>
+  [
+    ...['14% 38%', '27% 74%', '44% 20%', '63% 80%', '74% 28%', '88% 60%'].map((at) => `radial-gradient(circle at ${at}, rgb(${core}) 1px, rgba(${speck},0.35) 1.6px, transparent 2.4px)`),
+    `radial-gradient(28% 40% at 34% 56%, rgba(${core},0.85), transparent)`,
+    `radial-gradient(32% 44% at 62% 48%, rgba(${core},0.8), transparent)`,
+    `radial-gradient(closest-side, rgba(${core},0.6), rgba(${haze},0.3) 55%, transparent)`,
+  ].join(', ');
 
-// Snow dust kicked up along the seam as this layer lands. Stays put (outside the layer), so it doesn't follow a hovered floor.
+const DUST_PUFF = HERO_SNOW_ENABLED ? dustPuff('255,255,255', '150,166,190', '172,186,207') : dustPuff('255,236,200', '160,116,60', '201,160,102');
+
 function LandingDust({ layer }: { layer: HouseLayerData }) {
+  const start = landsAt(layer);
+  const leaves = HERO_SNOW_ENABLED || layer.name === 'roof' ? [] : HERO_LEAVES;
   return (
-    <div
-      className='pointer-events-none absolute motion-reduce:hidden'
-      style={imageBox(layer)}
-      aria-hidden='true'
-    >
+    <div className='pointer-events-none absolute motion-reduce:hidden' style={imageBox(layer)} aria-hidden='true'>
       {HERO_DUST.map(({ x, y, roofY, size, dx, dy }) => (
         <div
           key={x}
@@ -316,7 +323,25 @@ function LandingDust({ layer }: { layer: HouseLayerData }) {
               backgroundImage: DUST_PUFF,
               '--dust-x': `${dx}%`,
               '--dust-y': `${dy}%`,
-              animationDelay: `${layer.delay + HERO_LAND_AFTER_MS}ms`,
+              animationDelay: `${start}ms`,
+            } as CSSProperties
+          }
+        />
+      ))}
+      {leaves.map(({ x, y, size, dx, dy, turn, color, delay, desktopOnly }) => (
+        <div
+          key={x}
+          className={`absolute aspect-square animate-leaf-fall rounded-[0_100%] opacity-0 ${desktopOnly ? 'hidden lg:block' : ''}`}
+          style={
+            {
+              left: `${x}%`,
+              top: `${y}%`,
+              width: `max(${size}%, 6px)`,
+              backgroundColor: color,
+              '--leaf-x': `${dx}%`,
+              '--leaf-y': `${dy}%`,
+              '--leaf-turn': `${turn}deg`,
+              animationDelay: `${start + delay}ms`,
             } as CSSProperties
           }
         />
@@ -325,7 +350,7 @@ function LandingDust({ layer }: { layer: HouseLayerData }) {
   );
 }
 
-// Starts with the floors held apart, then each drops into place and knocks up a puff of snow dust. Hovering a floor slides just that floor out toward the viewer.
+// Starts with the floors held apart, then each drops into place and knocks up a puff of dust. Hovering a floor slides just that floor out toward the viewer.
 function HeroHouse() {
   const [active, setActive] = useState<HouseLayerData['name'] | null>(null);
 
@@ -344,12 +369,15 @@ function HeroHouse() {
       />
       {HERO_SNOW_ENABLED && <SantaFlight />}
       {HERO_SNOW_ENABLED && <HouseSnow depth='back' />}
+      <StartledBirds startMs={landsAt(HERO_HOUSE.layers[3])} />
       {HERO_HOUSE.layers.map((layer) => (
         // The roof lifts with the top floor too, so that floor has room to slide out from under it.
         <HouseLayer key={layer.name} layer={layer} active={active === layer.name || (layer.name === 'roof' && active === 'floor-3')} />
       ))}
       {/* The ground floor is already standing, so only what lands on it raises dust. */}
-      {HERO_SNOW_ENABLED && HERO_HOUSE.layers.slice(1).map((layer) => <LandingDust key={layer.name} layer={layer} />)}
+      {HERO_HOUSE.layers.slice(1).map((layer) => (
+        <LandingDust key={layer.name} layer={layer} />
+      ))}
       {HERO_SNOW_ENABLED && <HouseSnow depth='front' />}
       {/* Hover zones: one fixed band per floor, on top of the images (which overlap as full-size boxes). */}
       {HERO_HOUSE.layers.map(({ name, hit: [top, bottom] }) => (
