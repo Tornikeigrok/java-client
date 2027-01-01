@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useLocation } from 'react-router';
 import { toast } from 'sonner';
 import { AVAILABILITY_ENDPOINT, CALENDAR_COPY } from '@/components/dashboard/constants/dashboard-calendar-constants';
-import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
+import { DASHBOARD_CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import type { DayAvailability } from '@/components/dashboard/hooks/use-availability';
 import type { Booking } from '@/components/dashboard/hooks/use-book-visit';
 import { QUOTES_ENDPOINT } from '@/components/quotes/constants/quotes-constants';
@@ -199,7 +199,7 @@ describe('Rescheduling: how many times', () => {
         const dialog = await openDialog({ open: RESCHEDULE_COPY.open, title: RESCHEDULE_COPY.limitTitle });
 
         expect(dialog).toHaveAccessibleDescription(RESCHEDULE_COPY.limit);
-        expect(within(dialog).getByRole('link', { name: RESCHEDULE_COPY.contact })).toHaveAttribute('href', CONTACT_ROUTE);
+        expect(within(dialog).getByRole('link', { name: RESCHEDULE_COPY.contact })).toHaveAttribute('href', DASHBOARD_CONTACT_ROUTE);
         expect(within(dialog).queryByRole('table')).not.toBeInTheDocument();
         expect(callsTo(fetchMock, AVAILABILITY_ENDPOINT)).toEqual([]);
     });

@@ -37,7 +37,7 @@ beforeAll(async () => {
         import('@/components/dashboard/dashboard'),
         import('@/components/visits/visits'),
         import('@/components/settings/settings'),
-        import('@/components/contact/contact'),
+        import('@/components/contact/dashboard-contact'),
     ]);
 }, 30_000);
 

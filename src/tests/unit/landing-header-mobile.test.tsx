@@ -2,7 +2,8 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { LandingHeader } from '@/components/landing/landing-header';
-import { BRAND_NAME, navLinks } from '@/components/landing/constants/landing-header-constants';
+import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
+import { BRAND_NAME, CONTACT_LABEL, navLinks } from '@/components/landing/constants/landing-header-constants';
 import { setMobile } from '../utils/viewport';
 
 const renderHeader = () => {
@@ -58,6 +59,13 @@ describe('LandingHeader (mobile)', () => {
         for (const link of navLinks) {
             expect(menu.getByRole('menuitem', { name: link.label })).toHaveAttribute('href', link.href);
         }
+    });
+
+    it('links to the contact page, and no longer to the reviews', async () => {
+        const { menu } = await openMenu();
+
+        expect(menu.getByRole('menuitem', { name: CONTACT_LABEL })).toHaveAttribute('href', CONTACT_ROUTE);
+        expect(menu.queryByRole('menuitem', { name: 'Reviews' })).not.toBeInTheDocument();
     });
 
     it('has Log in and Book a visit in the menu', async () => {

@@ -2,8 +2,9 @@ export const navLinks = [
   { label: 'Services', href: '#services' },
   { label: 'How it works', href: '#how-it-works' },
   { label: 'Pricing', href: '#pricing' },
-  { label: 'Reviews', href: '#reviews' },
 ];
+
+export const CONTACT_LABEL = 'Contact us';
 
 export const BRAND_NAME = 'Dwellody';
 export const SCROLL_THRESHOLD = 12;

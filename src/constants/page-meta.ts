@@ -29,7 +29,7 @@ export const PAGE_META = {
   },
   contact: {
     title: `Contact Us | ${BRAND_NAME} Home & Workplace Organizing`,
-    description: `Ask ${BRAND_NAME} about home or workplace organizing in ${SERVICE_AREA}, MD. Send a message and get a reply by email.`,
+    description: `Ask ${BRAND_NAME} about home or workplace organizing in ${SERVICE_AREA}, MD. Share a few details and get a reply from a real person.`,
   },
   terms: {
     title: `Terms of Service | ${BRAND_NAME}`,

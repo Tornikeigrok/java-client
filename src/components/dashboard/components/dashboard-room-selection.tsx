@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
-import { CONTACT_ROUTE, PHOTOS_ROUTE } from '../constants/dashboard-header-constants';
+import { DASHBOARD_CONTACT_ROUTE, PHOTOS_ROUTE } from '../constants/dashboard-header-constants';
 import {
   BOOKING_STEPS,
   NOTES_MAX_LENGTH,
@@ -157,7 +157,7 @@ function LargerProject({ onLeave }: { onLeave: (form: HTMLFormElement) => void }
           <p className='mt-1 max-w-[46ch] text-[15px] leading-relaxed text-pretty text-[#4A463F]'>{larger.body}</p>
         </div>
         <Link
-          to={CONTACT_ROUTE}
+          to={DASHBOARD_CONTACT_ROUTE}
           onClick={(e) => {
             const form = e.currentTarget.closest('form');
             if (form) onLeave(form);

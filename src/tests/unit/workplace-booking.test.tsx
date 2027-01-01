@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router';
 import { ME_QUERY_KEY, type SignInResponse } from '@/components/auth/hooks/use-login';
 import { DashboardRoomSelection } from '@/components/dashboard/components/dashboard-room-selection';
 import { AVAILABILITY_ENDPOINT } from '@/components/dashboard/constants/dashboard-calendar-constants';
-import { BOOK_VISIT_ROUTE, CONTACT_ROUTE, PHOTOS_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
+import { BOOK_VISIT_ROUTE, DASHBOARD_CONTACT_ROUTE, PHOTOS_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import {
     BUSINESS_NAME_MAX_LENGTH,
     MAX_SPACE_COUNT,
@@ -92,7 +92,7 @@ describe('Workplace booking: the switch', () => {
         expect(businessName()).toBeInTheDocument();
         expect(visitAddress()).toBeInTheDocument();
         expect(screen.getByText(COPY.clinical)).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: COPY.larger.link })).toHaveAttribute('href', CONTACT_ROUTE);
+        expect(screen.getByRole('link', { name: COPY.larger.link })).toHaveAttribute('href', DASHBOARD_CONTACT_ROUTE);
     });
 
     it('keeps what was picked on each side when switching back and forth', async () => {
@@ -293,7 +293,7 @@ describe('Workplace booking: regressions', () => {
         renderPage(DRAFT);
         await userEvent.click(more('Private offices'));
         await userEvent.click(screen.getByRole('link', { name: COPY.larger.link }));
-        expect(currentLocation().to).toBe(CONTACT_ROUTE);
+        expect(currentLocation().to).toBe(DASHBOARD_CONTACT_ROUTE);
 
         await userEvent.click(screen.getByRole('button', { name: 'browser back' }));
         await waitFor(() => expect(currentLocation()).toEqual({

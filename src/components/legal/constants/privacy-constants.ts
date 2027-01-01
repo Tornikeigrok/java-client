@@ -27,6 +27,7 @@ export const PRIVACY: LegalDocument = {
           'Booking details: rooms, dates, times and any notes you leave',
           'Photos of the rooms you want organized',
           'Your answers to quotes, and messages you send us',
+          'If you contact us without an account, your name, email address, ZIP code and, if you add it, your phone number',
         ],
         'If you continue with Google, Google shares your name and email address with us. We use them to create your account and sign you in. We never see your Google password.',
         'When you pay a deposit, Stripe, our payment provider, collects your card details. We share your email address and the amount with Stripe, and we keep a record of the payment, but we never see or store your full card number. Stripe saves your card so we can charge the remaining balance to it after your visit.',

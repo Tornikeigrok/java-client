@@ -6,6 +6,7 @@ export const DASHBOARD_HOME_ROUTE = '/dashboard';
 export const VISITS_ROUTE = '/dashboard/visits';
 export const QUOTES_ROUTE = '/dashboard/quotes';
 export const CONTACT_ROUTE = '/contact';
+export const DASHBOARD_CONTACT_ROUTE = '/dashboard/contact';
 export const BOOK_VISIT_ROUTE = '/dashboard/room-selection';
 export const PHOTOS_ROUTE = '/dashboard/upload-pictures';
 export const BOOKING_ROUTES = [BOOK_VISIT_ROUTE, PHOTOS_ROUTE];
@@ -20,7 +21,7 @@ export const dashboardNavLinks = [
   { label: 'Overview', to: DASHBOARD_HOME_ROUTE, description: 'Your visits at a glance' },
   { label: 'Visits', to: VISITS_ROUTE, description: 'Upcoming and past visits' },
   { label: 'Settings', to: '/dashboard/settings', description: 'Profile, address, billing' },
-  { label: 'Contact', to: CONTACT_ROUTE, description: 'Send us a message' },
+  { label: 'Contact', to: DASHBOARD_CONTACT_ROUTE, description: 'Send us a message' },
 ];
 
 export const BOOK_VISIT_LINK = { label: 'Book a visit', to: BOOK_VISIT_ROUTE, description: 'Schedule your next organizing visit' };

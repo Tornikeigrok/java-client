@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { FormAlert } from '@/components/auth/components/auth-form-parts';
 import { VisitCalendar } from '@/components/dashboard/components/dashboard-calendar';
-import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
+import { DASHBOARD_CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import type { Booking } from '@/components/dashboard/hooks/use-book-visit';
 import { formatTime } from '@/components/dashboard/utils/dashboard-calendar-utils';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/ui/radix-dialog';
@@ -49,7 +49,7 @@ export function RescheduleVisit({ visit }: { visit: Booking }) {
         </DialogDescription>
         {blocker === 'limit' && (
           <Link
-            to={CONTACT_ROUTE}
+            to={DASHBOARD_CONTACT_ROUTE}
             state={{ about: COPY.contactAbout(visitTime(date, time)) }}
             className='mt-6 flex h-12 items-center justify-center rounded-xl bg-[#1C1A17] text-[15px] font-medium text-[#FBFAF7] outline-none transition-colors hover:bg-[#4E5D41] focus-visible:ring-2 focus-visible:ring-[#5E6E4F] focus-visible:ring-offset-2'
           >

@@ -1,6 +1,6 @@
-import { MAX_CONTACT_MESSAGE_LENGTH } from '@/components/contact/constants/contact-constants';
+import { MAX_CONTACT_MESSAGE_LENGTH, MAX_VISITOR_MESSAGE_LENGTH, OTHER_SERVICE } from '@/components/contact/constants/contact-constants';
 import { MAX_FEEDBACK_LENGTH } from '@/components/settings/constants/feedback-constants';
-import { addressValidation, contactValidation, feedbackValidation, loginValidation, otherReasonValidation, registerValidation } from '@/lib/utils/input-validation';
+import { addressValidation, contactValidation, feedbackValidation, loginValidation, otherReasonValidation, registerValidation, visitorContactValidation } from '@/lib/utils/input-validation';
 
 // Returns the first error message per field, or {} when the input is valid.
 const fieldErrors = (result: { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } }) =>
@@ -200,5 +200,64 @@ describe('contactValidation', () => {
     it('refuses an email longer than the API takes', () => {
         const domain = `${'b'.repeat(60)}.${'c'.repeat(60)}.${'d'.repeat(60)}.com`;
         expect(errors({ from: `${'a'.repeat(100)}@${domain}` })).toEqual({ from: 'Your email must be 254 characters or fewer.' });
+    });
+});
+
+describe('visitorContactValidation', () => {
+    const valid = { name: 'Sam Lee', from: 'sam@example.com', phone: '', zip: '20852', service: '', other: '', message: 'Hello' };
+    const errors = (changes: Partial<typeof valid>) => fieldErrors(visitorContactValidation.safeParse({ ...valid, ...changes }));
+
+    it('accepts a visitor without a phone number or a service', () => {
+        expect(errors({})).toEqual({});
+    });
+
+    it('trims what was typed', () => {
+        expect(visitorContactValidation.parse({ ...valid, name: ' Sam Lee ', phone: ' 3015550100 ', zip: ' 20852 ', other: ' Attic ', message: ' Hello ' })).toEqual({
+            ...valid,
+            phone: '3015550100',
+            other: 'Attic',
+        });
+    });
+
+    it('names every required field that is missing', () => {
+        expect(errors({ name: '  ', from: '', zip: '', message: '  ' })).toEqual({
+            name: 'Please enter your name.',
+            from: 'Please enter a valid email address.',
+            zip: 'Please enter a 5-digit ZIP code.',
+            message: 'Please write a message.',
+        });
+    });
+
+    it.each(['3015550100', '(301) 555-0100', '301.555.0100', '+1 301 555 0100'])('accepts the phone number %s', (phone) => {
+        expect(errors({ phone })).toEqual({});
+    });
+
+    it.each(['555-0100', 'call me', '301555010a', '1234567890123456'])('refuses the phone number %s', (phone) => {
+        expect(errors({ phone })).toEqual({ phone: 'Please enter a valid phone number.' });
+    });
+
+    it.each(['2085', '208521', '00000', 'abcde'])('refuses the ZIP code %s', (zip) => {
+        expect(errors({ zip })).toEqual({ zip: 'Please enter a 5-digit ZIP code.' });
+    });
+
+    it('accepts a ZIP+4 code', () => {
+        expect(errors({ zip: '20852-1234' })).toEqual({});
+    });
+
+    it('does not insist on details for something else', () => {
+        expect(errors({ service: OTHER_SERVICE, other: '' })).toEqual({});
+    });
+
+    it('limits how long something else can be', () => {
+        expect(errors({ other: 'a'.repeat(80) })).toEqual({});
+        expect(errors({ other: 'a'.repeat(81) })).toEqual({ other: 'Please keep this to 80 characters or fewer.' });
+    });
+
+    it('allows a name and a message as long as the fields do, and no longer', () => {
+        expect(errors({ name: 'a'.repeat(80), message: 'a'.repeat(MAX_VISITOR_MESSAGE_LENGTH) })).toEqual({});
+        expect(errors({ name: 'a'.repeat(81), message: 'a'.repeat(MAX_VISITOR_MESSAGE_LENGTH + 1) })).toEqual({
+            name: 'Your name must be 80 characters or fewer.',
+            message: `Your message must be ${MAX_VISITOR_MESSAGE_LENGTH} characters or fewer.`,
+        });
     });
 });

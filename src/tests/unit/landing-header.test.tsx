@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { LandingHeader } from '@/components/landing/landing-header';
-import { navLinks } from '@/components/landing/constants/landing-header-constants';
+import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
+import { CONTACT_LABEL, navLinks } from '@/components/landing/constants/landing-header-constants';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
 
 const renderHeader = () => {
@@ -33,6 +34,11 @@ describe('LandingHeader (desktop)', () => {
 
     it('displays the Book Visit buttons', () => {
        expect(screen.getByRole('link', { name: 'Book a visit' })).toHaveAttribute('href', '/signin');
+    });
+
+    it('links to the contact page, and no longer to the reviews', () => {
+        expect(screen.getByRole('link', { name: CONTACT_LABEL })).toHaveAttribute('href', CONTACT_ROUTE);
+        expect(screen.queryByRole('link', { name: 'Reviews' })).not.toBeInTheDocument();
     });
 
     it('displays the links', () => {
@@ -68,6 +74,13 @@ describe('LandingHeader (desktop): nav highlight', () => {
 
         fireEvent.mouseLeave(nav);
         expect(pill).toHaveClass('opacity-0');
+    });
+
+    it('highlights the contact link like the others', () => {
+        const { pill } = highlight();
+
+        fireEvent.mouseEnter(screen.getByRole('link', { name: CONTACT_LABEL }));
+        expect(pill).toHaveClass('opacity-100');
     });
 
     it('follows keyboard focus too', () => {

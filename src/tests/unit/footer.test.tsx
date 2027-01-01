@@ -47,6 +47,10 @@ describe('Footer', () => {
         for (const link of screen.getAllByRole('link')) expect(link.getAttribute('href')).not.toMatch(/^tel:/);
     });
 
+    it('still links to the reviews, which the header no longer does', () => {
+        expect(screen.getByRole('link', { name: 'Reviews' })).toHaveAttribute('href', '#reviews');
+    });
+
     it('links to the workplace page', () => {
         expect(screen.getByRole('link', { name: 'Workplace organizing' })).toHaveAttribute('href', '/workplace-organizing');
     });

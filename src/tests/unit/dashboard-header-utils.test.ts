@@ -61,10 +61,10 @@ describe('headerBarClass', () => {
 });
 
 describe('dashboard nav constants', () => {
-    it('has unique routes, all under /dashboard or the contact page', () => {
+    it('has unique routes, all under /dashboard', () => {
         const routes = dashboardNavLinks.map((link) => link.to);
         expect(new Set(routes).size).toBe(routes.length);
-        routes.forEach((route) => expect(route).toMatch(/^\/(dashboard(\/|$)|contact$)/));
+        routes.forEach((route) => expect(route).toMatch(/^\/dashboard(\/|$)/));
     });
 
     it('puts only Settings in the desktop account menu', () => {
