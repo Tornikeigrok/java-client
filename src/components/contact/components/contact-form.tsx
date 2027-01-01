@@ -6,18 +6,15 @@ import { FieldError, FormAlert } from '@/components/auth/components/auth-form-pa
 import { errorProps } from '@/components/auth/utils/auth-form-utils';
 import { ArrowIcon } from '@/components/dashboard/utils/dashboard-header-shared-components';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
-import type { ApiError } from '@/lib/utils/api-request';
 import { contactValidation, type ContactValidationType } from '@/lib/utils/input-validation';
-import { CONTACT_COPY as COPY, CONTACT_ERRORS, MAX_CONTACT_MESSAGE_LENGTH } from '../constants/contact-constants';
+import { CONTACT_COPY as COPY, MAX_CONTACT_MESSAGE_LENGTH } from '../constants/contact-constants';
 import { useSendMessage } from '../hooks/use-send-message';
+import { sendProblem } from '../utils/contact-utils';
 import { EnvelopeFront } from './envelope-front';
 import { MessageSent } from './message-sent';
 
 const LINE = 'flex min-h-14 items-center gap-4 border-b border-[#1C1A17]/12 text-[16px] transition-colors duration-300';
 const LINE_LABEL = 'w-11 shrink-0 text-[14px] text-[#6F685D]';
-
-const sendProblem = ({ status }: ApiError) =>
-  status === undefined ? CONTACT_ERRORS.network : status === 429 ? CONTACT_ERRORS.tooMany : CONTACT_ERRORS.generic;
 
 export function ContactForm({ email, about }: { email: string; about?: string }) {
   const [sent, setSent] = useState<ContactValidationType | null>(null);
