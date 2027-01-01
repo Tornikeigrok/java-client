@@ -72,12 +72,12 @@ export function VisitorForm({ form, onSent }: { form: UseFormReturn<VisitorConta
             {...register('message')}
             {...errorProps('visitor-message-error', errors.message?.message)}
             id='visitor-message'
-            rows={1}
+            rows={4}
             maxLength={MAX_VISITOR_MESSAGE_LENGTH}
             readOnly={isPending}
             aria-required='true'
             placeholder={COPY.placeholder}
-            className='block max-h-72 w-full resize-none bg-transparent px-4 py-4 text-[17px] leading-relaxed tracking-[-0.015em] caret-[#4E5D41] outline-none field-sizing-content placeholder:text-[#6B655B]'
+            className='block max-h-72 min-h-36 w-full resize-none bg-transparent px-4 py-4 text-[17px] leading-relaxed tracking-[-0.015em] caret-[#4E5D41] outline-none field-sizing-content placeholder:text-[#6B655B]'
           />
         </div>
         <FieldError id='visitor-message-error' message={errors.message?.message} />
