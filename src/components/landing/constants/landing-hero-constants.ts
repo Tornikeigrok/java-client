@@ -64,14 +64,6 @@ export const HERO_HOTSPOTS = [
   { layer: 'floor-1', x: 40.1, y: 85.4, title: 'Living room', text: 'Baskets and hidden storage for throws, toys and remotes, so surfaces stay clear.' },
 ] satisfies { layer: HouseLayer['name']; x: number; y: number; title: string; text: string }[];
 
-// Photos live in /public. width/height = real pixel size (prevents layout shift). Used by the auth pages.
-export const HERO_IMAGES = {
-  main: { src: '/hero-entryway.webp', alt: 'Organizer folding towels onto an entryway shelf',
-    width: 1454, height: 1818 },
-  detail: { src: '/drawer-towels.webp', alt: 'Neatly folded towels in an open drawer',
-    width: 960, height: 640 },
-};
-
 export const HERO_NEXT_SLOT = '[Thu · 10:00 am]';
 export const HERO_RATING = '[4.9]';
 
