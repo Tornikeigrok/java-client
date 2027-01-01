@@ -10,10 +10,10 @@ import { VisitorContact } from './components/visitor-contact';
 import { CONTACT_COPY as COPY, CONTACT_META } from './constants/contact-constants';
 
 export const Contact = () => {
-  const { data: user, isPending } = useMe();
+  const { data: user, isFetched } = useMe();
   const about: string | undefined = useLocation().state?.about;
 
-  if (isPending) return <Spinner />;
+  if (!isFetched) return <Spinner />;
 
   return (
     <div className='min-h-screen bg-[#FBFAF7] text-[#1C1A17]'>
