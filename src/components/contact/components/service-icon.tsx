@@ -11,6 +11,6 @@ const PATHS: Record<SpaceZone, string> = {
 
 export const ServiceIcon = ({ zone, className }: { zone: SpaceZone; className: string }) => (
   <svg viewBox='0 0 24 24' className={className} fill='none' stroke='currentColor' strokeWidth={zone === 'other' ? 2.5 : 1.5} strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-    <path d={PATHS[zone]} />
+    <path d={PATHS[zone]} vectorEffect='non-scaling-stroke' />
   </svg>
 );
