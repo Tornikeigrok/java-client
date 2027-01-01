@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { CONTACT_ROUTE } from "@/components/dashboard/constants/dashboard-header-constants";
 import { BRAND_NAME, CONTACT_LABEL, MENU_ITEM_DELAY_MS, MENU_ITEM_STAGGER_MS, navLinks } from "./constants/landing-header-constants";
 import type { LandingHeaderProps } from "./landing-header";
+import { Wordmark } from "@/ui/wordmark";
 
 const stagger = (i: number) => ({ animationDelay: `${MENU_ITEM_DELAY_MS + i * MENU_ITEM_STAGGER_MS}ms` });
 
@@ -51,7 +52,7 @@ export const LandingHeaderMobile = ({ scrolled }: LandingHeaderProps) => {
         >
           <Link to='/' className='flex' aria-label={`${BRAND_NAME} home`}>
             <span className="font-serif text-[24px] leading-none tracking-tight text-[#1C1A17]">
-              Dwell<em className='text-[#5E6E4F]'>ody</em>
+              <Wordmark />
             </span>
           </Link>
 

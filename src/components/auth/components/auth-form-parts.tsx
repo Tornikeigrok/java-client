@@ -4,6 +4,7 @@ import type { UseFormRegisterReturn } from 'react-hook-form';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
 import { GOOGLE_SIGN_IN } from '../constants/auth-constants';
 import { FIELD, ROW, ROW_INPUT, ROW_LABEL, enter, errorProps } from '../utils/auth-form-utils';
+import { Wordmark } from '@/ui/wordmark';
 
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
@@ -21,7 +22,7 @@ export function AuthPanel({ children }: { children: ReactNode }) {
       <div className='flex items-center justify-between pt-5 lg:-mr-5 lg:justify-end lg:pt-0'>
         <Link to='/' className='inline-flex lg:hidden' aria-label={`${BRAND_NAME} home`}>
           <span className='font-serif text-[28px] leading-none tracking-tight text-[#1C1A17]'>
-            Dwell<em className='text-[#5E6E4F]'>ody</em>
+            <Wordmark />
           </span>
         </Link>
         <Link to='/' className='group -mr-4 inline-flex h-10 items-center gap-2 rounded-full px-4 text-[14px] text-[#4A463F] transition-colors outline-none hover:text-[#1C1A17] focus-visible:ring-2 focus-visible:ring-[#5E6E4F] lg:mr-0 lg:hover:bg-[#F1ECE3]'>

@@ -5,6 +5,7 @@ import {
 import type { LandingHeaderProps } from "./landing-header";
 import { NavLinks } from "./utils/landing-header-shared-components";
 import { ArrowPillLink } from "./utils/arrow-pill-link";
+import { Wordmark } from "@/ui/wordmark";
 
 
 export const LandingHeaderDesktop = ({ scrolled }: LandingHeaderProps) => {
@@ -20,7 +21,7 @@ export const LandingHeaderDesktop = ({ scrolled }: LandingHeaderProps) => {
         >
           <Link to='/' className='flex' aria-label={`${BRAND_NAME} home`}>
             <span className="font-serif text-[28px] leading-none tracking-tight text-[#1C1A17]">
-              Dwell<em className='text-[#5E6E4F]'>ody</em>
+              <Wordmark />
             </span>
           </Link>
 

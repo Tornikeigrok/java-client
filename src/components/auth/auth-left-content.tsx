@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
 import { AUTH_LEFT } from './constants/auth-constants';
 import { startLineField } from './utils/line-field';
+import { Wordmark } from '@/ui/wordmark';
 
 export const AuthLeftContent = () => {
   const panel = useRef<HTMLElement>(null);
@@ -25,7 +26,7 @@ export const AuthLeftContent = () => {
 
       <Link to='/' className='relative inline-flex self-start' aria-label={`${BRAND_NAME} home`}>
         <span className='font-serif text-[28px] leading-none tracking-tight'>
-          Dwell<em className='text-[#5E6E4F]'>ody</em>
+          <Wordmark />
         </span>
       </Link>
 
