@@ -1,5 +1,6 @@
 import { DEPOSIT } from '@/constants/deposit';
 import { HOME_BASE, SERVICE_AREA } from '@/constants/service-area';
+import type { Mote } from '../utils/motes';
 
 export const HERO_EYEBROW = `Home organizing in ${HOME_BASE}, MD`;
 export const HERO_SUBTEXT = `Professional in-home organizing for a calmer, more functional home in ${SERVICE_AREA}. We organize offices and workplaces, too.`;
@@ -43,8 +44,8 @@ export const HERO_HOUSE = {
   height: 1389,
   layers: [
     { name: 'floor-1', widths: [898, 1632], pxWidth: 1632, pxHeight: 541, left: 0, top: 61.051, width: 100, from: '0%', delay: 0, hit: [70, 100], step: { x: '-3%', y: '1.5%' }, fade: PLINTH_FADE },
-    { name: 'floor-2', widths: [868, 1579], pxWidth: 1579, pxHeight: 535, left: 0.98, top: 36.141, width: 96.752, from: '-4.5%', delay: 100, hit: [42, 70], step: { x: '-3%', y: '1.5%' } },
-    { name: 'floor-3', widths: [832, 1513], pxWidth: 1513, pxHeight: 636, left: 5.025, top: 3.6, width: 92.708, from: '-9%', delay: 330, hit: [14, 42], step: { x: '-3%', y: '1.5%' } },
+    { name: 'floor-2', widths: [868, 1579], pxWidth: 1579, pxHeight: 574, left: 0.98, top: 36.141, width: 96.752, from: '-4.5%', delay: 100, hit: [42, 70], step: { x: '-3%', y: '1.5%' } },
+    { name: 'floor-3', widths: [832, 1513], pxWidth: 1513, pxHeight: 686, left: 5.025, top: 3.6, width: 92.708, from: '-9%', delay: 330, hit: [14, 42], step: { x: '-3%', y: '1.5%' } },
     { name: 'roof', widths: [837, 1521], pxWidth: 1521, pxHeight: 441, left: 6.556, top: 0, width: 93.199, from: '-14%', delay: 560, hit: [0, 14], step: { x: '0%', y: '-5%' } },
   ] satisfies HouseLayer[],
 };
@@ -56,30 +57,42 @@ export const HERO_CALLOUTS = [
   { label: 'Living space', layer: 'floor-1', x: 34, y: 84 },
 ] satisfies { label: string; layer: HouseLayer['name']; x: number; y: number }[];
 
-export const HERO_HOTSPOTS = [
-  { layer: 'floor-3', x: 33.3, y: 27.9, title: 'Closet edit', text: 'Pared back, grouped by type and colour, with labelled bins for the rest.' },
-  { layer: 'floor-3', x: 58, y: 37.6, title: 'Bedroom calm', text: 'Nightstands cleared, drawers divided, a home for everything you reach for.' },
-  { layer: 'floor-2', x: 40.3, y: 56.6, title: 'Kitchen zones', text: 'Cabinets and drawers set up around how you cook: prep, cook, serve.' },
-  { layer: 'floor-2', x: 78.9, y: 53.5, title: 'Pantry system', text: 'Decanted into clear jars, zoned and labelled, so restocking takes minutes.' },
-  { layer: 'floor-1', x: 40.1, y: 85.4, title: 'Living room', text: 'Baskets and hidden storage for throws, toys and remotes, so surfaces stay clear.' },
-] satisfies { layer: HouseLayer['name']; x: number; y: number; title: string; text: string }[];
+export const HERO_FLOOR_NOTES = [
+  { layer: 'floor-3', y: 32, title: 'Every room upstairs.', text: 'Bedrooms, closets, bathrooms, attic.' },
+  { layer: 'floor-2', y: 57, title: 'Well beyond the kitchen.', text: 'Pantry, laundry, home office.' },
+  { layer: 'floor-1', y: 84, title: 'Down to the garage.', text: 'Living room, entryway, basement.' },
+] satisfies { layer: HouseLayer['name']; y: number; title: string; text: string }[];
+
+export const HERO_SCOPE = 'From attic to garage, and every room between.';
+export const HERO_SCOPE_MOBILE = {
+  title: 'From attic to garage.',
+  text: 'Bedrooms, closets, kitchen, bathrooms, laundry, basement and every room between.',
+};
+export const HERO_IN_VIEW = 0.4;
 
 export const HERO_NEXT_SLOT = '[Thu · 10:00 am]';
 export const HERO_RATING = '[4.9]';
 
-// A floor touches down this long after it starts dropping: 64% of floor-in's 700ms (index.css). Its dust starts then.
+// A floor touches down this long after it starts dropping: 64% of floor-in's 700ms (index.css). Its dust, leaves and sunlight start then.
 export const HERO_LAND_AFTER_MS = 450;
 
-// Snow dust along the edge a layer lands on: a floor's bottom front edge, or the roof's eaves (roofY). x/y = centre in % of
+// Dust along the edge a layer lands on: a floor's bottom front edge, or the roof's eaves (roofY). x/y = centre in % of
 // the layer image, size = % of its width (wide enough to overlap into one cloud), dx/dy = drift in % of the puff's own size.
 export const HERO_DUST = [
-  { x: 1, y: 85, roofY: 80, size: 24, dx: -45, dy: -25 },
-  { x: 15, y: 88, roofY: 60, size: 21, dx: -30, dy: 15 },
-  { x: 31, y: 90, roofY: 36, size: 25, dx: -15, dy: 25 },
-  { x: 48, y: 93, roofY: 42, size: 22, dx: 5, dy: 20 },
-  { x: 65, y: 95, roofY: 70, size: 25, dx: 12, dy: 25 },
-  { x: 83, y: 97, roofY: 95, size: 24, dx: 22, dy: 20 },
-  { x: 99, y: 80, roofY: 74, size: 24, dx: 45, dy: -25 },
+  { x: 1, y: 81, roofY: 80, size: 24, dx: -45, dy: -25 },
+  { x: 15, y: 83, roofY: 60, size: 21, dx: -30, dy: 15 },
+  { x: 31, y: 84, roofY: 36, size: 25, dx: -15, dy: 25 },
+  { x: 48, y: 86, roofY: 42, size: 22, dx: 5, dy: 20 },
+  { x: 65, y: 88, roofY: 70, size: 25, dx: 12, dy: 25 },
+  { x: 83, y: 90, roofY: 95, size: 24, dx: 22, dy: 20 },
+  { x: 99, y: 76, roofY: 74, size: 24, dx: 45, dy: -25 },
+];
+
+export const HERO_LEAVES = [
+  { x: 5, y: 82, size: 1.5, dx: -260, dy: 1300, turn: -300, color: '#7E9466', delay: 0 },
+  { x: 29, y: 84, size: 1.2, dx: 220, dy: 950, turn: 260, color: '#5E6E4F', delay: 90, desktopOnly: true },
+  { x: 53, y: 86, size: 1.4, dx: -200, dy: 1150, turn: -220, color: '#93A576', delay: 40 },
+  { x: 77, y: 89, size: 1.2, dx: 280, dy: 1000, turn: 320, color: '#6F8458', delay: 130, desktopOnly: true },
 ];
 
 export const HERO_CALLOUTS_IN_MS = 1600;
@@ -89,7 +102,7 @@ export const HERO_CALLOUT_STAGGER_MS = 150;
 export const HERO_STAGGER_MS = 80;
 
 // Seasonal snowfall over the house: set to false after the holidays.
-export const HERO_SNOW_ENABLED: boolean = true;
+export const HERO_SNOW_ENABLED: boolean = false;
 export const HERO_SNOW_IN_MS = 1500;
 
 // Santa's first flight starts this long after load. He's part of the season, so HERO_SNOW_ENABLED turns him off too.
@@ -116,17 +129,62 @@ export const HERO_SNOW_SHEETS: SnowSheet[] = [
 // Living details start once the house is built, together with the snow. All positions are in % of their layer's image.
 export const HERO_DETAILS_IN_MS = 1500;
 export const HERO_FIRE = { layer: 'floor-1', x: 68.8, y: 64 } satisfies { layer: HouseLayer['name']; x: number; y: number };
-export const HERO_SMOKE = { layer: 'roof', x: 84.3, y: 16, puffs: 7, seconds: 7 } satisfies { layer: HouseLayer['name']; x: number; y: number; puffs: number; seconds: number };
+export const HERO_SMOKE = { layer: 'roof', x: 84.2, y: 13, puffs: 7, seconds: 7 } satisfies { layer: HouseLayer['name']; x: number; y: number; puffs: number; seconds: number };
+
+export const HERO_FRAME = {
+  layer: 'floor-3' as HouseLayer['name'],
+  x: 31.659,
+  y: 27.259,
+  width: 9.914,
+  ratio: '300 / 610',
+  nail: '54.22% 18.15%',
+  wall: { from: 'matrix(0.3222, -0.119, 0, 1, 0, 0)', to: 'matrix(3.1037, 0.3693, 0, 1, 0, 0)' },
+};
+
+export const HERO_LAMPS = {
+  layer: 'floor-2' as HouseLayer['name'],
+  x: 30.906,
+  y: 13.066,
+  width: 19.379,
+  ratio: '612 / 220',
+  hook: '49.75% 10.9%',
+  swings: [
+    { sway: 8, delay: 0 },
+    { sway: 6.8, delay: 70 },
+    { sway: 8.8, delay: 140 },
+  ],
+};
+
+export const HERO_SUNLIGHT: { layer: HouseLayer['name']; delay: number; motes: Mote[] }[] = [
+  { layer: 'floor-1', delay: 0, motes: [[16, 72, 0.4, 11], [21, 60, 0.5, 13], [26, 76, 0.35, 10], [31, 66, 0.45, 12]] },
+  { layer: 'floor-2', delay: -5, motes: [[14, 62, 0.45, 12], [20, 50, 0.4, 10], [25, 66, 0.5, 13]] },
+  { layer: 'floor-3', delay: -10, motes: [[12, 62, 0.4, 11], [18, 52, 0.5, 13], [24, 68, 0.4, 10]] },
+];
+
+export const HERO_BIRD_TRIP_MS = 26000;
+export const HERO_BIRD_RETURN_AT = 0.62;
+export const HERO_BIRDS_RETURN_MS = 900;
+
+export const HERO_BIRDS = [
+  { x: 44, y: 27.2, width: 2.3, delay: 0 },
+  { x: 46.7, y: 30.4, width: 2.1, delay: 380 },
+];
+
+export const HERO_STARTLED_BIRDS = [
+  { x: 41, y: 10, flyX: -1700, flyY: -500, delay: 60, desktopOnly: true },
+  { x: 45, y: 9, flyX: -1100, flyY: -900, delay: 0 },
+  { x: 50, y: 7, flyX: -500, flyY: -1050, delay: 90, desktopOnly: true },
+  { x: 58, y: 4, flyX: 450, flyY: -950, delay: 30 },
+  { x: 65, y: 6, flyX: 1200, flyY: -850, delay: 0 },
+  { x: 72, y: 9, flyX: 1700, flyY: -450, delay: 110, desktopOnly: true },
+];
 
 // Bulbs that glow on and off, measured from the renders. Neighbours in a list take turns.
-export const HERO_LIGHTS: { layer: HouseLayer['name']; outdoor?: boolean; bulbs: [x: number, y: number][] }[] = [
-  // Trees
-  { layer: 'floor-1', bulbs: [[18.3, 36.6], [19.1, 39.4], [17.8, 45.1], [19.7, 44.4], [17.3, 50.6], [19.5, 54.9], [17, 58], [20.5, 57.3], [18.8, 62.5], [16.7, 66.7], [21.2, 63], [14.1, 66]] },
-  { layer: 'floor-3', bulbs: [[42.6, 67.5], [43.6, 70.4], [42.4, 74.5], [43.5, 76.1], [40.9, 75]] },
+export const HERO_LIGHTS: { layer: HouseLayer['name']; bulbs: [x: number, y: number][] }[] = [
   // Side wall
-  { layer: 'floor-1', outdoor: true, bulbs: [[92.6, 26.8], [90.6, 29.6], [92.3, 38.4], [90.6, 37.9], [92.4, 46], [88.4, 52.5], [90.9, 46], [93.6, 52.7], [88.4, 61.6], [92.7, 61], [90.6, 58.4], [95.1, 66.4], [93, 72.3], [95.3, 54.7]] },
-  { layer: 'floor-2', outdoor: true, bulbs: [[92.7, 29.3], [97.2, 29.3], [95.1, 36.3], [92.7, 41.3], [97.2, 41.5], [90.4, 43.7], [94.7, 48.4], [92.6, 50.7], [97.4, 56.3], [90.2, 59.3], [94.4, 64.1], [92.7, 62.6], [97.7, 72], [94.7, 75.3]] },
-  { layer: 'floor-3', outdoor: true, bulbs: [[94.8, 56.9], [91.1, 57.5], [92.2, 62.9], [95.6, 65.7], [89.8, 63.4], [94.6, 70.1], [92.3, 70.4], [95.8, 75], [89.8, 70.4], [94.1, 83.3], [94.3, 76.4], [95.7, 81.6]] },
+  { layer: 'floor-1', bulbs: [[94.2, 32.7], [94.2, 36.7], [95.4, 39.1], [94.1, 40.6], [95.5, 42.9], [93.9, 44.5], [92.3, 46.4], [95.5, 46.8], [93.8, 48.4], [95.5, 50.8], [93.7, 52.4], [95.4, 54.7], [93.6, 60.3], [92.8, 61]] },
+  { layer: 'floor-2', bulbs: [[95.9, 29.2], [95.1, 30.1], [97.1, 31.4], [96.1, 32.6], [95, 33.8], [95, 37.5], [96.4, 43.1], [94.6, 48.6], [96.4, 50.5], [97.5, 52.7], [97.7, 63.5], [94.6, 66.9], [97.5, 71], [94.8, 73.7]] },
+  { layer: 'floor-3', bulbs: [[95.2, 52.2], [94.8, 52.5], [95.3, 55.2], [95.4, 58], [94.8, 58.7], [95.6, 60.9], [94.8, 61.8], [94.6, 64.9], [95.8, 66.7], [95.9, 69.8], [94.4, 71.1], [95.8, 72.9], [95.7, 76], [94.2, 77.3]] },
   // Eaves
-  { layer: 'roof', outdoor: true, bulbs: [[2.2, 80.3], [5.1, 75.5], [20.2, 50.1], [23.8, 46.3], [27.3, 42.4], [30.8, 39.2], [34.3, 36.1], [38, 32.7], [41.4, 34.7], [45, 38.8], [48.6, 42.6], [52.2, 46.7], [55.8, 51], [59.2, 55.3], [62.8, 59.6], [66.4, 63.9], [69.9, 68.7], [73.2, 75.3], [76.5, 81.6], [79.9, 88.2], [83.2, 95]] },
+  { layer: 'roof', bulbs: [[2.2, 80.3], [5.1, 75.5], [20.2, 50.1], [23.8, 46.3], [27.3, 42.4], [30.8, 39.2], [34.3, 36.1], [38, 32.7], [41.4, 34.7], [45, 38.8], [48.6, 42.6], [52.2, 46.7], [55.8, 51], [59.2, 55.3], [62.8, 59.6], [66.4, 63.9], [69.9, 68.7], [73.2, 75.3], [76.5, 81.6], [79.9, 88.2], [83.2, 95]] },
 ];

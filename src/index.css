@@ -84,13 +84,59 @@ html { font-size: max(100%, calc(100% + (100vw - 94.5rem) * 0.0025)); }
     80% { transform: translateY(var(--floor-rebound, 0)); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4); }
     to { transform: translateY(0); }
   }
-  /* Snow dust knocked loose as a floor lands: bursts outward, then hangs and thins out. Plays once; the puff itself is
+  /* Dust knocked loose as a floor lands: bursts outward, then hangs and thins out. Plays once; the puff itself is
      opacity 0, so nothing is left to draw afterwards. Transform and opacity only. */
   --animate-dust: dust 1100ms cubic-bezier(0.12, 0.75, 0.3, 1);
   @keyframes dust {
     from { opacity: 0; transform: scale(0.25); }
     14% { opacity: 1; }
     to { opacity: 0; transform: translate(var(--dust-x), var(--dust-y)) scale(1.5); }
+  }
+  --animate-leaf-fall: leaf-fall 2600ms ease-in-out;
+  @keyframes leaf-fall {
+    from { opacity: 0; transform: translate(0, 0) rotate(0deg); animation-timing-function: ease-out; }
+    8% { opacity: 1; }
+    18% { transform: translate(calc(var(--leaf-x) * 0.35), -180%) rotate(calc(var(--leaf-turn) * 0.2)); }
+    45% { transform: translate(var(--leaf-x), calc(var(--leaf-y) * 0.3)) rotate(calc(var(--leaf-turn) * 0.5)); }
+    72% { opacity: 1; transform: translate(calc(var(--leaf-x) * 0.4), calc(var(--leaf-y) * 0.65)) rotate(calc(var(--leaf-turn) * 0.75)); }
+    to { opacity: 0; transform: translate(calc(var(--leaf-x) * 1.2), var(--leaf-y)) rotate(var(--leaf-turn)); }
+  }
+  --animate-frame-shown: frame-shown 6100ms;
+  @keyframes frame-shown {
+    from, to { visibility: visible; }
+  }
+  --animate-frame-knock: frame-knock 6100ms ease-in-out;
+  @keyframes frame-knock {
+    from { transform: var(--wall) rotate(0deg) var(--wall-flat); animation-timing-function: ease-out; }
+    2.5% { transform: var(--wall) rotate(-9deg) var(--wall-flat); }
+    6% { transform: var(--wall) rotate(-4deg) var(--wall-flat); }
+    9.5% { transform: var(--wall) rotate(-7deg) var(--wall-flat); }
+    13% { transform: var(--wall) rotate(-5.6deg) var(--wall-flat); }
+    16%, 82% { transform: var(--wall) rotate(-6deg) var(--wall-flat); }
+    94% { transform: var(--wall) rotate(0.7deg) var(--wall-flat); }
+    to { transform: var(--wall) rotate(0deg) var(--wall-flat); }
+  }
+  --animate-lamps-shown: lamps-shown 4000ms;
+  @keyframes lamps-shown {
+    from, to { visibility: visible; }
+  }
+  --animate-lamp-sway: lamp-sway 3800ms ease-in-out;
+  @keyframes lamp-sway {
+    from, to { transform: rotate(0deg); }
+    from { animation-timing-function: ease-out; }
+    6.6% { transform: rotate(var(--sway)); }
+    19.7% { transform: rotate(calc(var(--sway) * -0.74)); }
+    32.9% { transform: rotate(calc(var(--sway) * 0.52)); }
+    46% { transform: rotate(calc(var(--sway) * -0.35)); }
+    59.2% { transform: rotate(calc(var(--sway) * 0.22)); }
+    72.4% { transform: rotate(calc(var(--sway) * -0.12)); }
+    85.5% { transform: rotate(calc(var(--sway) * 0.05)); }
+  }
+  --animate-sun-in: sun-in 1300ms cubic-bezier(0.4, 0, 0.8, 0.7) backwards;
+  @keyframes sun-in {
+    from { opacity: 0; transform: translateX(var(--wipe)); }
+    30% { opacity: 1; }
+    to { transform: translateX(0); }
   }
   /* Snow: a repeating sheet falls exactly one tile per loop (each sheet sets its own duration). Transform only. */
   --animate-snow-fall: snow-fall 10s linear infinite;
@@ -117,6 +163,48 @@ html { font-size: max(100%, calc(100% + (100vw - 94.5rem) * 0.0025)); }
     from { opacity: 0; transform: scale(0.4); }
     20% { opacity: 1; }
     to { opacity: 0; transform: translate(75%, -210%) scale(1.9); }
+  }
+  --animate-bird-trip: bird-trip 26s linear infinite backwards;
+  @keyframes bird-trip {
+    from, 20% { opacity: 1; transform: translate(0, 0); animation-timing-function: ease-in; }
+    23% { transform: translate(-130%, -170%); }
+    28% { opacity: 1; transform: translate(-690%, -400%); }
+    33% { opacity: 0; transform: translate(-1320%, -500%); animation-timing-function: step-end; }
+    62% { opacity: 0; transform: translate(1750%, -540%); animation-timing-function: linear; }
+    65% { opacity: 1; }
+    71% { transform: translate(560%, -400%); animation-timing-function: linear; }
+    74.5% { transform: translate(90%, -130%); animation-timing-function: ease-out; }
+    76%, to { opacity: 1; transform: translate(0, 0); }
+  }
+  --animate-bird-startle: bird-startle 1500ms linear;
+  @keyframes bird-startle {
+    from { opacity: 0; transform: translate(0, 0) scale(0.8); }
+    8% { opacity: 1; }
+    30% { transform: translate(calc(var(--fly-x) * 0.25), calc(var(--fly-y) * 0.5)) scale(1); }
+    75% { opacity: 1; }
+    to { opacity: 0; transform: translate(var(--fly-x), var(--fly-y)) scale(0.75); }
+  }
+  --animate-bird-perched: bird-perched 26s step-end infinite backwards;
+  @keyframes bird-perched {
+    from, 76% { visibility: visible; }
+    20% { visibility: hidden; }
+  }
+  --animate-bird-flying: bird-flying 26s step-end infinite backwards;
+  @keyframes bird-flying {
+    from, 33%, 76% { visibility: hidden; }
+    20%, 62% { visibility: visible; }
+  }
+  --animate-bird-flap: bird-flap 150ms ease-in-out infinite alternate;
+  @keyframes bird-flap {
+    from { transform: scaleY(1.05); }
+    to { transform: scaleY(-0.55); }
+  }
+  --animate-bird-hop: bird-hop 4.3s ease-in-out infinite;
+  @keyframes bird-hop {
+    from, 40%, 47%, 54%, 72%, 84%, to { transform: none; }
+    43.5% { transform: translateY(-22%); }
+    50.5% { transform: translateY(-12%); }
+    76%, 80% { transform: rotate(-16deg); }
   }
   /* Santa's sleigh: crosses the sky in the first third of each loop, then stays away (opacity 0). The outer element moves
      across, the inner one climbs and levels out, which together make the arc. Percentages are of the sleigh's own size. */
@@ -229,6 +317,10 @@ html { font-size: max(100%, calc(100% + (100vw - 94.5rem) * 0.0025)); }
     from { transform: scaleX(0); }
     to { transform: scaleX(1); }
   }
+}
+
+@media (width < 64rem) {
+  [data-waiting='true'] * { animation-play-state: paused !important; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
