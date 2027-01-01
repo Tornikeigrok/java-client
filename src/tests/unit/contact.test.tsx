@@ -1,6 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { SignInResponse } from '@/components/auth/hooks/use-login';
 import { Contact } from '@/components/contact/contact';
 import {
     CONTACT_COPY as COPY,
@@ -32,8 +31,7 @@ const submit = () => userEvent.click(screen.getByRole('button', { name: COPY.sub
 const sentHeading = { level: 2, name: `${SENT.title} ${SENT.accent}` };
 const sentMessages = () => callsTo(fetchMock, CONTACT_ENDPOINT);
 
-const renderContact = async ({ user = testUser, about }: { user?: SignInResponse | null; about?: string } = {}) => {
-    routes[VALIDATE] = user ? [200, user] : [401, {}];
+const renderContact = async ({ about }: { about?: string } = {}) => {
     renderWithProviders(<Contact />, { route: { pathname: CONTACT_ROUTE, state: about ? { about } : null } });
     await screen.findByRole('heading', { level: 1, name: `${COPY.title} ${COPY.accent}` });
 };
@@ -44,13 +42,13 @@ const writeAndSend = async (message = 'Do you organize garages?') => {
 };
 
 beforeEach(() => {
-    routes = { '/api/bookings': [200, []], [CONTACT_ENDPOINT]: [204] };
+    routes = { [VALIDATE]: [200, testUser], '/api/bookings': [200, []], [CONTACT_ENDPOINT]: [204] };
     fetchMock = stubFetch(routes);
 });
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe('Contact: who sees what', () => {
+describe('Contact for customers', () => {
     it('fills in the email of a signed-in customer and keeps their menu', async () => {
         await renderContact();
 
@@ -58,14 +56,6 @@ describe('Contact: who sees what', () => {
         expect(messageField()).toHaveValue('');
         expect(screen.getByRole('navigation', { name: 'Dashboard' })).toBeInTheDocument();
         expect(screen.queryByRole('link', { name: `${BRAND_NAME} home` })).not.toBeInTheDocument();
-    });
-
-    it('opens for a visitor, with an empty email and the public header', async () => {
-        await renderContact({ user: null });
-
-        expect(emailField()).toHaveValue('');
-        expect(screen.getByRole('link', { name: `${BRAND_NAME} home` })).toHaveAttribute('href', '/');
-        expect(screen.queryByRole('navigation', { name: 'Dashboard' })).not.toBeInTheDocument();
     });
 
     it('waits to know who it is, so the email is not left empty', () => {
@@ -76,7 +66,7 @@ describe('Contact: who sees what', () => {
     });
 
     it('has its own title and description, and can appear in search results', async () => {
-        await renderContact({ user: null });
+        await renderContact();
 
         await waitFor(() => expect(document.title).toBe(CONTACT_META.title));
         expect(document.head.querySelector('meta[name="description"]')).toHaveAttribute('content', CONTACT_META.description);
@@ -85,8 +75,9 @@ describe('Contact: who sees what', () => {
 });
 
 describe('Contact: checking the form', () => {
-    it('asks a visitor for both fields and sends nothing', async () => {
-        await renderContact({ user: null });
+    it('asks for both fields and sends nothing', async () => {
+        await renderContact();
+        await userEvent.clear(emailField());
         await submit();
 
         await waitFor(() => expect(messageField()).toHaveAccessibleDescription('Please write a message.'));
@@ -228,7 +219,8 @@ describe('Contact: after sending', () => {
     });
 
     it('starts an empty message to write another, keeping the email', async () => {
-        await renderContact({ user: null });
+        await renderContact();
+        await userEvent.clear(emailField());
         await userEvent.type(emailField(), 'sam@example.com');
         await writeAndSend('First');
         await userEvent.click(await screen.findByRole('button', { name: SENT.again }));

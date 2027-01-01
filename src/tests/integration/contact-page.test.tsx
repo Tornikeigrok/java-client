@@ -1,9 +1,10 @@
 import { Suspense } from 'react';
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '@/App';
-import { CONTACT_COPY, CONTACT_ENDPOINT, CONTACT_SENT_COPY } from '@/components/contact/constants/contact-constants';
+import { CONTACT_COPY, CONTACT_ENDPOINT, CONTACT_SENT_COPY, VISITOR_BOOKING, VISITOR_COPY } from '@/components/contact/constants/contact-constants';
 import type { Booking } from '@/components/dashboard/hooks/use-book-visit';
+import { CONTACT_LABEL } from '@/components/landing/constants/landing-header-constants';
 import { LEGAL_COPY } from '@/components/legal/constants/legal-constants';
 import { DECLINE_COPY, DECLINE_REASONS, QUOTE_COPY } from '@/components/quotes/constants/quotes-constants';
 import type { Quote } from '@/components/quotes/hooks/use-quote';
@@ -11,6 +12,7 @@ import { RESCHEDULE_COPY } from '@/components/visits/constants/visits-constants'
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
 import { renderWithProviders } from '../utils/render';
 import { testUser } from '../utils/user';
+import { setMobile } from '../utils/viewport';
 
 const VALIDATE = '/api/auth/validate';
 const BOOKINGS = '/api/bookings';
@@ -45,6 +47,7 @@ let fetchMock: ReturnType<typeof stubFetch>;
 
 const renderApp = (route: string) => renderWithProviders(<Suspense fallback={null}><App /></Suspense>, { route });
 const contactPage = () => screen.findByRole('heading', { level: 1, name: `${CONTACT_COPY.title} ${CONTACT_COPY.accent}` });
+const visitorPage = () => screen.findByRole('heading', { level: 1, name: `${VISITOR_COPY.title} ${VISITOR_COPY.accent}` });
 const signOut = () => { routes[VALIDATE] = [401, {}]; };
 
 const sendsAbout = async (about: string) => {
@@ -73,12 +76,14 @@ beforeEach(() => {
     routes = { [VALIDATE]: [200, testUser], [BOOKINGS]: [200, [visit]], [QUOTE]: [200, quote], [CONTACT_ENDPOINT]: [204] };
     fetchMock = stubFetch(routes);
     vi.stubGlobal('scrollTo', vi.fn());
+    Element.prototype.scrollIntoView = vi.fn();
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 11, 23, 14, 0));
 });
 
 afterEach(() => {
     vi.useRealTimers();
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
     vi.unstubAllGlobals();
 });
 
@@ -87,15 +92,15 @@ describe('Contact page for visitors', () => {
         signOut();
         renderApp('/contact');
 
-        expect(await contactPage()).toBeInTheDocument();
+        expect(await visitorPage()).toBeInTheDocument();
     });
 
     it('opens from the landing footer', async () => {
         signOut();
         renderApp('/');
-        await userEvent.click(within(await screen.findByRole('contentinfo')).getByRole('link', { name: 'Contact us' }));
+        await userEvent.click(within(await screen.findByRole('contentinfo')).getByRole('link', { name: CONTACT_LABEL }));
 
-        expect(await contactPage()).toBeInTheDocument();
+        expect(await visitorPage()).toBeInTheDocument();
     });
 
     it.each(['/terms', '/privacy'])('opens from %s', async (route) => {
@@ -103,7 +108,52 @@ describe('Contact page for visitors', () => {
         renderApp(route);
         await userEvent.click(await screen.findByRole('link', { name: LEGAL_COPY.contact }));
 
-        expect(await contactPage()).toBeInTheDocument();
+        expect(await visitorPage()).toBeInTheDocument();
+    });
+
+    it('opens from the landing header', async () => {
+        signOut();
+        renderApp('/');
+        await userEvent.click(within(await screen.findByRole('navigation', { name: 'Main' })).getByRole('link', { name: CONTACT_LABEL }));
+
+        expect(await visitorPage()).toBeInTheDocument();
+    });
+
+    it('opens from the landing menu on a phone', async () => {
+        signOut();
+        act(() => setMobile(true));
+        renderApp('/');
+        await userEvent.click(await screen.findByRole('button', { name: 'Menu' }));
+        await userEvent.click(screen.getByRole('menuitem', { name: CONTACT_LABEL }));
+
+        expect(await visitorPage()).toBeInTheDocument();
+    });
+
+    it('sends the details and the message together, without an account', async () => {
+        signOut();
+        renderApp('/contact');
+        await visitorPage();
+        await userEvent.type(screen.getByRole('textbox', { name: VISITOR_COPY.name }), 'Sam Lee');
+        await userEvent.type(screen.getByRole('textbox', { name: VISITOR_COPY.email }), 'sam@example.com');
+        await userEvent.type(screen.getByRole('textbox', { name: VISITOR_COPY.zip }), '20852');
+        await userEvent.click(screen.getByRole('radio', { name: 'Closet' }));
+        await userEvent.type(screen.getByRole('textbox', { name: VISITOR_COPY.message }), 'Too many coats');
+        await userEvent.click(screen.getByRole('button', { name: VISITOR_COPY.submit }));
+
+        await screen.findByRole('button', { name: CONTACT_SENT_COPY.again });
+        expect(callsTo(fetchMock, CONTACT_ENDPOINT)).toEqual([
+            ['POST', { from: 'sam@example.com', message: 'Full name: Sam Lee\nZIP code: 20852\nHelp with: Closet\n\nToo many coats' }],
+        ]);
+    });
+
+    it('takes a visitor who would rather book to sign in', async () => {
+        signOut();
+        renderApp('/contact');
+        await visitorPage();
+        const booking = within(screen.getByRole('region', { name: VISITOR_BOOKING.title }));
+        await userEvent.click(booking.getByRole('link', { name: LEGAL_COPY.book }));
+
+        expect(await screen.findByRole('heading', { level: 1, name: /^sign in\.?$/i })).toBeInTheDocument();
     });
 });
 
