@@ -1,12 +1,12 @@
 // Settings as the app mounts it: behind RequireAuth, under the shared dashboard header layout. Only fetch is mocked.
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router';
 import { RequireAuth } from '@/components/auth/require-auth';
 import { DashboardHeader } from '@/components/dashboard/components/dashboard-header';
 import { Settings } from '@/components/settings/settings';
 import { LOGOUT_ENDPOINT } from '@/components/dashboard/constants/dashboard-header-constants';
-import { POINTS_ENDPOINT, SESSION_COPY, SETTINGS_HEADING } from '@/components/settings/constants/settings-constants';
+import { POINTS_ENDPOINT, SESSION_COPY, SETTINGS_HEADING, SETTINGS_ROWS } from '@/components/settings/constants/settings-constants';
 import { FEEDBACK_COPY, FEEDBACK_ENDPOINT, FEEDBACK_PANEL_COPY } from '@/components/settings/constants/feedback-constants';
 import { renderWithProviders } from '../utils/render';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
@@ -72,13 +72,14 @@ describe('Settings page in the app', () => {
     it('takes a review from settings, once', async () => {
         const fetchMock = renderApp([200, { ...testUser, feedbackGiven: false }]);
         await userEvent.click(await screen.findByRole('button', { name: FEEDBACK_PANEL_COPY.open }));
+        expect(screen.getByText(SETTINGS_ROWS.feedback.title)).toBeInTheDocument();
 
         const modal = within(screen.getByRole('dialog'));
         await userEvent.click(modal.getByRole('radio', { name: '5 stars' }));
         await userEvent.type(modal.getByRole('textbox'), 'Loved it');
         await userEvent.click(modal.getByRole('button', { name: FEEDBACK_COPY.submit }));
 
-        expect(await screen.findByText(FEEDBACK_PANEL_COPY.given)).toBeInTheDocument();
+        await waitFor(() => expect(screen.queryByText(SETTINGS_ROWS.feedback.title)).not.toBeInTheDocument());
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: FEEDBACK_PANEL_COPY.open })).not.toBeInTheDocument();
         expect(callsTo(fetchMock, FEEDBACK_ENDPOINT)).toEqual([['POST', { feedback: 'Loved it', stars: 5 }]]);
