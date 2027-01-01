@@ -129,6 +129,12 @@ describe('deposit copy', () => {
         expect(JSON.stringify(TERMS)).toMatch(/confirmed only when you accept the quote and pay the deposit/);
     });
 
+    it('says in the privacy policy what the contact form collects', () => {
+        const collect = JSON.stringify(PRIVACY.sections.find(({ id }) => id === 'collect'));
+
+        expect(collect).toMatch(/without an account[^"]*name[^"]*email[^"]*ZIP[^"]*phone/);
+    });
+
     it('says in the privacy policy who handles the card', () => {
         const collect = JSON.stringify(PRIVACY.sections.find(({ id }) => id === 'collect'));
 
