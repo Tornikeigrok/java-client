@@ -24,13 +24,15 @@ export const CONTACT_COPY = {
 
 export type SpaceZone = 'closet' | 'kitchen' | 'garage' | 'home' | 'workplace' | 'other';
 
+export const OTHER_SERVICE = 'Something else';
+
 export const VISITOR_SERVICES: { label: string; zone: SpaceZone }[] = [
   { label: 'Closet', zone: 'closet' },
   { label: 'Kitchen & pantry', zone: 'kitchen' },
   { label: 'Garage & basement', zone: 'garage' },
   { label: 'Whole home', zone: 'home' },
   { label: 'Workplace', zone: 'workplace' },
-  { label: 'Something else', zone: 'other' },
+  { label: OTHER_SERVICE, zone: 'other' },
 ];
 
 export const VISITOR_COPY = {
@@ -46,6 +48,7 @@ export const VISITOR_COPY = {
   optional: '(optional)',
   service: 'Help with',
   serviceLegend: 'What can we help with?',
+  other: 'Tell us what you need',
   message: 'Your message',
   placeholder: 'What’s the space like now, and how should it work?',
   submit: 'Send message',
