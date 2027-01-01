@@ -1,25 +1,26 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Contact } from '@/components/contact/contact';
-import { SpaceDrawing } from '@/components/contact/components/space-drawing';
 import {
     CONTACT_ENDPOINT,
     CONTACT_ERRORS,
     CONTACT_META,
     CONTACT_SENT_COPY as SENT,
     MAX_VISITOR_MESSAGE_LENGTH,
+    OTHER_SERVICE,
     VISITOR_BOOKING as BOOKING,
     VISITOR_COPY as COPY,
     VISITOR_SERVICES,
-    type SpaceZone,
 } from '@/components/contact/constants/contact-constants';
 import { visitorMessage } from '@/components/contact/utils/contact-utils';
 import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
 import { LEGAL_COPY } from '@/components/legal/constants/legal-constants';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
+import { returnToTab } from '../utils/focus';
 import { renderWithProviders } from '../utils/render';
 
+const VALIDATE = '/api/auth/validate';
 const SERVER_MESSAGE_LIMIT = 2000;
 const PHONE = `${COPY.phone} ${COPY.optional}`;
 const REQUIRED_ERRORS = [
@@ -36,9 +37,9 @@ let fetchMock: ReturnType<typeof stubFetch>;
 const field = (name: string) => screen.getByRole('textbox', { name });
 const service = (name: string) => screen.getByRole('radio', { name });
 const submit = () => userEvent.click(screen.getByRole('button', { name: COPY.submit }));
-const sentHeading = { level: 2, name: `${SENT.title} ${SENT.accent}` };
+const sentHeading = { level: 1, name: `${SENT.title} ${SENT.accent}` };
 const sentMessages = () => callsTo(fetchMock, CONTACT_ENDPOINT);
-const shaded = () => [...document.querySelectorAll('path')].filter((path) => path.getAttribute('class')?.includes('fill-[')).length;
+const other = () => screen.queryByRole('textbox', { name: COPY.other });
 const check = (name: string) => field(name).parentElement!.querySelector('span[aria-hidden="true"]');
 
 const renderVisitor = async () => {
@@ -54,7 +55,7 @@ const fillIn = async (message = 'The pantry is full') => {
 };
 
 beforeEach(() => {
-    routes = { '/api/auth/validate': [401, {}], [CONTACT_ENDPOINT]: [204] };
+    routes = { [VALIDATE]: [401, {}], [CONTACT_ENDPOINT]: [204] };
     fetchMock = stubFetch(routes);
     Element.prototype.scrollIntoView = scrollIntoView;
 });
@@ -140,11 +141,13 @@ describe('Contact for visitors: checking the form', () => {
 
     it('checks off each detail once it is valid', async () => {
         await renderVisitor();
+        await userEvent.click(service(OTHER_SERVICE));
         for (const [name, start, rest] of [
             [COPY.name, ' ', 'Sam'],
             [COPY.email, 'sam@', 'example.com'],
             [COPY.zip, '2085', '2'],
             [PHONE, '301555', '0100'],
+            [COPY.other, ' ', 'Attic'],
         ]) {
             await userEvent.type(field(name), start);
             expect(check(name)).toHaveClass('opacity-0');
@@ -159,31 +162,59 @@ describe('Contact for visitors: checking the form', () => {
     });
 });
 
-describe('Contact for visitors: the drawing', () => {
-    it.each<[SpaceZone | undefined, number]>([
-        [undefined, 0],
-        ['closet', 1],
-        ['kitchen', 1],
-        ['garage', 1],
-        ['home', 4],
-        ['workplace', 1],
-        ['other', 0],
-    ])('with %s picked, shades %i of its spaces', (picked, count) => {
-        render(<SpaceDrawing picked={picked} />);
-        expect(shaded()).toBe(count);
+describe('Contact for visitors: choosing a service', () => {
+    it('keeps one choice at a time', async () => {
+        await renderVisitor();
+        await userEvent.click(service('Closet'));
+        expect(service('Closet')).toBeChecked();
+
+        await userEvent.click(service('Workplace'));
+        expect(service('Workplace')).toBeChecked();
+        expect(service('Closet')).not.toBeChecked();
     });
 
-    it('follows the service that is picked', async () => {
+    it('asks what they need only when something else is picked', async () => {
         await renderVisitor();
-        expect(shaded()).toBe(0);
+        expect(other()).not.toBeInTheDocument();
 
-        await userEvent.click(service('Whole home'));
-        expect(service('Whole home')).toBeChecked();
-        expect(shaded()).toBe(4);
+        await userEvent.click(service(OTHER_SERVICE));
+        expect(other()).toHaveValue('');
+        expect(other()).toHaveAttribute('maxlength', '80');
 
-        await userEvent.click(service('Something else'));
-        expect(service('Whole home')).not.toBeChecked();
-        expect(shaded()).toBe(0);
+        await userEvent.click(service('Closet'));
+        expect(other()).not.toBeInTheDocument();
+    });
+
+    it('remembers what they typed if they come back to something else', async () => {
+        await renderVisitor();
+        await userEvent.click(service(OTHER_SERVICE));
+        await userEvent.type(field(COPY.other), 'Attic');
+        await userEvent.click(service('Closet'));
+        await userEvent.click(service(OTHER_SERVICE));
+
+        expect(other()).toHaveValue('Attic');
+    });
+});
+
+describe('Contact for visitors: leaving the tab and coming back', () => {
+    it('does not check the sign-in again, and keeps what they typed', async () => {
+        await renderVisitor();
+        await userEvent.type(field(COPY.name), 'Sam Lee');
+        await returnToTab();
+
+        expect(field(COPY.name)).toHaveValue('Sam Lee');
+        expect(callsTo(fetchMock, VALIDATE)).toHaveLength(1);
+    });
+
+    it('keeps the form on screen while it retries an unreachable server', async () => {
+        delete routes[VALIDATE];
+        await renderVisitor();
+        await userEvent.type(field(COPY.name), 'Sam Lee');
+        routes[VALIDATE] = 'never';
+        await returnToTab();
+
+        await waitFor(() => expect(callsTo(fetchMock, VALIDATE)).toHaveLength(2));
+        expect(field(COPY.name)).toHaveValue('Sam Lee');
     });
 });
 
@@ -215,6 +246,24 @@ describe('Contact for visitors: sending', () => {
         ]);
     });
 
+    it.each([
+        ['what they need, when typed', 'Attic shelves', OTHER_SERVICE, `${OTHER_SERVICE}: Attic shelves`],
+        ['something else alone, when left blank', '', OTHER_SERVICE, OTHER_SERVICE],
+        ['only the final choice, when they change their mind', 'Attic shelves', 'Closet', 'Closet'],
+    ])('sends %s', async (_, typed, finalChoice, sent) => {
+        await renderVisitor();
+        await fillIn();
+        await userEvent.click(service(OTHER_SERVICE));
+        if (typed) await userEvent.type(field(COPY.other), typed);
+        await userEvent.click(service(finalChoice));
+        await submit();
+
+        await screen.findByRole('heading', sentHeading);
+        expect(sentMessages()).toEqual([
+            ['POST', { from: 'sam@example.com', message: `Full name: Sam Lee\nZIP code: 20852\nHelp with: ${sent}\n\nThe pantry is full` }],
+        ]);
+    });
+
     it.each(VISITOR_SERVICES)('stays within the limit of the API with every field full and $label picked', ({ label }) => {
         const message = visitorMessage({
             name: 'a'.repeat(80),
@@ -222,6 +271,7 @@ describe('Contact for visitors: sending', () => {
             phone: '1'.repeat(25),
             zip: '20852-1234',
             service: label,
+            other: 'a'.repeat(80),
             message: 'a'.repeat(MAX_VISITOR_MESSAGE_LENGTH),
         });
         expect(message.length).toBeLessThanOrEqual(SERVER_MESSAGE_LIMIT);
@@ -261,13 +311,15 @@ describe('Contact for visitors: sending', () => {
 });
 
 describe('Contact for visitors: after sending', () => {
-    it('replaces the form with a thank-you, and says where the reply goes', async () => {
+    it('replaces the title and the form with a thank-you, and says where the reply goes', async () => {
         await renderVisitor();
         await fillIn();
         await submit();
 
         const heading = await screen.findByRole('heading', sentHeading);
         expect(heading).toHaveFocus();
+        expect(screen.getAllByRole('heading', { level: 1 })).toEqual([heading]);
+        expect(screen.getByRole('main', { name: `${SENT.title} ${SENT.accent}` })).toBeInTheDocument();
         expect(scrollIntoView.mock.contexts).toEqual([heading]);
         expect(screen.getByText('sam@example.com')).toBeInTheDocument();
         expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
@@ -280,6 +332,7 @@ describe('Contact for visitors: after sending', () => {
         await submit();
         await userEvent.click(await screen.findByRole('button', { name: SENT.again }));
 
+        expect(screen.getByRole('heading', { level: 1, name: `${COPY.title} ${COPY.accent}` })).toBeInTheDocument();
         expect(field(COPY.message)).toHaveValue('');
         expect(field(COPY.message)).toHaveFocus();
         expect(field(COPY.name)).toHaveValue('Sam Lee');
