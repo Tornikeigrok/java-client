@@ -118,6 +118,40 @@ html { font-size: max(100%, calc(100% + (100vw - 94.5rem) * 0.0025)); }
     20% { opacity: 1; }
     to { opacity: 0; transform: translate(75%, -210%) scale(1.9); }
   }
+  --animate-bird-trip: bird-trip 26s linear infinite backwards;
+  @keyframes bird-trip {
+    from, 20% { opacity: 1; transform: translate(0, 0); animation-timing-function: ease-in; }
+    23% { transform: translate(-130%, -170%); }
+    28% { opacity: 1; transform: translate(-690%, -400%); }
+    33% { opacity: 0; transform: translate(-1320%, -500%); animation-timing-function: step-end; }
+    62% { opacity: 0; transform: translate(1750%, -540%); animation-timing-function: linear; }
+    65% { opacity: 1; }
+    71% { transform: translate(560%, -400%); animation-timing-function: linear; }
+    74.5% { transform: translate(90%, -130%); animation-timing-function: ease-out; }
+    76%, to { opacity: 1; transform: translate(0, 0); }
+  }
+  --animate-bird-perched: bird-perched 26s step-end infinite backwards;
+  @keyframes bird-perched {
+    from, 76% { visibility: visible; }
+    20% { visibility: hidden; }
+  }
+  --animate-bird-flying: bird-flying 26s step-end infinite backwards;
+  @keyframes bird-flying {
+    from, 33%, 76% { visibility: hidden; }
+    20%, 62% { visibility: visible; }
+  }
+  --animate-bird-flap: bird-flap 150ms ease-in-out infinite alternate;
+  @keyframes bird-flap {
+    from { transform: scaleY(1.05); }
+    to { transform: scaleY(-0.55); }
+  }
+  --animate-bird-hop: bird-hop 4.3s ease-in-out infinite;
+  @keyframes bird-hop {
+    from, 40%, 47%, 54%, 72%, 84%, to { transform: none; }
+    43.5% { transform: translateY(-22%); }
+    50.5% { transform: translateY(-12%); }
+    76%, 80% { transform: rotate(-16deg); }
+  }
   /* Santa's sleigh: crosses the sky in the first third of each loop, then stays away (opacity 0). The outer element moves
      across, the inner one climbs and levels out, which together make the arc. Percentages are of the sleigh's own size. */
   --animate-sleigh-across: sleigh-across 27s linear infinite backwards;
