@@ -15,6 +15,7 @@ import {
 } from '../constants/landing-day-scenes-constants';
 import { HERO_FIRE, HERO_HOUSE, HERO_LIGHTS, type HouseLayer } from '../constants/landing-hero-constants';
 import { Fire } from './fire';
+import { Motes } from './motes';
 import { stringLights, type Bulb } from './string-lights';
 
 // The box a floor's image fills, so things can be placed in % of that image.
@@ -29,7 +30,6 @@ const BULB = 'clamp(0.7px, 0.1vw, 0.17rem)';
 const LIGHTS = DAWN_LIGHTS.flatMap((bulbs, i) => [stringLights(bulbs, 0, BULB, -0.9 * i), stringLights(bulbs, 1, BULB, -0.9 * i)]);
 
 const STEAM = 'radial-gradient(closest-side, rgba(255,255,255,0.95), rgba(255,255,255,0.45) 55%, transparent)';
-const MOTE = 'radial-gradient(closest-side, #fffdf2 30%, rgba(255,214,130,0.7) 50%, transparent)';
 
 // Things that belong to one moment of the day. Fades with it and pauses everything inside once it has passed; content-visibility stops it off screen.
 // Hidden, not just transparent, once faded: otherwise the browser repaints every scene at each new size while the night camera zooms.
@@ -88,13 +88,7 @@ export function DawnRoom({ active }: { active: boolean }) {
           </div>
         ))}
         <div className='absolute inset-0 motion-reduce:hidden'>
-          {DAWN_MOTES.map(([x, y, size, seconds], i) => (
-            <div
-              key={x}
-              className='absolute aspect-square animate-mote'
-              style={{ left: `${x}%`, top: `${y}%`, width: `${size}%`, backgroundImage: MOTE, animationDuration: `${seconds}s`, animationDelay: `${-1.7 * i}s` }}
-            />
-          ))}
+          <Motes motes={DAWN_MOTES} />
           {LIGHTS.map((style, i) => (
             <div key={i} className='absolute animate-twinkle' style={style} />
           ))}
@@ -113,12 +107,10 @@ export function DawnRoom({ active }: { active: boolean }) {
   );
 }
 
-const TREE_LIGHTS = HERO_LIGHTS.filter((string) => string.layer === 'floor-1' && !string.outdoor).flatMap(({ bulbs }) => [stringLights(bulbs, 0, BULB), stringLights(bulbs, 1, BULB)]);
-
 const CANDLE = 'radial-gradient(closest-side, rgba(255,232,170,0.95), rgba(255,176,80,0.4) 32%, rgba(255,160,70,0.14) 65%, transparent)';
 const FIRELIGHT = 'radial-gradient(closest-side, rgba(255,140,60,0.34), rgba(255,140,60,0.15) 50%, transparent)';
 
-// Evening: the hero's fire, its light moving over the room, candles on both floors and the tree.
+// Evening: the hero's fire, its light moving over the room, and candles on both floors.
 export function EveningDetails({ active }: { active: boolean }) {
   return (
     <SceneDetails active={active}>
@@ -129,9 +121,6 @@ export function EveningDetails({ active }: { active: boolean }) {
             <div className='absolute top-[2%] left-[34%] h-[130%] w-[100%] animate-flicker [animation-duration:4.3s]' style={{ backgroundImage: FIRELIGHT }} />
           </div>
           <Fire />
-          {TREE_LIGHTS.map((style, i) => (
-            <div key={i} className='absolute animate-twinkle' style={style} />
-          ))}
         </div>
         {EVENING_CANDLES.map(({ layer, flames }) => (
           <div key={layer} className='absolute' style={floorBox(layer)}>
@@ -149,7 +138,7 @@ export function EveningDetails({ active }: { active: boolean }) {
 
 // The night camera stands back at about half size, so these bulbs are drawn twice as big.
 const NIGHT_STRINGS: { layer: HouseLayer['name']; bulbs: Bulb[] }[] = [
-  ...HERO_LIGHTS.filter((string) => string.outdoor && string.layer !== 'roof'),
+  ...HERO_LIGHTS.filter((string) => string.layer !== 'roof'),
   { layer: 'roof', bulbs: NIGHT_EAVE },
   ...DAWN_LIGHTS.map((bulbs) => ({ layer: 'floor-3' as const, bulbs })),
 ];
