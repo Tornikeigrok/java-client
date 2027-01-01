@@ -1,7 +1,9 @@
 import { PAGE_META } from '@/constants/page-meta';
+import { SERVICE_AREA } from '@/constants/service-area';
 
 export const CONTACT_ENDPOINT = '/api/contact';
 export const MAX_CONTACT_MESSAGE_LENGTH = 1900;
+export const MAX_VISITOR_MESSAGE_LENGTH = 1500;
 
 export const CONTACT_META = PAGE_META.contact;
 
@@ -18,6 +20,41 @@ export const CONTACT_COPY = {
   placeholder: 'How can we help?',
   submit: 'Send message',
   sending: 'Sending…',
+};
+
+export type SpaceZone = 'closet' | 'kitchen' | 'garage' | 'home' | 'workplace' | 'other';
+
+export const VISITOR_SERVICES: { label: string; zone: SpaceZone }[] = [
+  { label: 'Closet', zone: 'closet' },
+  { label: 'Kitchen & pantry', zone: 'kitchen' },
+  { label: 'Garage & basement', zone: 'garage' },
+  { label: 'Whole home', zone: 'home' },
+  { label: 'Workplace', zone: 'workplace' },
+  { label: 'Something else', zone: 'other' },
+];
+
+export const VISITOR_COPY = {
+  eyebrow: 'Contact us',
+  title: 'Where should',
+  accent: 'we start?',
+  body: 'Tell us which space is on your mind and what you’d like to change. A real person reads every message and replies.',
+  area: `Serving ${SERVICE_AREA}, Maryland`,
+  name: 'Full name',
+  email: 'Email',
+  zip: 'ZIP code',
+  phone: 'Phone',
+  optional: '(optional)',
+  service: 'Help with',
+  serviceLegend: 'What can we help with?',
+  message: 'Your message',
+  placeholder: 'What’s the space like now, and how should it work?',
+  submit: 'Send message',
+  sending: 'Sending…',
+};
+
+export const VISITOR_BOOKING = {
+  title: 'Rather not wait for a reply?',
+  body: 'Skip the back and forth. Sign in, choose an open day and time, and get your free quote within 48 hours.',
 };
 
 export const CONTACT_SENT_COPY = {
