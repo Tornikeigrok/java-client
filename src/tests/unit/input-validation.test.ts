@@ -1,4 +1,4 @@
-import { MAX_CONTACT_MESSAGE_LENGTH, MAX_VISITOR_MESSAGE_LENGTH } from '@/components/contact/constants/contact-constants';
+import { MAX_CONTACT_MESSAGE_LENGTH, MAX_VISITOR_MESSAGE_LENGTH, OTHER_SERVICE } from '@/components/contact/constants/contact-constants';
 import { MAX_FEEDBACK_LENGTH } from '@/components/settings/constants/feedback-constants';
 import { addressValidation, contactValidation, feedbackValidation, loginValidation, otherReasonValidation, registerValidation, visitorContactValidation } from '@/lib/utils/input-validation';
 
@@ -204,7 +204,7 @@ describe('contactValidation', () => {
 });
 
 describe('visitorContactValidation', () => {
-    const valid = { name: 'Sam Lee', from: 'sam@example.com', phone: '', zip: '20852', service: '', message: 'Hello' };
+    const valid = { name: 'Sam Lee', from: 'sam@example.com', phone: '', zip: '20852', service: '', other: '', message: 'Hello' };
     const errors = (changes: Partial<typeof valid>) => fieldErrors(visitorContactValidation.safeParse({ ...valid, ...changes }));
 
     it('accepts a visitor without a phone number or a service', () => {
@@ -212,9 +212,10 @@ describe('visitorContactValidation', () => {
     });
 
     it('trims what was typed', () => {
-        expect(visitorContactValidation.parse({ ...valid, name: ' Sam Lee ', phone: ' 3015550100 ', zip: ' 20852 ', message: ' Hello ' })).toEqual({
+        expect(visitorContactValidation.parse({ ...valid, name: ' Sam Lee ', phone: ' 3015550100 ', zip: ' 20852 ', other: ' Attic ', message: ' Hello ' })).toEqual({
             ...valid,
             phone: '3015550100',
+            other: 'Attic',
         });
     });
 
@@ -241,6 +242,15 @@ describe('visitorContactValidation', () => {
 
     it('accepts a ZIP+4 code', () => {
         expect(errors({ zip: '20852-1234' })).toEqual({});
+    });
+
+    it('does not insist on details for something else', () => {
+        expect(errors({ service: OTHER_SERVICE, other: '' })).toEqual({});
+    });
+
+    it('limits how long something else can be', () => {
+        expect(errors({ other: 'a'.repeat(80) })).toEqual({});
+        expect(errors({ other: 'a'.repeat(81) })).toEqual({ other: 'Please keep this to 80 characters or fewer.' });
     });
 
     it('allows a name and a message as long as the fields do, and no longer', () => {
