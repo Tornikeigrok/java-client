@@ -19,6 +19,7 @@ import {
   dashboardNavLinks,
 } from "../constants/dashboard-header-constants";
 import { GlideHighlight, slotOf, useGlideHighlight, type Slot } from "@/ui/glide-highlight";
+import { Wordmark } from "@/ui/wordmark";
 
 export function getGreeting(hour = new Date().getHours()) {
   return GREETINGS.find((g) => hour < g.until)?.text ?? GREETINGS[0].text;
@@ -37,7 +38,7 @@ export function BrandLogo({ className = 'text-[26px]' }: { className?: string })
   return (
     <Link to={DASHBOARD_HOME_ROUTE} className='flex w-fit' aria-label={`${BRAND_NAME} dashboard`}>
       <span className={`font-serif leading-none tracking-tight text-[#1C1A17] ${className}`}>
-        Dwell<em className='text-[#5E6E4F]'>ody</em>
+        <Wordmark />
       </span>
     </Link>
   );
