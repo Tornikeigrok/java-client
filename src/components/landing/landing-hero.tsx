@@ -504,8 +504,9 @@ export const LandingHero = () => {
               for living.
             </h1>
 
-            <p className='mt-8 max-w-sm text-[17px] leading-relaxed text-[#2E2B26] motion-safe:animate-item-in' style={enter(1)}>
-              {HERO_SUBTEXT}
+            <p className='mt-8 max-w-md text-[15px] leading-normal text-[#4A463F] motion-safe:animate-item-in' style={enter(1)}>
+              {HERO_SUBTEXT.lead}{' '}
+              <span className='mt-1.5 block text-[22px] leading-snug font-medium tracking-[-0.02em] text-balance text-[#1C1A17] lg:text-[24px]'>{HERO_SUBTEXT.places}</span>
             </p>
 
             <a

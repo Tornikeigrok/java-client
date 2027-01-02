@@ -4,7 +4,7 @@ import { HOME_BASE, SERVICE_AREA } from '@/constants/service-area';
 import type { Mote } from '../utils/motes';
 
 export const HERO_EYEBROW = `Home organizing in ${HOME_BASE}, MD`;
-export const HERO_SUBTEXT = `Professional in-home organizing for a calmer, more functional home in ${SERVICE_AREA}. We organize offices and workplaces, too.`;
+export const HERO_SUBTEXT = { lead: 'Professional organizing for homes and workplaces in', places: SERVICE_AREA };
 export const HERO_TAGLINE = { title: 'A little more room for', accent: 'life.' };
 export const HERO_CTA = { label: 'Plan your visit', to: '/signin' };
 export const HERO_HOUSE_LABEL = 'Cutaway of a three-storey home with a tidy closet, kitchen and living space';
@@ -16,9 +16,9 @@ export const HERO_WELCOME = {
 
 export const HERO_PERKS_LABEL = 'What you get with an account';
 export const HERO_PERKS = [
-  { title: 'Quote in 48 hours', text: 'Send a photo or two of each room. We price it from those.' },
-  { title: 'Your time is held', text: `The slot stays yours while you wait. Accept with a ${DEPOSIT} deposit to confirm.` },
-  { title: 'Earn a free visit', text: 'Every visit adds points. Collect enough and the next one’s on us.' },
+  { title: 'Quote in 48 hours', text: 'Send a photo or two of each room.' },
+  { title: 'Your time is held', text: `Accept your quote with a ${DEPOSIT} deposit.` },
+  { title: 'Earn a free visit', text: 'Every visit adds points toward it.' },
 ];
 
 export type HouseLayer = {
