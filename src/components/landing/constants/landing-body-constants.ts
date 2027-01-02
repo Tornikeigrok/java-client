@@ -1,3 +1,4 @@
+import type { VisitorService } from '@/components/contact/constants/contact-constants';
 import { LATE_CANCELLATION_FEE } from '@/constants/cancellation';
 import { DEPOSIT } from '@/constants/deposit';
 import { SERVICE_AREA } from '@/constants/service-area';
@@ -12,6 +13,7 @@ export const SCOPE_PLAN_CELLS = 8;
 export const SERVICES = [
   {
     name: 'Closets & drawers',
+    contactService: 'Closet',
     to: homeServiceRoute('closet-organizing'),
     pitch: 'Streamline your everyday with organized, easy-to-maintain storage.',
     includes: ['Sort and declutter', 'Create a functional layout', 'Add simple, lasting systems'],
@@ -21,6 +23,7 @@ export const SERVICES = [
   },
   {
     name: 'Kitchen & pantry',
+    contactService: 'Kitchen & pantry',
     to: homeServiceRoute('kitchen-pantry-organizing'),
     pitch: 'Bring calm and efficiency to the spaces you use most.',
     includes: ['Declutter and edit', 'Group and zone essentials', 'Set up intuitive, keep-it-simple systems'],
@@ -30,6 +33,7 @@ export const SERVICES = [
   },
   {
     name: 'Whole home',
+    contactService: 'Whole home',
     to: homeServiceRoute('whole-home-organizing'),
     pitch: 'A comprehensive, top-to-bottom reset for a calmer, more functional home.',
     includes: ['Every key space, over more than one visit', 'Create a cohesive, intuitive system', 'Set up long-term habits for lasting order'],
@@ -39,6 +43,7 @@ export const SERVICES = [
   },
 ] satisfies {
   name: string;
+  contactService: VisitorService;
   to: string;
   pitch: string;
   includes: string[];
