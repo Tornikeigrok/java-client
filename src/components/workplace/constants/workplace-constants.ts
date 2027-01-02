@@ -8,7 +8,7 @@ export const WORKPLACE_META = PAGE_META['workplace-organizing'];
 export const WORKPLACE_URL = serviceUrl(WORKPLACE_ROUTE);
 
 export const WORKPLACE_HERO = {
-  eyebrow: `${HOME_BASE} & Bethesda, MD`,
+  eyebrow: `${HOME_BASE} & Rockville, MD`,
   title: 'Workplace organizing,',
   accent: 'made practical.',
   body: `Our workplace organizing services cover offices, clinics, shops, studios and schools in ${SERVICE_AREA}. Supplies, files and shared rooms each get a clear place, so your team can find what they need and put it back.`,

@@ -6,7 +6,7 @@ import { HOME_BASE, SERVICE_AREA } from '@/constants/service-area';
 import { CLOSET_STARTING_PRICE, KITCHEN_STARTING_PRICE, homeServiceRoute, type HomeServiceSlug } from '@/constants/services';
 import type { ServiceContent } from './service-page-constants';
 
-const EYEBROW = `${HOME_BASE} & Bethesda, MD`;
+const EYEBROW = `${HOME_BASE} & Rockville, MD`;
 
 const SHARED = {
   contact: { label: 'Ask us a question', to: CONTACT_ROUTE },
