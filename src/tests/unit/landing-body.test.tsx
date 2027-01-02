@@ -54,9 +54,9 @@ describe('LandingBody: services', () => {
         }
     });
 
-    it('gives every service a quote link to sign in, named after the service', () => {
+    it('gives every service a quote link to the contact page, named after the service', () => {
         for (const service of SERVICES) {
-            expect(within(card(service.name)).getByRole('link', { name: `Get a quote for ${service.name}` })).toHaveAttribute('href', '/signin');
+            expect(within(card(service.name)).getByRole('link', { name: `Get a quote for ${service.name}` })).toHaveAttribute('href', `/contact?service=${encodeURIComponent(service.contactService)}`);
         }
     });
 

@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { m, useInView } from 'motion/react';
 import { Link } from 'react-router';
+import { quoteRoute } from '@/components/dashboard/constants/dashboard-header-constants';
 import { FADE_UP, IN_VIEW, PRICING_EXTRAS, SCOPE_PLAN_CELLS, SERVICES, SERVICES_HEADING, STAGGER } from './constants/landing-body-constants';
 import { ArrowPillLink } from './utils/arrow-pill-link';
 import { CheckIcon } from './utils/icons';
@@ -93,7 +94,7 @@ export function ServicesMobile() {
               </ul>
 
               <div className='mt-auto grid [&>a]:justify-between'>
-                <ArrowPillLink to='/signin' tone={tone.link}>
+                <ArrowPillLink to={quoteRoute(service.contactService)} tone={tone.link}>
                   <span>
                     Get a quote{' '}
                     <span className='sr-only'>for {service.name}</span>

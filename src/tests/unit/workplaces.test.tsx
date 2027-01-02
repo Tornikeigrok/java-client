@@ -58,7 +58,7 @@ describe('Workplaces', () => {
     });
 
     it('links to a quote, the contact page and the workplace page', () => {
-        expect(screen.getByRole('link', { name: WORKPLACES_CTA.label })).toHaveAttribute('href', '/signin');
+        expect(screen.getByRole('link', { name: WORKPLACES_CTA.label })).toHaveAttribute('href', '/contact?service=Workplace');
         expect(screen.getByRole('link', { name: WORKPLACES_CONTACT.label })).toHaveAttribute('href', '/contact');
         expect(screen.getByRole('link', { name: WORKPLACES_MORE.label })).toHaveAttribute('href', '/workplace-organizing');
     });

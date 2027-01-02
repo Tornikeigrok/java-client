@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { LazyMotion, MotionConfig, m, useInView } from 'motion/react';
 import { Link } from 'react-router';
+import { quoteRoute } from '@/components/dashboard/constants/dashboard-header-constants';
 import { PHONE_BREAKPOINT } from '@/constants/breakpoints';
 import { useIsMobile } from '@/hooks/use-is-mobile';
 import {
@@ -125,7 +126,11 @@ function Services() {
 
                 <div className='mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#1C1A17]/12 pt-5 text-[15px]'>
                   <span className='text-[22px] font-medium tracking-[-0.02em] text-[#1C1A17]'>{service.price}</span>
-                  <Link to='/signin' aria-label={`Get a quote for ${service.name}`} className='group ml-auto inline-flex items-center gap-1.5 text-[#1C1A17]'>
+                  <Link
+                    to={quoteRoute(service.contactService)}
+                    aria-label={`Get a quote for ${service.name}`}
+                    className='group ml-auto inline-flex items-center gap-1.5 text-[#1C1A17]'
+                  >
                     Get a quote
                     <ArrowIcon />
                   </Link>

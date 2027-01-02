@@ -1,4 +1,4 @@
-import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
+import { CONTACT_ROUTE, quoteRoute } from '@/components/dashboard/constants/dashboard-header-constants';
 import type { WorkplaceIconName } from '../utils/workplace-icons';
 
 export const WORKPLACE_ROUTE = '/workplace-organizing';
@@ -59,6 +59,6 @@ export const WORKPLACES: { name: string; more: string; spaces: Space[] }[] = [
 ];
 
 export const WORKPLACES_NOTE = 'In healthcare, we work in non-clinical spaces only.';
-export const WORKPLACES_CTA = { label: 'Get a workplace quote', to: '/signin' };
+export const WORKPLACES_CTA = { label: 'Get a workplace quote', to: quoteRoute('Workplace') };
 export const WORKPLACES_CONTACT = { label: 'Discuss a larger project', to: CONTACT_ROUTE };
 export const WORKPLACES_MORE = { label: 'More about workplace organizing', to: WORKPLACE_ROUTE };

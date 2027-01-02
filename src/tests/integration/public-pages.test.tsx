@@ -5,6 +5,7 @@ import indexHtml from '../../../index.html?raw';
 import sitemap from '../../../public/sitemap.xml?raw';
 import App from '@/App';
 import { LOGIN_RIGHT, SIGN_IN_META } from '@/components/auth/constants/auth-constants';
+import { SERVICES } from '@/components/landing/constants/landing-body-constants';
 import { FOOTER_LEGAL_LINKS } from '@/components/landing/constants/landing-footer-constants';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
 import { HERO_CTA } from '@/components/landing/constants/landing-hero-constants';
@@ -26,6 +27,7 @@ const PUBLIC_ROUTES = ['/', '/signin', '/terms', '/privacy', '/contact', '/workp
 const renderApp = (route: string) => renderWithProviders(<Suspense fallback={null}><App /></Suspense>, { route });
 const pageHeading = (name: RegExp) => screen.findByRole('heading', { level: 1, name });
 const signInPage = () => pageHeading(/^sign in\.?$/i);
+const contactPage = () => pageHeading(/where should we start/i);
 
 beforeAll(async () => {
     await Promise.all([
@@ -93,11 +95,11 @@ describe('Workplace page', () => {
         expect(await workplacePage()).toBeInTheDocument();
     });
 
-    it('takes a signed-out visitor from the quote button to sign in', async () => {
+    it('takes a signed-out visitor from the quote button to the contact page', async () => {
         renderApp('/workplace-organizing');
         await workplacePage();
         await userEvent.click(screen.getAllByRole('link', { name: WORKPLACES_CTA.label })[0]);
-        expect(await signInPage()).toBeInTheDocument();
+        expect(await contactPage()).toBeInTheDocument();
     });
 });
 
@@ -132,11 +134,11 @@ describe('Home service pages', () => {
         await waitFor(() => expect(document.title).toBe(PAGE_META['garage-basement-organizing'].title));
     });
 
-    it('takes a signed-out visitor from the quote button to sign in', async () => {
+    it('takes a signed-out visitor from the quote button to the contact page', async () => {
         renderApp('/closet-organizing');
         await servicePage('closet-organizing');
         await userEvent.click(screen.getAllByRole('link', { name: HOME_SERVICES['closet-organizing'].cta.label })[0]);
-        expect(await signInPage()).toBeInTheDocument();
+        expect(await contactPage()).toBeInTheDocument();
     });
 });
 
@@ -192,7 +194,8 @@ describe('Landing page: regressions', () => {
             screen
                 .getAllByRole('link')
                 .map((link) => link.getAttribute('href')!)
-                .filter((href) => href.startsWith('/')),
+                .filter((href) => href.startsWith('/'))
+                .map((href) => href.split('?')[0]),
         ),
     ];
 
@@ -206,6 +209,28 @@ describe('Landing page: regressions', () => {
 
         expect(pageLinks()).toContain('/signin');
         expect(pageLinks().filter((href) => !PUBLIC_ROUTES.includes(href))).toEqual([]);
+    });
+
+    it.each([
+        ['desktop', false],
+        ['mobile', true],
+    ])('takes a signed-out visitor from a service quote to the contact page on %s', async (_, mobile) => {
+        act(() => setMobile(mobile));
+        renderApp('/');
+        const [quote] = await screen.findAllByRole('link', { name: /^get a quote for/i });
+        await userEvent.click(quote);
+        expect(await contactPage()).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: SERVICES[0].contactService })).toBeChecked();
+    });
+
+    it.each([
+        ['desktop', false],
+        ['mobile', true],
+    ])('sends every "get a quote" link to the contact page on %s', async (_, mobile) => {
+        act(() => setMobile(mobile));
+        renderApp('/');
+        const quotes = await screen.findAllByRole('link', { name: /^get a .*quote/i });
+        for (const link of quotes) expect(link.getAttribute('href')).toMatch(/^\/contact\?service=\w/);
     });
 
     it('takes a signed-out visitor from the main button to sign in', async () => {

@@ -2,18 +2,21 @@ import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import { useSearchParams } from 'react-router';
 import { ArrowPillLink } from '@/components/landing/utils/arrow-pill-link';
 import { LEGAL_COPY } from '@/components/legal/constants/legal-constants';
 import { visitorContactValidation, type VisitorContactType } from '@/lib/utils/input-validation';
-import { VISITOR_BOOKING as BOOKING, VISITOR_COPY as COPY } from '../constants/contact-constants';
+import { VISITOR_BOOKING as BOOKING, VISITOR_COPY as COPY, VISITOR_SERVICES } from '../constants/contact-constants';
 import { VisitorForm } from './visitor-form';
 import { VisitorSent } from './visitor-sent';
 
 export function VisitorContact() {
+  const [params] = useSearchParams();
+  const selectedService = VISITOR_SERVICES.find(({ label }) => label === params.get('service'))?.label ?? '';
   const [sentTo, setSentTo] = useState<string | null>(null);
   const form = useForm<VisitorContactType>({
     resolver: zodResolver(visitorContactValidation),
-    defaultValues: { name: '', from: '', phone: '', zip: '', service: '', other: '', message: '' },
+    defaultValues: { name: '', from: '', phone: '', zip: '', service: selectedService, other: '', message: '' },
   });
 
   const showSent = ({ from }: VisitorContactType) => {

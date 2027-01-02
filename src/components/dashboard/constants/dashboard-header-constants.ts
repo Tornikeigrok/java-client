@@ -1,3 +1,4 @@
+import type { VisitorService } from '@/components/contact/constants/contact-constants';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
 
 export const DASHBOARD_META = { title: `Dashboard · ${BRAND_NAME}` };
@@ -6,6 +7,7 @@ export const DASHBOARD_HOME_ROUTE = '/dashboard';
 export const VISITS_ROUTE = '/dashboard/visits';
 export const QUOTES_ROUTE = '/dashboard/quotes';
 export const CONTACT_ROUTE = '/contact';
+export const quoteRoute = (service: VisitorService) => `${CONTACT_ROUTE}?service=${encodeURIComponent(service)}`;
 export const DASHBOARD_CONTACT_ROUTE = '/dashboard/contact';
 export const BOOK_VISIT_ROUTE = '/dashboard/room-selection';
 export const PHOTOS_ROUTE = '/dashboard/upload-pictures';
