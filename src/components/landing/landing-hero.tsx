@@ -119,11 +119,13 @@ const clipTo = (layer: HouseLayerData, outline: FloorNote['outline']) =>
 function LitStorage({ layer, active }: { layer: HouseLayerData; active: boolean }) {
   return (
     <div className='absolute inset-0'>
-      <LayerImage
-        layer={layer}
-        className={`motion-safe:transition-opacity ${active ? 'duration-[900ms]' : 'duration-300'}`}
+      <div
+        className={`absolute inset-0 motion-safe:transition-opacity ${active ? 'duration-[900ms]' : 'duration-300'}`}
         style={{ opacity: active ? HERO_CLOSING_LIGHT : 0, transitionDelay: active ? `${HERO_CLOSING_IN_MS}ms` : '0ms' }}
-      />
+      >
+        <LayerImage layer={layer} />
+        <MovingDetails layer={layer} />
+      </div>
       {HERO_FLOOR_NOTES.filter((note) => note.layer === layer.name).map((note, i) => (
         <LayerImage
           key={note.title}
@@ -215,6 +217,23 @@ function LivingDetails({ layer }: { layer: HouseLayerData }) {
   );
 }
 
+function MovingDetails({ layer }: { layer: HouseLayerData }) {
+  return (
+    <>
+      {HERO_FRAME.layer === layer.name && (
+        <div className='absolute motion-reduce:hidden' style={imageBox(layer)} aria-hidden='true'>
+          <CrookedFrame startMs={ROOF_LANDS_MS} />
+        </div>
+      )}
+      {HERO_LAMPS.layer === layer.name && (
+        <div className='absolute motion-reduce:hidden' style={imageBox(layer)} aria-hidden='true'>
+          <SwayingLamps startMs={TOP_FLOOR_LANDS_MS} />
+        </div>
+      )}
+    </>
+  );
+}
+
 function HouseLayer({ layer, active, dimmed }: { layer: HouseLayerData; active: boolean; dimmed: boolean }) {
   const filter = !dimmed ? HERO_DIM.rest : active && layer.name !== 'roof' ? HERO_DIM.active : HERO_DIM.others;
   const style = { ...stepVars(layer), '--floor-from': layer.from, '--floor-rebound': layer.delay ? '-0.5%' : '0%', animationDelay: `${layer.delay}ms` } as CSSProperties;
@@ -241,16 +260,7 @@ function HouseLayer({ layer, active, dimmed }: { layer: HouseLayerData; active: 
       />
       <div className='absolute inset-0 motion-safe:transition-[filter] motion-safe:duration-500' style={{ filter }}>
         <LayerImage layer={layer} />
-        {HERO_FRAME.layer === layer.name && (
-          <div className='absolute motion-reduce:hidden' style={imageBox(layer)} aria-hidden='true'>
-            <CrookedFrame startMs={ROOF_LANDS_MS} />
-          </div>
-        )}
-        {HERO_LAMPS.layer === layer.name && (
-          <div className='absolute motion-reduce:hidden' style={imageBox(layer)} aria-hidden='true'>
-            <SwayingLamps startMs={TOP_FLOOR_LANDS_MS} />
-          </div>
-        )}
+        <MovingDetails layer={layer} />
       </div>
       {layer.name !== 'roof' && <LitStorage layer={layer} active={active} />}
       <Sunlight layer={layer} dimmed={dimmed} />
