@@ -31,14 +31,16 @@ export type SpaceZone = 'closet' | 'kitchen' | 'garage' | 'home' | 'workplace' |
 
 export const OTHER_SERVICE = 'Something else';
 
-export const VISITOR_SERVICES: { label: string; zone: SpaceZone }[] = [
+export const VISITOR_SERVICES = [
   { label: 'Closet', zone: 'closet' },
   { label: 'Kitchen & pantry', zone: 'kitchen' },
   { label: 'Garage & basement', zone: 'garage' },
   { label: 'Whole home', zone: 'home' },
   { label: 'Workplace', zone: 'workplace' },
   { label: OTHER_SERVICE, zone: 'other' },
-];
+] as const satisfies { label: string; zone: SpaceZone }[];
+
+export type VisitorService = (typeof VISITOR_SERVICES)[number]['label'];
 
 export const VISITOR_COPY = {
   eyebrow: 'Contact us',
