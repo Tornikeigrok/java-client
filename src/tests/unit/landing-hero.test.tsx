@@ -163,7 +163,7 @@ describe('LandingHero', () => {
         });
 
         it('brings light back to the whole hovered floor, and only that floor', () => {
-            const roomLight = (name: string) => house().querySelectorAll<HTMLElement>(`[data-layer="${name}"] img`)[1].style.opacity;
+            const roomLight = (name: string) => house().querySelectorAll<HTMLElement>(`[data-layer="${name}"] img`)[1].closest('div')!.style.opacity;
             expect(roomLight('floor-2')).toBe('0');
 
             hover('floor-2');
@@ -207,23 +207,37 @@ describe('LandingHero', () => {
         const landsAt = (name: string) => `${HERO_HOUSE.layers.find((l) => l.name === name)!.delay + HERO_LAND_AFTER_MS}ms`;
         const all = (selector: string) => [...house().querySelectorAll<HTMLElement>(selector)];
 
-        it('knocks one picture crooked on its own floor as the roof lands', () => {
+        it('knocks the picture crooked on its own floor as the roof lands, in step with its lit copy', () => {
             const pictures = all('.animate-frame-knock');
-            expect(pictures).toHaveLength(1);
-            expect(layerOf(pictures[0])).toBe(HERO_FRAME.layer);
-            expect(pictures[0].style.animationDelay).toBe(landsAt('roof'));
+            expect(pictures).toHaveLength(2);
+            pictures.forEach((picture) => {
+                expect(layerOf(picture)).toBe(HERO_FRAME.layer);
+                expect(picture.style.animationDelay).toBe(landsAt('roof'));
+            });
         });
 
         it('sways every lamp on its own floor, the first as the top floor lands', () => {
             const lamps = all('.animate-lamp-sway');
-            expect(lamps).toHaveLength(HERO_LAMPS.swings.length);
+            const count = HERO_LAMPS.swings.length;
+            expect(lamps).toHaveLength(count * 2);
             lamps.forEach((lamp) => expect(layerOf(lamp)).toBe(HERO_LAMPS.layer));
             expect(lamps[0].style.animationDelay).toBe(landsAt('floor-3'));
+            lamps.slice(0, count).forEach((lamp, i) => expect(lamps[count + i].style.animationDelay).toBe(lamp.style.animationDelay));
+        });
+
+        // Regression: the light came back over a still picture and lamps, so both showed double while they moved.
+        it.each([
+            [HERO_FRAME.layer, '.animate-frame-shown'],
+            [HERO_LAMPS.layer, '.animate-lamps-shown'],
+        ])('puts the moving pieces on every full copy of %s', (name, moving) => {
+            const copies = all(`[data-layer="${name}"] img`).filter((img) => !img.style.clipPath);
+            expect(copies).toHaveLength(2);
+            copies.forEach((img) => expect(img.closest('div')!.querySelectorAll(moving)).toHaveLength(1));
         });
 
         it('covers the still picture and lamps only while their copies move', () => {
             const covers = all('.animate-frame-shown, .animate-lamps-shown');
-            expect(covers).toHaveLength(2);
+            expect(covers).toHaveLength(4);
             covers.forEach((cover) => expect(cover).toHaveClass('invisible'));
         });
 
