@@ -106,7 +106,7 @@ describe('WorkplacePage: content', () => {
 describe('WorkplacePage: links', () => {
     it('offers a quote at the top and the bottom', () => {
         for (const name of [nameOf(WORKPLACE_HERO), nameOf(WORKPLACE_CLOSING)]) {
-            expect(region(name).getByRole('link', { name: WORKPLACES_CTA.label })).toHaveAttribute('href', '/signin');
+            expect(region(name).getByRole('link', { name: WORKPLACES_CTA.label })).toHaveAttribute('href', '/contact?service=Workplace');
         }
     });
 
