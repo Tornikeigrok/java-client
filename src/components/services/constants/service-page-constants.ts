@@ -35,6 +35,6 @@ export const serviceSchema = ({ name, route, meta }: Pick<ServiceContent, 'name'
     serviceType: name,
     description: meta.description,
     url: serviceUrl(route),
-    areaServed: ['North Bethesda', 'Bethesda', 'Chevy Chase'].map((place) => ({ '@type': 'Place', name: `${place}, MD` })),
+    areaServed: ['North Bethesda', 'Bethesda', 'Rockville', 'Chevy Chase'].map((place) => ({ '@type': 'Place', name: `${place}, MD` })),
     provider: { '@type': 'Organization', name: BRAND_NAME, url: SITE_URL },
   });
