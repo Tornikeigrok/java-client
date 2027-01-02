@@ -4,7 +4,7 @@ import { CONTACT_META } from '@/components/contact/constants/contact-constants';
 import { FAQS } from '@/components/landing/constants/landing-body-constants';
 import { FOOTER_TAGLINE } from '@/components/landing/constants/landing-footer-constants';
 import { HERO_EYEBROW, HERO_SUBTEXT } from '@/components/landing/constants/landing-hero-constants';
-import { WORKPLACE_META } from '@/components/workplace/constants/workplace-constants';
+import { WORKPLACE_HERO, WORKPLACE_META } from '@/components/workplace/constants/workplace-constants';
 import { PRIVACY } from '@/components/legal/constants/privacy-constants';
 import { TERMS } from '@/components/legal/constants/terms-constants';
 import { HOME_SERVICES } from '@/components/services/constants/home-services-constants';
@@ -93,13 +93,13 @@ describe('page metadata: regressions', () => {
 describe('service area copy', () => {
     const areaAnswer = FAQS.find(({ q }) => /which areas/i.test(q))!.a;
 
-    it('names the three main places, home base first', () => {
-        expect(SERVICE_AREA).toBe('North Bethesda, Bethesda and Chevy Chase');
+    it('names the four main places, home base first', () => {
+        expect(SERVICE_AREA).toBe('North Bethesda, Bethesda, Rockville and Chevy Chase');
         expect(SERVICE_AREA.startsWith(HOME_BASE)).toBe(true);
     });
 
     it.each(Object.entries({
-        'the hero': HERO_SUBTEXT,
+        'the hero': HERO_SUBTEXT.places,
         'the footer': FOOTER_TAGLINE,
         'the FAQ': areaAnswer,
         'the contact description': PAGE_META.contact.description,
@@ -109,7 +109,7 @@ describe('service area copy', () => {
     });
 
     it('names the area in the homepage description, the same in search and link previews', () => {
-        expect(home.description).toContain(`the ${HOME_BASE} and Chevy Chase area`);
+        expect(home.description).toContain(`the ${HOME_BASE}, Rockville and Chevy Chase area`);
         expect(home.ogDescription).toBe(home.description);
     });
 
@@ -139,8 +139,8 @@ describe('service area copy', () => {
         expect(areaAnswer).toMatch(/Gaithersburg, Germantown or Washington, DC\? Contact us/);
     });
 
-    it('never names Rockville', () => {
-        const copy = JSON.stringify([indexHtml, PAGE_META, HERO_EYEBROW, HERO_SUBTEXT, FOOTER_TAGLINE, FAQS, HOME_SERVICES]);
-        expect(copy).not.toMatch(/rockville/i);
+    it('targets Rockville in the homepage title and every service page eyebrow', () => {
+        expect(home.title).toContain('Rockville, MD');
+        for (const { hero } of [...Object.values(HOME_SERVICES), { hero: WORKPLACE_HERO }]) expect(hero.eyebrow).toContain('Rockville, MD');
     });
 });
