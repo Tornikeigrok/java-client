@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useIsMobile } from '@/hooks/use-is-mobile';
 import { ArrowPillLink } from './utils/arrow-pill-link';
 import { CrookedFrame } from './utils/crooked-frame';
 import { Fire } from './utils/fire';
@@ -44,6 +45,10 @@ import {
   HERO_SUBTEXT,
   HERO_SUNLIGHT,
   HERO_TAGLINE,
+  HERO_TOUR,
+  HERO_TOUR_IN_MS,
+  HERO_TOUR_MEDIA,
+  HERO_TOUR_STEP_MS,
   type FloorNote,
   type HouseLayer as HouseLayerData,
   type SnowSheet,
@@ -113,7 +118,7 @@ const clipTo = (layer: HouseLayerData, outline: FloorNote['outline']) =>
 
 function LitStorage({ layer, active }: { layer: HouseLayerData; active: boolean }) {
   return (
-    <div className='absolute inset-0 hidden lg:block'>
+    <div className='absolute inset-0'>
       <LayerImage
         layer={layer}
         className={`motion-safe:transition-opacity ${active ? 'duration-[900ms]' : 'duration-300'}`}
@@ -372,11 +377,32 @@ function LandingDust({ layer }: { layer: HouseLayerData }) {
   );
 }
 
+function TourCaption({ toured }: { toured: HouseLayerData['name'] | null }) {
+  return (
+    <div className='relative mt-6 grid px-3 text-center lg:hidden'>
+      {[{ layer: null, ...HERO_SCOPE_MOBILE }, ...HERO_TOUR].map(({ layer, title, text }) => (
+        <div
+          key={title}
+          data-caption={layer ?? 'all'}
+          className={`col-start-1 row-start-1 transition-opacity duration-500 ${layer === toured ? 'delay-150' : 'opacity-0'}`}
+          aria-hidden={layer !== null}
+        >
+          <p className='font-serif text-[30px] leading-none tracking-[-0.01em] text-[#1C1A17]'>{title}</p>
+          <p className='mx-auto mt-2.5 max-w-xs text-[15px] leading-snug text-balance text-[#4A463F]'>{text}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // Starts with the floors held apart, then each drops into place and knocks up a puff of dust. Hovering a floor slides just that floor out toward the viewer.
 function HeroHouse() {
-  const [active, setActive] = useState<HouseLayerData['name'] | null>(null);
+  const [hovered, setHovered] = useState<HouseLayerData['name'] | null>(null);
+  const [toured, setToured] = useState<HouseLayerData['name'] | null>(null);
   const [seen, setSeen] = useState(() => !('IntersectionObserver' in window));
   const house = useRef<HTMLDivElement>(null);
+  const active = hovered ?? toured;
+  const isMobile = useIsMobile();
   const dimmed = HERO_FLOOR_NOTES.some((note) => note.layer === active);
 
   useEffect(() => {
@@ -386,59 +412,70 @@ function HeroHouse() {
     return () => observer.disconnect();
   }, [seen]);
 
+  useEffect(() => {
+    if (!seen || !window.matchMedia(HERO_TOUR_MEDIA).matches) return;
+    const stops = [...HERO_TOUR.map(({ layer }) => layer), null];
+    const timers = stops.map((stop, i) => setTimeout(() => setToured(stop), HERO_TOUR_IN_MS + i * HERO_TOUR_STEP_MS));
+    return () => timers.forEach(clearTimeout);
+  }, [seen]);
+
   return (
-    <div
-      ref={house}
-      role='img'
-      aria-label={HERO_HOUSE.alt}
-      data-waiting={!seen}
-      className='relative'
-      style={{ aspectRatio: `${HERO_HOUSE.width} / ${HERO_HOUSE.height}` }}
-      onPointerLeave={() => setActive(null)}
-    >
-      {/* Soft ground shadow under the plinth (the render is cut out on transparent). */}
+    <>
       <div
-        className='absolute inset-x-[2%] bottom-[-5%] h-[13%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(28,26,23,0.2),transparent)] blur-lg motion-safe:animate-ground-in'
-        aria-hidden='true'
-      />
-      {HERO_SNOW_ENABLED && <SantaFlight />}
-      {HERO_SNOW_ENABLED && <HouseSnow depth='back' />}
-      <StartledBirds startMs={ROOF_LANDS_MS} />
-      {HERO_HOUSE.layers.map((layer) => (
-        // The roof lifts with the top floor too, so that floor has room to slide out from under it.
-        <HouseLayer key={layer.name} layer={layer} active={active === layer.name || (layer.name === 'roof' && active === 'floor-3')} dimmed={dimmed} />
-      ))}
-      {/* The ground floor is already standing, so only what lands on it raises dust. */}
-      {HERO_HOUSE.layers.slice(1).map((layer) => (
-        <LandingDust key={layer.name} layer={layer} />
-      ))}
-      {HERO_SNOW_ENABLED && <HouseSnow depth='front' />}
-      {/* Hover zones: one fixed band per floor, on top of the images (which overlap as full-size boxes). */}
-      {HERO_HOUSE.layers.map(({ name, hit: [top, bottom] }) => (
+        ref={house}
+        role='img'
+        aria-label={HERO_HOUSE.alt}
+        data-waiting={!seen}
+        className='relative'
+        style={{ aspectRatio: `${HERO_HOUSE.width} / ${HERO_HOUSE.height}` }}
+        onPointerLeave={() => setHovered(null)}
+      >
+        {/* Soft ground shadow under the plinth (the render is cut out on transparent). */}
         <div
-          key={name}
-          data-hit={name}
-          className='absolute inset-x-0 z-20 hidden lg:block'
-          style={{ top: `${top}%`, height: `${bottom - top}%` }}
-          onPointerEnter={() => setActive(name)}
+          className='absolute inset-x-[2%] bottom-[-5%] h-[13%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(28,26,23,0.2),transparent)] blur-lg motion-safe:animate-ground-in'
           aria-hidden='true'
         />
-      ))}
-      {HERO_HOUSE.layers.slice(0, 3).map((layer) => (
-        <div
-          key={layer.name}
-          data-note={layer.name}
-          data-active={active === layer.name}
-          className={`pointer-events-none absolute inset-0 z-30 hidden lg:block ${STEP_MOTION} ${active === layer.name ? 'translate-x-(--step-x) translate-y-(--step-y)' : ''}`}
-          style={stepVars(layer)}
-          aria-hidden='true'
-        >
-          <FloorMarks layer={layer} active={active === layer.name} />
-        </div>
-      ))}
-    </div>
+        {HERO_SNOW_ENABLED && <SantaFlight />}
+        {HERO_SNOW_ENABLED && <HouseSnow depth='back' />}
+        <StartledBirds startMs={ROOF_LANDS_MS} />
+        {HERO_HOUSE.layers.map((layer) => (
+          // The roof lifts with the top floor too, so that floor has room to slide out from under it.
+          <HouseLayer key={layer.name} layer={layer} active={active === layer.name || (layer.name === 'roof' && active === 'floor-3')} dimmed={dimmed} />
+        ))}
+        {/* The ground floor is already standing, so only what lands on it raises dust. */}
+        {HERO_HOUSE.layers.slice(1).map((layer) => (
+          <LandingDust key={layer.name} layer={layer} />
+        ))}
+        {HERO_SNOW_ENABLED && <HouseSnow depth='front' />}
+        {/* Hover zones: one fixed band per floor, on top of the images (which overlap as full-size boxes). */}
+        {HERO_HOUSE.layers.map(({ name, hit: [top, bottom] }) => (
+          <div
+            key={name}
+            data-hit={name}
+            className='absolute inset-x-0 z-20 hidden lg:block'
+            style={{ top: `${top}%`, height: `${bottom - top}%` }}
+            onPointerEnter={() => setHovered(name)}
+            aria-hidden='true'
+          />
+        ))}
+        {HERO_HOUSE.layers.slice(0, 3).map((layer) => (
+          <div
+            key={layer.name}
+            data-note={layer.name}
+            data-active={active === layer.name}
+            className={`pointer-events-none absolute inset-0 z-30 ${STEP_MOTION} ${active === layer.name ? 'translate-x-(--step-x) translate-y-(--step-y)' : ''}`}
+            style={stepVars(layer)}
+            aria-hidden='true'
+          >
+            <FloorMarks layer={layer} active={active === layer.name} isMobile={isMobile} />
+          </div>
+        ))}
+      </div>
+      <TourCaption toured={toured} />
+    </>
   );
 }
+
 
 export const LandingHero = () => {
   return (
@@ -487,10 +524,6 @@ export const LandingHero = () => {
               <HeroHouse />
             </div>
             <p className='relative mx-auto mt-10 hidden max-w-lg text-center text-balance text-[15px] text-[#4A463F] lg:block'>{HERO_SCOPE}</p>
-            <div className='relative mt-6 px-3 text-center lg:hidden'>
-              <p className='font-serif text-[30px] leading-none tracking-[-0.01em] text-[#1C1A17]'>{HERO_SCOPE_MOBILE.title}</p>
-              <p className='mx-auto mt-2.5 max-w-xs text-[15px] leading-snug text-balance text-[#4A463F]'>{HERO_SCOPE_MOBILE.text}</p>
-            </div>
           </div>
         </div>
 

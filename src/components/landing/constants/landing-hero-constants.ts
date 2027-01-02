@@ -1,3 +1,4 @@
+import { MOBILE_BREAKPOINT } from '@/constants/breakpoints';
 import { DEPOSIT } from '@/constants/deposit';
 import { HOME_BASE, SERVICE_AREA } from '@/constants/service-area';
 import type { Mote } from '../utils/motes';
@@ -63,27 +64,29 @@ export type FloorNote = {
   title: string;
   text: string;
   outline: [x: number, y: number][];
+  mobile: { y: number; from: number };
 };
 
 export const HERO_FLOOR_NOTES: FloorNote[] = [
-  { layer: 'floor-3', y: 20.5, title: 'Top boxes', text: 'Off-season, labelled', outline: [[297, 235], [297, 219], [465, 226], [465, 262], [297, 255]] },
-  { layer: 'floor-3', y: 29.9, title: 'Hanging rail', text: 'Sorted by type', outline: [[291, 365], [291, 269], [465, 276], [465, 393], [291, 385]] },
-  { layer: 'floor-3', y: 39.2, title: 'Shoe shelf', text: 'Daily pairs in reach', outline: [[294, 410], [294, 399], [465, 400], [465, 427], [294, 421]] },
-  { layer: 'floor-2', y: 49.5, title: 'Dishes', text: 'Stacked by the sink', outline: [[370, 235], [370, 223], [446, 223], [446, 249], [370, 247]] },
-  { layer: 'floor-2', y: 58.6, title: 'Drawers', text: 'Divided, never mixed', outline: [[344, 312], [344, 257], [455, 260], [455, 358], [344, 353]] },
-  { layer: 'floor-2', y: 67.7, title: 'Island', text: 'Prep tools below', outline: [[456, 400], [456, 283], [783, 297], [826, 280], [826, 403], [792, 421], [771, 421], [771, 415], [497, 399], [474, 407], [456, 407]] },
-  { layer: 'floor-1', y: 76.5, title: 'Throws', text: 'Folded, close by', outline: [[538, 275], [618, 272], [617, 317], [576, 337], [574, 370], [553, 366], [533, 377], [510, 365], [508, 330], [535, 321]] },
-  { layer: 'floor-1', y: 85.7, title: 'Toy basket', text: 'One easy drop spot', outline: [[431, 400], [428, 388], [437, 380], [442, 376], [460, 375], [483, 375], [489, 381], [495, 388], [492, 412], [490, 427], [476, 431], [448, 431], [434, 427]] },
+  { layer: 'floor-3', y: 20.5, title: 'Top boxes', mobile: { y: 16, from: 2 }, text: 'Off-season, labelled', outline: [[297, 235], [297, 219], [465, 226], [465, 262], [297, 255]] },
+  { layer: 'floor-3', y: 29.9, title: 'Hanging rail', mobile: { y: 30, from: 2 }, text: 'Sorted by type', outline: [[291, 365], [291, 269], [465, 276], [465, 393], [291, 385]] },
+  { layer: 'floor-3', y: 39.2, title: 'Shoe shelf', mobile: { y: 44, from: 3 }, text: 'Daily pairs in reach', outline: [[294, 410], [294, 399], [465, 400], [465, 427], [294, 421]] },
+  { layer: 'floor-2', y: 49.5, title: 'Dishes', mobile: { y: 44.6, from: 2 }, text: 'Stacked by the sink', outline: [[370, 235], [370, 223], [446, 223], [446, 249], [370, 247]] },
+  { layer: 'floor-2', y: 58.6, title: 'Drawers', mobile: { y: 72.6, from: 4 }, text: 'Divided, never mixed', outline: [[344, 312], [344, 257], [455, 260], [455, 358], [344, 353]] },
+  { layer: 'floor-2', y: 67.7, title: 'Island', mobile: { y: 58.6, from: 3 }, text: 'Prep tools below', outline: [[456, 400], [456, 283], [783, 297], [826, 280], [826, 403], [792, 421], [771, 421], [771, 415], [497, 399], [474, 407], [456, 407]] },
+  { layer: 'floor-1', y: 76.5, title: 'Throws', mobile: { y: 68, from: 1 }, text: 'Folded, close by', outline: [[538, 275], [618, 272], [617, 317], [576, 337], [574, 370], [553, 366], [533, 377], [510, 365], [508, 330], [535, 321]] },
+  { layer: 'floor-1', y: 85.7, title: 'Toy basket', mobile: { y: 96, from: 9 }, text: 'One easy drop spot', outline: [[431, 400], [428, 388], [437, 380], [442, 376], [460, 375], [483, 375], [489, 381], [495, 388], [492, 412], [490, 427], [476, 431], [448, 431], [434, 427]] },
   {
     layer: 'floor-1',
     y: 94.8,
     title: 'Coffee table',
+    mobile: { y: 82, from: 21 },
     text: 'Only daily things',
     outline: [[578, 410], [574, 395], [576, 380], [592, 371], [614, 367], [616, 348], [602, 328], [608, 313], [630, 309], [649, 322], [637, 346], [637, 357], [690, 357], [694, 360], [745, 360], [747, 368], [775, 369], [776, 349], [786, 349], [787, 370], [796, 374], [799, 385], [797, 408], [785, 422], [750, 432], [690, 437], [630, 433], [595, 424]],
   },
 ];
 
-export const HERO_FLOOR_CLOSINGS: Omit<FloorNote, 'outline'>[] = [
+export const HERO_FLOOR_CLOSINGS: Omit<FloorNote, 'outline' | 'mobile'>[] = [
   { layer: 'floor-3', y: 32, title: 'And everything else up here.', text: 'Bedrooms, bathrooms, attic.' },
   { layer: 'floor-2', y: 57, title: 'And everything around it.', text: 'Pantry, laundry, home office.' },
   { layer: 'floor-1', y: 84, title: 'And every other corner.', text: 'Entryway, garage, basement.' },
@@ -98,7 +101,7 @@ export const HERO_MARK_IN_MS = 320;
 export const HERO_MARK_STAGGER_MS = 140;
 export const HERO_MARK_LIT_AFTER_MS = 250;
 export const HERO_MARK_NOTE_AFTER_MS = 520;
-export const HERO_MARK_LEADER_X = 90;
+export const HERO_MARK_LEADER_X = { desktop: 90, mobile: 1500 };
 export const HERO_CLOSING_IN_MS = 1300;
 export const HERO_CLOSING_LIGHT = 0.65;
 
@@ -108,6 +111,15 @@ export const HERO_SCOPE_MOBILE = {
   text: 'Bedrooms, closets, kitchen, bathrooms, laundry, basement and every room between.',
 };
 export const HERO_IN_VIEW = 0.4;
+
+export const HERO_TOUR: Pick<FloorNote, 'layer' | 'title' | 'text'>[] = [
+  { layer: 'floor-3', title: 'Every room upstairs.', text: 'Bedrooms, closets, bathrooms, attic.' },
+  { layer: 'floor-2', title: 'The busiest floor.', text: 'Kitchen, pantry, laundry, home office.' },
+  { layer: 'floor-1', title: 'Down to the garage.', text: 'Living room, entryway, garage, basement.' },
+];
+export const HERO_TOUR_MEDIA = `(max-width: ${MOBILE_BREAKPOINT - 1}px) and (prefers-reduced-motion: no-preference)`;
+export const HERO_TOUR_IN_MS = 2400;
+export const HERO_TOUR_STEP_MS = 3800;
 
 export const HERO_NEXT_SLOT = '[Thu · 10:00 am]';
 export const HERO_RATING = '[4.9]';

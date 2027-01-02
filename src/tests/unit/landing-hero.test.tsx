@@ -1,6 +1,7 @@
 import { act, screen, render, fireEvent, within } from "@testing-library/react";
 import { LandingHero } from "@/components/landing/landing-hero";
 import { MemoryRouter } from "react-router";
+import { queries, setMobile } from "../utils/viewport";
 import {
     HERO_CALLOUTS,
     HERO_CLOSING_IN_MS,
@@ -15,6 +16,7 @@ import {
     HERO_LAMPS,
     HERO_LAND_AFTER_MS,
     HERO_MARK_IN_MS,
+    HERO_MARK_LEADER_X,
     HERO_MARK_NOTE_AFTER_MS,
     HERO_MARK_STAGGER_MS,
     HERO_PERKS,
@@ -24,6 +26,10 @@ import {
     HERO_STARTLED_BIRDS,
     HERO_SUBTEXT,
     HERO_TAGLINE,
+    HERO_TOUR,
+    HERO_TOUR_IN_MS,
+    HERO_TOUR_MEDIA,
+    HERO_TOUR_STEP_MS,
 } from "@/components/landing/constants/landing-hero-constants";
 
 const notesOn = (name: string) => HERO_FLOOR_NOTES.filter(({ layer }) => layer === name);
@@ -180,9 +186,9 @@ describe('LandingHero', () => {
             labels().forEach((label) => expect(label).not.toHaveClass('opacity-0'));
         });
 
-        it('keeps the notes off phones, away from the pointer and out of screen readers', () => {
+        it('keeps the notes away from the pointer and out of screen readers', () => {
             house().querySelectorAll('[data-note]').forEach((marks) => {
-                expect(marks).toHaveClass('hidden', 'lg:block', 'pointer-events-none');
+                expect(marks).toHaveClass('pointer-events-none');
                 expect(marks).toHaveAttribute('aria-hidden', 'true');
             });
         });
@@ -276,6 +282,115 @@ describe('LandingHero', () => {
             expect(zones.at(-1)![1]).toBe(100);
             zones.slice(1).forEach(([top], i) => expect(top).toBe(zones[i][1]));
         });
+    });
+});
+
+describe('LandingHero tour on phones', () => {
+    const original = globalThis.IntersectionObserver;
+    const house = () => screen.getByRole('img', { name: HERO_HOUSE.alt });
+    const out = () => [...house().querySelectorAll('[data-layer][data-active="true"]')].map((el) => el.getAttribute('data-layer'));
+    const captions = () =>
+        [...document.querySelectorAll('[data-caption]:not(.opacity-0)')].map((el) => el.getAttribute('data-caption'));
+    const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+        Reflect.deleteProperty(globalThis, 'IntersectionObserver');
+        setMobile(true);
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+        globalThis.IntersectionObserver = original;
+        setMobile(false);
+    });
+
+    it('slides out each floor once, top to bottom, with its own caption, then settles', () => {
+        renderHero();
+        expect(out()).toEqual([]);
+        expect(captions()).toEqual(['all']);
+
+        wait(HERO_TOUR_IN_MS);
+        expect(out()).toEqual(['floor-3', 'roof']);
+        expect(captions()).toEqual(['floor-3']);
+
+        wait(HERO_TOUR_STEP_MS);
+        expect(out()).toEqual(['floor-2']);
+        expect(captions()).toEqual(['floor-2']);
+
+        wait(HERO_TOUR_STEP_MS);
+        expect(out()).toEqual(['floor-1']);
+        expect(captions()).toEqual(['floor-1']);
+
+        wait(HERO_TOUR_STEP_MS);
+        expect(out()).toEqual([]);
+        expect(captions()).toEqual(['all']);
+
+        wait(HERO_TOUR_STEP_MS * 5);
+        expect(out()).toEqual([]);
+    });
+
+    it('shows every note and its line, and leaves the closing line to the caption', () => {
+        renderHero();
+        for (const { title, text, mobile } of HERO_FLOOR_NOTES) {
+            const note = within(house()).getByText(title).parentElement!;
+            expect(note).toHaveTextContent(text);
+            expect(note.style.top).toBe(`${mobile.y}%`);
+        }
+        for (const { title } of HERO_FLOOR_CLOSINGS) expect(screen.queryByText(title)).not.toBeInTheDocument();
+        for (const { layer } of HERO_TOUR) expect(house().querySelectorAll(`[data-note="${layer}"] path`)).toHaveLength(notesOn(layer).length);
+    });
+
+    it('ends every line under its note, on the right', () => {
+        renderHero();
+        const ends = [...house().querySelectorAll('[data-note] path')].map((line) => line.getAttribute('d')!.split('L').at(-1)!.split(' ').map(Number));
+        expect(ends).toHaveLength(HERO_FLOOR_NOTES.length);
+        for (const [x] of ends) expect(x).toBe(HERO_MARK_LEADER_X.mobile);
+        expect(ends.map(([, y]) => y)).toEqual([...HERO_TOUR].reverse().flatMap(({ layer }) => notesOn(layer)).map(({ mobile }) => Number(((mobile.y / 100) * HERO_HOUSE.height).toFixed(1))));
+    });
+
+    it.each(HERO_TOUR)('keeps the notes on $layer apart', ({ layer }) => {
+        const tops = notesOn(layer).map(({ mobile }) => mobile.y).sort((a, b) => a - b);
+        tops.slice(1).forEach((top, i) => expect(top - tops[i]).toBeGreaterThanOrEqual(13));
+    });
+
+    it.each(HERO_FLOOR_NOTES)('starts the line of "$title" on its outline', ({ outline, mobile }) => {
+        expect(outline[mobile.from]).toBeDefined();
+    });
+
+    it('stays on each floor until its whole room has started to light up', () => {
+        expect(HERO_TOUR_STEP_MS).toBeGreaterThan(HERO_CLOSING_IN_MS);
+    });
+
+    it('carries on when a thumb leaves the house while scrolling', () => {
+        renderHero();
+        wait(HERO_TOUR_IN_MS);
+        fireEvent.pointerLeave(house());
+        expect(out()).toEqual(['floor-3', 'roof']);
+    });
+
+    it('never plays on desktop', () => {
+        setMobile(false);
+        renderHero();
+        wait(HERO_TOUR_IN_MS + HERO_TOUR_STEP_MS);
+        expect(out()).toEqual([]);
+    });
+
+    it('asks for no reduced motion before playing', () => {
+        renderHero();
+        expect(HERO_TOUR_MEDIA).toContain('prefers-reduced-motion: no-preference');
+        expect(queries).toContain(HERO_TOUR_MEDIA);
+    });
+
+    it('reads only the full list to screen readers', () => {
+        renderHero();
+        for (const { title } of HERO_TOUR) expect(screen.getByText(title).parentElement).toHaveAttribute('aria-hidden', 'true');
+        expect(screen.getByText(HERO_SCOPE_MOBILE.title).parentElement).toHaveAttribute('aria-hidden', 'false');
+    });
+
+    it('visits every floor, from the top down', () => {
+        const floors = HERO_HOUSE.layers.map(({ name }) => name).filter((name) => name !== 'roof');
+        expect(HERO_TOUR.map(({ layer }) => layer)).toEqual(floors.reverse());
     });
 });
 
