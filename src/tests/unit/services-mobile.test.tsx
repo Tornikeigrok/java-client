@@ -39,8 +39,8 @@ describe('ServicesMobile', () => {
         for (const item of service.includes) expect(c.getByText(item)).toBeInTheDocument();
     });
 
-    it.each(SERVICES)('links $name to a quote, named after the service', ({ name }) => {
-        expect(within(card(name)).getByRole('link', { name: `Get a quote for ${name}` })).toHaveAttribute('href', '/signin');
+    it.each(SERVICES)('links $name to the contact page for a quote, named after the service', ({ name, contactService }) => {
+        expect(within(card(name)).getByRole('link', { name: `Get a quote for ${name}` })).toHaveAttribute('href', `/contact?service=${encodeURIComponent(contactService)}`);
     });
 
     it.each(SERVICES)('links the name $name to its own page', ({ name, to }) => {
