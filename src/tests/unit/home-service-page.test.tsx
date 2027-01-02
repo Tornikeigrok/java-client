@@ -20,6 +20,13 @@ const pageOf = (slug: HomeServiceSlug) => (
     </MemoryRouter>
 );
 
+const CONTACT_SERVICE: Record<HomeServiceSlug, string> = {
+    'closet-organizing': 'Closet',
+    'kitchen-pantry-organizing': 'Kitchen & pantry',
+    'garage-basement-organizing': 'Garage & basement',
+    'whole-home-organizing': 'Whole home',
+};
+
 const H1_TOPICS: Record<HomeServiceSlug, RegExp> = {
     'closet-organizing': /closet organizing/i,
     'kitchen-pantry-organizing': /kitchen & pantry organizing/i,
@@ -103,7 +110,7 @@ describe.each(HOME_SERVICE_SLUGS)('HomeServicePage: %s', (slug) => {
 
     it('offers a quote at the top and the bottom, and links to contact and home', () => {
         for (const heading of [content.hero, content.closing]) {
-            expect(region(nameOf(heading)).getByRole('link', { name: content.cta.label })).toHaveAttribute('href', '/signin');
+            expect(region(nameOf(heading)).getByRole('link', { name: content.cta.label })).toHaveAttribute('href', `/contact?service=${encodeURIComponent(CONTACT_SERVICE[slug])}`);
         }
         expect(screen.getByRole('link', { name: content.contact.label })).toHaveAttribute('href', '/contact');
         expect(screen.getByRole('link', { name: content.closing.home.label })).toHaveAttribute('href', '/');
