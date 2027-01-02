@@ -57,13 +57,52 @@ export const HERO_CALLOUTS = [
   { label: 'Living space', layer: 'floor-1', x: 34, y: 84 },
 ] satisfies { label: string; layer: HouseLayer['name']; x: number; y: number }[];
 
-export const HERO_FLOOR_NOTES = [
-  { layer: 'floor-3', y: 32, title: 'Every room upstairs.', text: 'Bedrooms, closets, bathrooms, attic.' },
-  { layer: 'floor-2', y: 57, title: 'Well beyond the kitchen.', text: 'Pantry, laundry, home office.' },
-  { layer: 'floor-1', y: 84, title: 'Down to the garage.', text: 'Living room, entryway, basement.' },
-] satisfies { layer: HouseLayer['name']; y: number; title: string; text: string }[];
+export type FloorNote = {
+  layer: HouseLayer['name'];
+  y: number;
+  title: string;
+  text: string;
+  outline: [x: number, y: number][];
+};
 
-export const HERO_SCOPE = 'From attic to garage, and every room between.';
+export const HERO_FLOOR_NOTES: FloorNote[] = [
+  { layer: 'floor-3', y: 20.5, title: 'Top boxes', text: 'Off-season, labelled', outline: [[297, 235], [297, 219], [465, 226], [465, 262], [297, 255]] },
+  { layer: 'floor-3', y: 29.9, title: 'Hanging rail', text: 'Sorted by type', outline: [[291, 365], [291, 269], [465, 276], [465, 393], [291, 385]] },
+  { layer: 'floor-3', y: 39.2, title: 'Shoe shelf', text: 'Daily pairs in reach', outline: [[294, 410], [294, 399], [465, 400], [465, 427], [294, 421]] },
+  { layer: 'floor-2', y: 49.5, title: 'Dishes', text: 'Stacked by the sink', outline: [[370, 235], [370, 223], [446, 223], [446, 249], [370, 247]] },
+  { layer: 'floor-2', y: 58.6, title: 'Drawers', text: 'Divided, never mixed', outline: [[344, 312], [344, 257], [455, 260], [455, 358], [344, 353]] },
+  { layer: 'floor-2', y: 67.7, title: 'Island', text: 'Prep tools below', outline: [[456, 400], [456, 283], [783, 297], [826, 280], [826, 403], [792, 421], [771, 421], [771, 415], [497, 399], [474, 407], [456, 407]] },
+  { layer: 'floor-1', y: 76.5, title: 'Throws', text: 'Folded, close by', outline: [[538, 275], [618, 272], [617, 317], [576, 337], [574, 370], [553, 366], [533, 377], [510, 365], [508, 330], [535, 321]] },
+  { layer: 'floor-1', y: 85.7, title: 'Toy basket', text: 'One easy drop spot', outline: [[431, 400], [428, 388], [437, 380], [442, 376], [460, 375], [483, 375], [489, 381], [495, 388], [492, 412], [490, 427], [476, 431], [448, 431], [434, 427]] },
+  {
+    layer: 'floor-1',
+    y: 94.8,
+    title: 'Coffee table',
+    text: 'Only daily things',
+    outline: [[578, 410], [574, 395], [576, 380], [592, 371], [614, 367], [616, 348], [602, 328], [608, 313], [630, 309], [649, 322], [637, 346], [637, 357], [690, 357], [694, 360], [745, 360], [747, 368], [775, 369], [776, 349], [786, 349], [787, 370], [796, 374], [799, 385], [797, 408], [785, 422], [750, 432], [690, 437], [630, 433], [595, 424]],
+  },
+];
+
+export const HERO_FLOOR_CLOSINGS: Omit<FloorNote, 'outline'>[] = [
+  { layer: 'floor-3', y: 32, title: 'And everything else up here.', text: 'Bedrooms, bathrooms, attic.' },
+  { layer: 'floor-2', y: 57, title: 'And everything around it.', text: 'Pantry, laundry, home office.' },
+  { layer: 'floor-1', y: 84, title: 'And every other corner.', text: 'Entryway, garage, basement.' },
+];
+
+export const HERO_DIM = {
+  rest: 'none',
+  active: 'brightness(0.72) saturate(0.85)',
+  others: 'brightness(0.58) saturate(0.75)',
+};
+export const HERO_MARK_IN_MS = 320;
+export const HERO_MARK_STAGGER_MS = 140;
+export const HERO_MARK_LIT_AFTER_MS = 250;
+export const HERO_MARK_NOTE_AFTER_MS = 520;
+export const HERO_MARK_LEADER_X = 90;
+export const HERO_CLOSING_IN_MS = 1300;
+export const HERO_CLOSING_LIGHT = 0.65;
+
+export const HERO_SCOPE = 'If it’s in your home, we can organize it: bedrooms, closets, bathrooms, pantry, laundry, home office, garage and every room between.';
 export const HERO_SCOPE_MOBILE = {
   title: 'From attic to garage.',
   text: 'Bedrooms, closets, kitchen, bathrooms, laundry, basement and every room between.',
