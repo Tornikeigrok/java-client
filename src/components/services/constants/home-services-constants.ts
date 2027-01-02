@@ -1,4 +1,5 @@
-import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
+import type { VisitorService } from '@/components/contact/constants/contact-constants';
+import { CONTACT_ROUTE, quoteRoute } from '@/components/dashboard/constants/dashboard-header-constants';
 import { DEPOSIT } from '@/constants/deposit';
 import { PAGE_META } from '@/constants/page-meta';
 import { HOME_BASE, SERVICE_AREA } from '@/constants/service-area';
@@ -8,10 +9,11 @@ import type { ServiceContent } from './service-page-constants';
 const EYEBROW = `${HOME_BASE} & Bethesda, MD`;
 
 const SHARED = {
-  cta: { label: 'Get a free quote', to: '/signin' },
   contact: { label: 'Ask us a question', to: CONTACT_ROUTE },
   stepsHeading: { title: 'From photos', accent: 'to finished.' },
 };
+
+const quoteCta = (service: VisitorService) => ({ label: 'Get a free quote', to: quoteRoute(service) });
 
 const HOME_LINK = { label: 'See everything we organize', to: '/' };
 
@@ -23,6 +25,7 @@ const QUOTE_STEP = {
 export const HOME_SERVICES: Record<HomeServiceSlug, ServiceContent> = {
   'closet-organizing': {
     ...SHARED,
+    cta: quoteCta('Closet'),
     name: 'Closet organizing',
     route: homeServiceRoute('closet-organizing'),
     meta: PAGE_META['closet-organizing'],
@@ -83,6 +86,7 @@ export const HOME_SERVICES: Record<HomeServiceSlug, ServiceContent> = {
 
   'kitchen-pantry-organizing': {
     ...SHARED,
+    cta: quoteCta('Kitchen & pantry'),
     name: 'Kitchen and pantry organizing',
     route: homeServiceRoute('kitchen-pantry-organizing'),
     meta: PAGE_META['kitchen-pantry-organizing'],
@@ -143,6 +147,7 @@ export const HOME_SERVICES: Record<HomeServiceSlug, ServiceContent> = {
 
   'garage-basement-organizing': {
     ...SHARED,
+    cta: quoteCta('Garage & basement'),
     name: 'Garage and basement organizing',
     route: homeServiceRoute('garage-basement-organizing'),
     meta: PAGE_META['garage-basement-organizing'],
@@ -203,6 +208,7 @@ export const HOME_SERVICES: Record<HomeServiceSlug, ServiceContent> = {
 
   'whole-home-organizing': {
     ...SHARED,
+    cta: quoteCta('Whole home'),
     name: 'Whole home organizing and decluttering',
     route: homeServiceRoute('whole-home-organizing'),
     meta: PAGE_META['whole-home-organizing'],
