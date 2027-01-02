@@ -13,7 +13,7 @@ import {
     VISITOR_SERVICES,
 } from '@/components/contact/constants/contact-constants';
 import { visitorMessage } from '@/components/contact/utils/contact-utils';
-import { CONTACT_ROUTE } from '@/components/dashboard/constants/dashboard-header-constants';
+import { CONTACT_ROUTE, quoteRoute } from '@/components/dashboard/constants/dashboard-header-constants';
 import { BRAND_NAME } from '@/components/landing/constants/landing-header-constants';
 import { LEGAL_COPY } from '@/components/legal/constants/legal-constants';
 import { callsTo, stubFetch, type Reply } from '../utils/fetch';
@@ -41,8 +41,8 @@ const sentMessages = () => callsTo(fetchMock, CONTACT_ENDPOINT);
 const other = () => screen.queryByRole('textbox', { name: COPY.other });
 const check = (name: string) => field(name).parentElement!.querySelector('span[aria-hidden="true"]');
 
-const renderVisitor = async () => {
-    renderWithProviders(<Contact />, { route: CONTACT_ROUTE });
+const renderVisitor = async (route = CONTACT_ROUTE) => {
+    renderWithProviders(<Contact />, { route });
     await screen.findByRole('heading', { level: 1, name: `${COPY.title} ${COPY.accent}` });
 };
 
@@ -63,6 +63,44 @@ afterEach(() => {
     vi.unstubAllGlobals();
     scrollIntoView.mockReset();
     Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+});
+
+describe('Contact for visitors: arriving from a quote button', () => {
+    const picked = () => screen.getAllByRole<HTMLInputElement>('radio').filter(({ checked }) => checked).map(({ value }) => value);
+
+    it.each(VISITOR_SERVICES)('starts with "$label" picked', async ({ label }) => {
+        await renderVisitor(quoteRoute(label));
+        expect(picked()).toEqual([label]);
+    });
+
+    it('sends the service it started with', async () => {
+        await renderVisitor(quoteRoute('Kitchen & pantry'));
+        await fillIn();
+        await submit();
+
+        await screen.findByRole('heading', sentHeading);
+        expect(sentMessages()).toEqual([['POST', expect.objectContaining({ message: expect.stringContaining(`${COPY.service}: Kitchen & pantry`) })]]);
+    });
+
+    it('lets the visitor pick another service', async () => {
+        await renderVisitor(quoteRoute('Closet'));
+        await userEvent.click(service('Workplace'));
+        expect(picked()).toEqual(['Workplace']);
+    });
+
+    it.each(['?service=blah', '?service=closet', '?service=', '?utm_source=google'])('picks nothing for %s', async (query) => {
+        await renderVisitor(`${CONTACT_ROUTE}${query}`);
+        expect(picked()).toEqual([]);
+    });
+
+    it('never sends a made-up service from the address', async () => {
+        await renderVisitor(`${CONTACT_ROUTE}?service=blah`);
+        await fillIn();
+        await submit();
+
+        await screen.findByRole('heading', sentHeading);
+        expect(JSON.stringify(sentMessages())).not.toContain('blah');
+    });
 });
 
 describe('Contact for visitors: the page', () => {
