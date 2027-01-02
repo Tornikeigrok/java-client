@@ -60,7 +60,7 @@ describe.each(HOME_SERVICE_SLUGS)('HomeServicePage: %s', (slug) => {
 
         expect(schemas).toHaveLength(2);
         expect(service).toMatchObject({ name: content.name, url, description: PAGE_META[slug].description, provider: { name: 'Dwellody' } });
-        expect(service.areaServed.map(({ name }: { name: string }) => name)).toEqual(['North Bethesda, MD', 'Bethesda, MD', 'Chevy Chase, MD']);
+        expect(service.areaServed.map(({ name }: { name: string }) => name)).toEqual(['North Bethesda, MD', 'Bethesda, MD', 'Rockville, MD', 'Chevy Chase, MD']);
         expect(faq.mainEntity.map((item: { name: string; acceptedAnswer: { text: string } }) => ({ q: item.name, a: item.acceptedAnswer.text }))).toEqual(content.faqs);
     });
 
