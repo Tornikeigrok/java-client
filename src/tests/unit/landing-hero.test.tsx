@@ -3,14 +3,20 @@ import { LandingHero } from "@/components/landing/landing-hero";
 import { MemoryRouter } from "react-router";
 import {
     HERO_CALLOUTS,
+    HERO_CLOSING_IN_MS,
+    HERO_CLOSING_LIGHT,
     HERO_CTA,
     HERO_EYEBROW,
+    HERO_FLOOR_CLOSINGS,
     HERO_FLOOR_NOTES,
     HERO_FRAME,
     HERO_HOUSE,
     HERO_IN_VIEW,
     HERO_LAMPS,
     HERO_LAND_AFTER_MS,
+    HERO_MARK_IN_MS,
+    HERO_MARK_NOTE_AFTER_MS,
+    HERO_MARK_STAGGER_MS,
     HERO_PERKS,
     HERO_PERKS_LABEL,
     HERO_SCOPE,
@@ -19,6 +25,8 @@ import {
     HERO_SUBTEXT,
     HERO_TAGLINE,
 } from "@/components/landing/constants/landing-hero-constants";
+
+const notesOn = (name: string) => HERO_FLOOR_NOTES.filter(({ layer }) => layer === name);
 
 const renderHero = () => {
     render(
@@ -71,7 +79,7 @@ describe('LandingHero', () => {
         const house = screen.getByRole('img', { name: HERO_HOUSE.alt });
         HERO_HOUSE.layers.forEach((layer) => {
             const images = house.querySelectorAll(`[data-layer="${layer.name}"] img`);
-            expect(images).toHaveLength(1);
+            expect(images).toHaveLength(layer.name === 'roof' ? 1 : notesOn(layer.name).length + 2);
             images.forEach((img) => {
                 expect(img).toHaveAttribute('src', `/hero/${layer.name}-${layer.widths[1]}.webp`);
                 // Decorative pieces of the one labelled image; above the fold, so never lazy.
@@ -138,8 +146,49 @@ describe('LandingHero', () => {
             expect(activeNotes()).toEqual([]);
         });
 
-        it('renders every floor note with its title and text', () => {
-            for (const note of HERO_FLOOR_NOTES) {
+        it('draws one line for every note, on its own floor', () => {
+            for (const name of ['floor-1', 'floor-2', 'floor-3']) {
+                const marks = house().querySelector<HTMLElement>(`[data-note="${name}"]`)!;
+                const lines = [...marks.querySelectorAll('path')];
+                expect(lines).toHaveLength(notesOn(name).length);
+                lines.forEach((line) => expect(line.getAttribute('d')).toMatch(/^M[\d. L-]+$/));
+                notesOn(name).forEach(({ title }) => expect(within(marks).getByText(title)).toBeInTheDocument());
+            }
+        });
+
+        it('brings light back to the whole hovered floor, and only that floor', () => {
+            const roomLight = (name: string) => house().querySelectorAll<HTMLElement>(`[data-layer="${name}"] img`)[1].style.opacity;
+            expect(roomLight('floor-2')).toBe('0');
+
+            hover('floor-2');
+            expect(roomLight('floor-2')).toBe(String(HERO_CLOSING_LIGHT));
+            expect(roomLight('floor-1')).toBe('0');
+            expect(roomLight('floor-3')).toBe('0');
+
+            fireEvent.pointerLeave(house());
+            expect(roomLight('floor-2')).toBe('0');
+        });
+
+        it('hides every room label while a floor is out, and brings them back after', () => {
+            const labels = () => HERO_CALLOUTS.map(({ label }) => screen.getByText(label).parentElement!);
+            labels().forEach((label) => expect(label).not.toHaveClass('opacity-0'));
+
+            hover('floor-1');
+            labels().forEach((label) => expect(label).toHaveClass('opacity-0'));
+
+            fireEvent.pointerLeave(house());
+            labels().forEach((label) => expect(label).not.toHaveClass('opacity-0'));
+        });
+
+        it('keeps the notes off phones, away from the pointer and out of screen readers', () => {
+            house().querySelectorAll('[data-note]').forEach((marks) => {
+                expect(marks).toHaveClass('hidden', 'lg:block', 'pointer-events-none');
+                expect(marks).toHaveAttribute('aria-hidden', 'true');
+            });
+        });
+
+        it('renders every floor note and closing line with its title and text', () => {
+            for (const note of [...HERO_FLOOR_NOTES, ...HERO_FLOOR_CLOSINGS]) {
                 expect(screen.getByText(note.title)).toBeInTheDocument();
                 expect(screen.getByText(note.text)).toBeInTheDocument();
             }
@@ -187,7 +236,7 @@ describe('LandingHero', () => {
     describe('house data', () => {
         const names = HERO_HOUSE.layers.map((l) => l.name);
 
-        it.each([...HERO_FLOOR_NOTES.map((n) => ({ ...n, x: 100 })), ...HERO_CALLOUTS].map((p) => [p.layer, p.x, p.y] as const))(
+        it.each([...[...HERO_FLOOR_NOTES, ...HERO_FLOOR_CLOSINGS].map((n) => ({ ...n, x: 100 })), ...HERO_CALLOUTS].map((p) => [p.layer, p.x, p.y] as const))(
             '%s point (%d, %d) is on a real layer, inside the box',
             (layer, x, y) => {
                 expect(names).toContain(layer);
@@ -198,8 +247,27 @@ describe('LandingHero', () => {
             },
         );
 
-        it('has one note for every floor', () => {
-            expect(HERO_FLOOR_NOTES.map((n) => n.layer).sort()).toEqual(names.filter((name) => name !== 'roof').sort());
+        it('has notes and one closing line for every floor, and none for the roof', () => {
+            const floors = names.filter((name) => name !== 'roof').sort();
+            expect([...new Set(HERO_FLOOR_NOTES.map((n) => n.layer))].sort()).toEqual(floors);
+            expect(HERO_FLOOR_CLOSINGS.map((n) => n.layer).sort()).toEqual(floors);
+        });
+
+        it.each(HERO_FLOOR_NOTES)('outlines "$title" inside its floor image', ({ layer, outline }) => {
+            const { pxWidth, pxHeight } = HERO_HOUSE.layers.find(({ name }) => name === layer)!;
+            expect(outline.length).toBeGreaterThanOrEqual(3);
+            for (const [x, y] of outline) {
+                expect(x).toBeGreaterThanOrEqual(0);
+                expect(x).toBeLessThanOrEqual(pxWidth);
+                expect(y).toBeGreaterThanOrEqual(0);
+                expect(y).toBeLessThanOrEqual(pxHeight);
+            }
+        });
+
+        it('says "everything else" only after the last note has started to appear', () => {
+            const most = Math.max(...names.map((name) => notesOn(name).length));
+            const lastNote = HERO_MARK_IN_MS + (most - 1) * HERO_MARK_STAGGER_MS + HERO_MARK_NOTE_AFTER_MS;
+            expect(HERO_CLOSING_IN_MS).toBeGreaterThanOrEqual(lastNote);
         });
 
         it('gives every layer a hover zone inside the box, and the zones tile it top to bottom', () => {
