@@ -162,7 +162,7 @@ describe('workplace copy', () => {
     const terms = (id: string) => JSON.stringify(TERMS.sections.find((section) => section.id === id));
 
     it('keeps homes first and mentions workplaces, in the hero and the footer', () => {
-        for (const text of [hero.HERO_SUBTEXT, footer.FOOTER_TAGLINE]) expect(text).toMatch(/home.*workplace/i);
+        for (const text of [hero.HERO_SUBTEXT.lead, footer.FOOTER_TAGLINE]) expect(text).toMatch(/home.*workplace/i);
     });
 
     it.each([

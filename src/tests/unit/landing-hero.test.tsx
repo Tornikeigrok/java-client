@@ -57,7 +57,7 @@ describe('LandingHero', () => {
     });
 
     it('displays the subtext and tagline', () => {
-        expect(screen.getByText(HERO_SUBTEXT)).toBeInTheDocument();
+        expect(screen.getByText(HERO_SUBTEXT.lead)).toHaveTextContent(`${HERO_SUBTEXT.lead} ${HERO_SUBTEXT.places}`);
         // getByText matches an element's own text only; the accent lives in a nested <em>, so check the whole line.
         expect(screen.getByText(HERO_TAGLINE.title)).toHaveTextContent(`${HERO_TAGLINE.title} ${HERO_TAGLINE.accent}`);
     });
